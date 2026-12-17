@@ -668,3 +668,157 @@ start(false);
 
 </body>
 </html>
+
+<script>
+
+/* SMARTPRAVA AI — OVOZ YANGILANISHI */
+
+let rogerAudio = null;
+let rogerRequest = 0;
+
+const rogerCache = new Map();
+const rogerPending = new Map();
+
+if ("speechSynthesis" in window) {
+  speechSynthesis.cancel();
+}
+
+async function getRogerAudio(type) {
+
+  if (rogerCache.has(type)) {
+    return rogerCache.get(type);
+  }
+
+  if (rogerPending.has(type)) {
+    return rogerPending.get(type);
+  }
+
+  const promise = (async () => {
+
+    const response = await fetch("/api/speak", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ type })
+    });
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    const blob = await response.blob();
+
+    const url = URL.createObjectURL(blob);
+
+    rogerCache.set(type, url);
+
+    return url;
+
+  })();
+
+  rogerPending.set(type, promise);
+
+  try {
+    return await promise;
+  } finally {
+    rogerPending.delete(type);
+  }
+
+}
+
+function stopRoger() {
+
+  rogerRequest++;
+
+  if (rogerAudio) {
+    rogerAudio.pause();
+    rogerAudio = null;
+  }
+
+}
+
+window.speak = async function(text) {
+
+  stopRoger();
+
+  if (!document.getElementById("voice").checked) {
+    return;
+  }
+
+  if (!answered || index >= list.length) {
+    return;
+  }
+
+  const wrongAnswer =
+    document.querySelector(".answer.wrong");
+
+  const type = wrongAnswer
+    ? "wrong"
+    : "correct";
+
+  const requestId = rogerRequest;
+
+  try {
+
+    const url = await getRogerAudio(type);
+
+    if (requestId !== rogerRequest) {
+      return;
+    }
+
+    rogerAudio = new Audio(url);
+
+    rogerAudio.volume = 1;
+
+    await rogerAudio.play();
+
+  } catch (error) {
+
+    console.error("Roger ovoz xatosi:", error);
+
+    if (requestId === rogerRequest) {
+      document.getElementById("message").textContent =
+        text + " (Ovoz yuklanmadi)";
+    }
+
+  }
+
+};
+
+const oldNextQuestion = window.nextQuestion;
+
+window.nextQuestion = function() {
+
+  stopRoger();
+
+  oldNextQuestion();
+
+};
+
+const oldStart = window.start;
+
+window.start = function(review) {
+
+  stopRoger();
+
+  oldStart(review);
+
+};
+
+document.getElementById("voice")
+.addEventListener("change", function() {
+
+  if (!this.checked) {
+    stopRoger();
+  }
+
+});
+
+document.querySelector("footer").innerHTML =
+  "SmartPrava AI V1.1 — Roger Voice<br>" +
+  "Created by KHAMIDOVCCV";
+
+console.log("SmartPrava Roger Voice activated");
+
+</script>
