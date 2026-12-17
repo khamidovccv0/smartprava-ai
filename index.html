@@ -85,9 +85,7 @@ align-items:center;
 gap:12px;
 }
 
-.avatar{
-font-size:45px;
-}
+.avatar{font-size:45px}
 
 #message{
 line-height:1.5;
@@ -131,9 +129,7 @@ background:#702c35;
 border-color:#ff6666;
 }
 
-.answer:disabled{
-cursor:default;
-}
+.answer:disabled{cursor:default}
 
 .btn{
 width:100%;
@@ -174,6 +170,19 @@ line-height:1.6;
 color:#cbd5e1;
 }
 
+#voiceStatus{
+margin-top:12px;
+font-size:13px;
+line-height:1.5;
+color:#94a3b8;
+overflow-wrap:anywhere;
+}
+
+audio{
+width:100%;
+margin-top:12px;
+}
+
 footer{
 text-align:center;
 color:#64748b;
@@ -196,6 +205,7 @@ font-size:12px;
 <main>
 
 <div class="stats">
+
 <div class="stat">
 To‘g‘ri
 <strong class="green" id="correct">0</strong>
@@ -210,6 +220,7 @@ Xato
 Natija
 <strong id="percent">0%</strong>
 </div>
+
 </div>
 
 <div class="progress">
@@ -217,14 +228,18 @@ Natija
 </div>
 
 <div class="card">
+
 <div class="teacher">
+
 <div class="avatar" id="avatar">👨‍🏫</div>
+
 <div>
 <b>AI instruktor</b>
 <div id="message">
-Qani, boshladik! Bilimingni tekshiramiz.
+Qani, boshladik!
 </div>
 </div>
+
 </div>
 
 <label>Instruktor xarakteri</label>
@@ -240,18 +255,24 @@ Qani, boshladik! Bilimingni tekshiramiz.
 Ovozli instruktor
 </label>
 
+<button class="btn" id="voiceTest">
+🎙️ Roger ovozini tekshirish
+</button>
+
+<div id="voiceStatus">
+Ovoz tizimi tayyor.
+</div>
+
+<audio id="player" controls class="hidden"></audio>
+
 </div>
 
 <div class="card" id="testCard">
 
 <div id="number"></div>
-
 <div id="picture"></div>
-
 <h2 id="question"></h2>
-
 <div id="answers"></div>
-
 <p id="explanation"></p>
 
 <button class="btn hidden" id="next"
@@ -271,8 +292,7 @@ Keyingi savol →
 Qayta boshlash
 </button>
 
-<button class="btn secondary"
-onclick="start(true)">
+<button class="btn secondary" onclick="start(true)">
 Xatolar ustida ishlash
 </button>
 
@@ -281,11 +301,15 @@ Xatolar ustida ishlash
 </main>
 
 <footer>
-SmartPrava AI V1<br>
+SmartPrava AI V1.2 — Roger Voice<br>
 Created by KHAMIDOVCCV
 </footer>
 
 <script>
+
+const $ = id => document.getElementById(id);
+
+/* TEST SAVOLLARI */
 
 const questions = [
 
@@ -334,7 +358,7 @@ pic:"🚘",
 q:"Xavfsizlik kamarini nima uchun taqish kerak?",
 a:["Faqat jarimadan qochish uchun","Bezak uchun","Jarohatlanish xavfini kamaytirish uchun"],
 c:2,
-e:"Xavfsizlik kamari to‘qnashuvda og‘ir jarohat olish xavfini kamaytiradi."
+e:"Xavfsizlik kamari og‘ir jarohat olish xavfini kamaytiradi."
 },
 
 {
@@ -350,7 +374,7 @@ pic:"🚦",
 q:"Svetoforning yashil chirog‘i nimani anglatadi?",
 a:["Harakat taqiqlanadi","Qoidalarga rioya qilgan holda harakatlanish mumkin","Orqaga qaytish kerak"],
 c:1,
-e:"Yashil chiroq harakatlanishga ruxsat beradi, lekin xavfsizlik talablariga rioya qilish kerak."
+e:"Yashil chiroq xavfsizlik talablariga rioya qilgan holda harakatlanishga ruxsat beradi."
 },
 
 {
@@ -370,6 +394,8 @@ e:"Xavfsiz masofa to‘qnashuvning oldini olishga yordam beradi."
 }
 
 ];
+
+/* INSTRUKTOR XARAKTERLARI */
 
 const reactions = {
 
@@ -417,7 +443,211 @@ bad:[
 
 };
 
-const $ = id => document.getElementById(id);
+/* OVOZ TIZIMI */
+
+const audioCache = new Map();
+const pendingAudio = new Map();
+
+let audioRequest = 0;
+
+const player = $("player");
+
+function voiceStatus(text,color){
+
+$("voiceStatus").textContent = text;
+$("voiceStatus").style.color =
+color || "#94a3b8";
+
+}
+
+function stopVoice(){
+
+audioRequest++;
+player.pause();
+
+}
+
+async function getAudio(type){
+
+if(audioCache.has(type)){
+return audioCache.get(type);
+}
+
+if(pendingAudio.has(type)){
+return pendingAudio.get(type);
+}
+
+const task = (async function(){
+
+const response = await fetch("/api/speak",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({type:type})
+
+});
+
+if(!response.ok){
+
+const error = await response.text();
+
+throw new Error(
+"HTTP "+response.status+" — "+error
+);
+
+}
+
+const blob = await response.blob();
+
+if(blob.size===0){
+throw new Error("Audio fayli bo‘sh");
+}
+
+if(!blob.type.startsWith("audio/")){
+throw new Error("Server audio qaytarmadi: "+blob.type);
+}
+
+const url = URL.createObjectURL(blob);
+
+audioCache.set(type,url);
+
+return url;
+
+})();
+
+pendingAudio.set(type,task);
+
+try{
+
+return await task;
+
+}finally{
+
+pendingAudio.delete(type);
+
+}
+
+}
+
+async function speak(type,force=false){
+
+stopVoice();
+
+if(!force && !$("voice").checked){
+return;
+}
+
+const request = audioRequest;
+
+voiceStatus(
+"⏳ Roger ovozi yuklanmoqda...",
+"#facc15"
+);
+
+try{
+
+const url = await getAudio(type);
+
+if(request!==audioRequest) return;
+
+player.src = url;
+player.volume = 1;
+
+player.classList.remove("hidden");
+
+try{
+
+await player.play();
+
+if(request===audioRequest){
+
+voiceStatus(
+"🔊 Roger ovozi ishlayapti",
+"#42e8a4"
+);
+
+}
+
+}catch(error){
+
+if(request===audioRequest){
+
+voiceStatus(
+"Audio tayyor. Pleyerdagi ▶ tugmasini bosing.",
+"#facc15"
+);
+
+}
+
+}
+
+}catch(error){
+
+if(request===audioRequest){
+
+voiceStatus(
+"❌ Ovoz xatosi: "+error.message,
+"#ff6666"
+);
+
+}
+
+console.error(error);
+
+}
+
+}
+
+$("voiceTest").onclick = async function(){
+
+this.disabled = true;
+this.textContent = "⏳ Tekshirilmoqda...";
+
+try{
+
+await speak("correct",true);
+
+}finally{
+
+this.disabled = false;
+
+this.textContent =
+"🎙️ Roger ovozini tekshirish";
+
+}
+
+};
+
+$("voice").onchange = function(){
+
+if(!this.checked){
+
+stopVoice();
+
+voiceStatus("🔇 Ovoz o‘chirildi");
+
+}else{
+
+voiceStatus("🔊 Ovoz yoqildi");
+
+}
+
+};
+
+player.addEventListener("error",function(){
+
+voiceStatus(
+"❌ Audio faylini ijro etib bo‘lmadi.",
+"#ff6666"
+);
+
+});
+
+/* TEST TIZIMI */
 
 let list = [];
 let mistakes = [];
@@ -428,44 +658,23 @@ let streak = 0;
 let answered = false;
 
 function random(arr){
-return arr[Math.floor(Math.random()*arr.length)];
-}
 
-function speak(text){
-
-if(!$("voice").checked) return;
-
-if(!("speechSynthesis" in window)) return;
-
-try{
-
-speechSynthesis.cancel();
-
-const speech = new SpeechSynthesisUtterance(text);
-
-speech.lang = "uz-UZ";
-speech.rate = 0.95;
-
-const voices = speechSynthesis.getVoices();
-
-const uzbek = voices.find(v =>
-v.lang.toLowerCase().startsWith("uz")
-);
-
-if(uzbek) speech.voice = uzbek;
-
-speechSynthesis.speak(speech);
-
-}catch(e){}
+return arr[
+Math.floor(Math.random()*arr.length)
+];
 
 }
 
-function teacher(text,face){
+function teacher(text,face,type){
 
 $("message").textContent = text;
 $("avatar").textContent = face;
 
-speak(text);
+if(type){
+
+speak(type);
+
+}
 
 }
 
@@ -474,13 +683,17 @@ function updateStats(){
 $("correct").textContent = correct;
 $("wrong").textContent = wrong;
 
-const total = correct + wrong;
+const total = correct+wrong;
 
 $("percent").textContent =
-total ? Math.round(correct/total*100)+"%" : "0%";
+total
+? Math.round(correct/total*100)+"%"
+: "0%";
 
 $("bar").style.width =
-(list.length ? total/list.length*100 : 0)+"%";
+(list.length
+? total/list.length*100
+: 0)+"%";
 
 }
 
@@ -545,14 +758,18 @@ streak++;
 let text = random(reactions[mode].good);
 
 if(streak===3){
+
 text = "Oho! Ketma-ket uchta to‘g‘ri javob!";
+
 }
 
 if(streak===5){
+
 text = "Gap yo‘q! Ketma-ket beshta to‘g‘ri javob!";
+
 }
 
-teacher(text,"😎");
+teacher(text,"😎","correct");
 
 }else{
 
@@ -565,7 +782,8 @@ buttons[choice].classList.add("wrong");
 
 teacher(
 random(reactions[mode].bad)+" "+item.e,
-mode==="strict"?"😡":"👨‍🏫"
+mode==="strict"?"😡":"👨‍🏫",
+"wrong"
 );
 
 }
@@ -582,12 +800,18 @@ function nextQuestion(){
 
 if(!answered) return;
 
+stopVoice();
+
 index++;
 
 if(index>=list.length){
+
 finish();
+
 }else{
+
 showQuestion();
+
 }
 
 }
@@ -633,15 +857,22 @@ teacher(
 
 function start(review){
 
+stopVoice();
+
 if(review && mistakes.length===0){
 
-teacher("Xatolar yo‘q! Barakalla!","😎");
+teacher(
+"Xatolar yo‘q! Barakalla!",
+"😎"
+);
 
 return;
 
 }
 
-list = review ? [...mistakes] : [...questions];
+list = review
+? [...mistakes]
+: [...questions];
 
 mistakes = [];
 
@@ -658,7 +889,10 @@ updateStats();
 
 showQuestion();
 
-teacher("Qani, boshladik!","👨‍🏫");
+teacher(
+"Qani, boshladik! Bilimingni tekshiramiz.",
+"👨‍🏫"
+);
 
 }
 
@@ -668,157 +902,3 @@ start(false);
 
 </body>
 </html>
-
-<script>
-
-/* SMARTPRAVA AI — OVOZ YANGILANISHI */
-
-let rogerAudio = null;
-let rogerRequest = 0;
-
-const rogerCache = new Map();
-const rogerPending = new Map();
-
-if ("speechSynthesis" in window) {
-  speechSynthesis.cancel();
-}
-
-async function getRogerAudio(type) {
-
-  if (rogerCache.has(type)) {
-    return rogerCache.get(type);
-  }
-
-  if (rogerPending.has(type)) {
-    return rogerPending.get(type);
-  }
-
-  const promise = (async () => {
-
-    const response = await fetch("/api/speak", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ type })
-    });
-
-    if (!response.ok) {
-      throw new Error(await response.text());
-    }
-
-    const blob = await response.blob();
-
-    const url = URL.createObjectURL(blob);
-
-    rogerCache.set(type, url);
-
-    return url;
-
-  })();
-
-  rogerPending.set(type, promise);
-
-  try {
-    return await promise;
-  } finally {
-    rogerPending.delete(type);
-  }
-
-}
-
-function stopRoger() {
-
-  rogerRequest++;
-
-  if (rogerAudio) {
-    rogerAudio.pause();
-    rogerAudio = null;
-  }
-
-}
-
-window.speak = async function(text) {
-
-  stopRoger();
-
-  if (!document.getElementById("voice").checked) {
-    return;
-  }
-
-  if (!answered || index >= list.length) {
-    return;
-  }
-
-  const wrongAnswer =
-    document.querySelector(".answer.wrong");
-
-  const type = wrongAnswer
-    ? "wrong"
-    : "correct";
-
-  const requestId = rogerRequest;
-
-  try {
-
-    const url = await getRogerAudio(type);
-
-    if (requestId !== rogerRequest) {
-      return;
-    }
-
-    rogerAudio = new Audio(url);
-
-    rogerAudio.volume = 1;
-
-    await rogerAudio.play();
-
-  } catch (error) {
-
-    console.error("Roger ovoz xatosi:", error);
-
-    if (requestId === rogerRequest) {
-      document.getElementById("message").textContent =
-        text + " (Ovoz yuklanmadi)";
-    }
-
-  }
-
-};
-
-const oldNextQuestion = window.nextQuestion;
-
-window.nextQuestion = function() {
-
-  stopRoger();
-
-  oldNextQuestion();
-
-};
-
-const oldStart = window.start;
-
-window.start = function(review) {
-
-  stopRoger();
-
-  oldStart(review);
-
-};
-
-document.getElementById("voice")
-.addEventListener("change", function() {
-
-  if (!this.checked) {
-    stopRoger();
-  }
-
-});
-
-document.querySelector("footer").innerHTML =
-  "SmartPrava AI V1.1 — Roger Voice<br>" +
-  "Created by KHAMIDOVCCV";
-
-console.log("SmartPrava Roger Voice activated");
-
-</script>
