@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartPrava AI</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:system-ui,sans-serif;
+background:#0b1220;
+color:white;
+}
+
+header{
+padding:22px;
+background:#111e32;
+border-bottom:1px solid #263750;
+}
+
+header h1{
+margin:0;
+font-size:25px;
+color:#42e8a4;
+}
+
+header small{color:#94a3b8}
+
+main{
+max-width:700px;
+margin:auto;
+padding:16px;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+}
+
+.stat{
+background:#172337;
+padding:14px 5px;
+border-radius:15px;
+text-align:center;
+}
+
+.stat strong{
+display:block;
+font-size:25px;
+margin-top:5px;
+}
+
+.green{color:#42e8a4}
+.red{color:#ff6666}
+
+.progress{
+height:9px;
+background:#263750;
+border-radius:20px;
+overflow:hidden;
+margin:20px 0;
+}
+
+#bar{
+height:100%;
+width:0%;
+background:#42e8a4;
+transition:.3s;
+}
+
+.card{
+background:#172337;
+padding:20px;
+border-radius:20px;
+margin-top:15px;
+}
+
+.teacher{
+display:flex;
+align-items:center;
+gap:12px;
+}
+
+.avatar{
+font-size:45px;
+}
+
+#message{
+line-height:1.5;
+color:#e2e8f0;
+}
+
+#picture{
+text-align:center;
+font-size:90px;
+padding:20px;
+background:#0f192b;
+border-radius:15px;
+margin:15px 0;
+}
+
+#question{
+font-size:20px;
+line-height:1.5;
+}
+
+.answer{
+width:100%;
+padding:16px;
+background:#24344d;
+color:white;
+border:2px solid transparent;
+border-radius:12px;
+text-align:left;
+font-size:16px;
+margin:6px 0;
+cursor:pointer;
+}
+
+.answer.correct{
+background:#145c43;
+border-color:#42e8a4;
+}
+
+.answer.wrong{
+background:#702c35;
+border-color:#ff6666;
+}
+
+.answer:disabled{
+cursor:default;
+}
+
+.btn{
+width:100%;
+padding:15px;
+background:#42e8a4;
+color:#08291d;
+border:0;
+border-radius:12px;
+font-weight:bold;
+font-size:16px;
+margin-top:12px;
+cursor:pointer;
+}
+
+.secondary{
+background:#263750;
+color:white;
+}
+
+select{
+width:100%;
+padding:12px;
+background:#24344d;
+color:white;
+border:0;
+border-radius:10px;
+margin-top:10px;
+}
+
+label{
+display:block;
+margin-top:12px;
+color:#b9c7d9;
+}
+
+#explanation{
+line-height:1.6;
+color:#cbd5e1;
+}
+
+footer{
+text-align:center;
+color:#64748b;
+padding:25px;
+font-size:12px;
+}
+
+.hidden{display:none!important}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🚘 SmartPrava AI</h1>
+<small>Aqlli haydovchilik instruktori</small>
+</header>
+
+<main>
+
+<div class="stats">
+<div class="stat">
+To‘g‘ri
+<strong class="green" id="correct">0</strong>
+</div>
+
+<div class="stat">
+Xato
+<strong class="red" id="wrong">0</strong>
+</div>
+
+<div class="stat">
+Natija
+<strong id="percent">0%</strong>
+</div>
+</div>
+
+<div class="progress">
+<div id="bar"></div>
+</div>
+
+<div class="card">
+<div class="teacher">
+<div class="avatar" id="avatar">👨‍🏫</div>
+<div>
+<b>AI instruktor</b>
+<div id="message">
+Qani, boshladik! Bilimingni tekshiramiz.
+</div>
+</div>
+</div>
+
+<label>Instruktor xarakteri</label>
+
+<select id="mode">
+<option value="strict">😡 Qattiqqo‘l</option>
+<option value="funny">😂 Hazilkash</option>
+<option value="kind">😊 Muloyim</option>
+</select>
+
+<label>
+<input type="checkbox" id="voice" checked>
+Ovozli instruktor
+</label>
+
+</div>
+
+<div class="card" id="testCard">
+
+<div id="number"></div>
+
+<div id="picture"></div>
+
+<h2 id="question"></h2>
+
+<div id="answers"></div>
+
+<p id="explanation"></p>
+
+<button class="btn hidden" id="next"
+onclick="nextQuestion()">
+Keyingi savol →
+</button>
+
+</div>
+
+<div class="card hidden" id="resultCard">
+
+<h2>🏆 Test yakunlandi</h2>
+
+<div id="result"></div>
+
+<button class="btn" onclick="start(false)">
+Qayta boshlash
+</button>
+
+<button class="btn secondary"
+onclick="start(true)">
+Xatolar ustida ishlash
+</button>
+
+</div>
+
+</main>
+
+<footer>
+SmartPrava AI V1<br>
+Created by KHAMIDOVCCV
+</footer>
+
+<script>
+
+const questions = [
+
+{
+pic:"🚦",
+q:"Svetoforning qizil chirog‘i yonganda nima qilish kerak?",
+a:["Harakatni davom ettirish","To‘xtash","Tezlikni oshirish"],
+c:1,
+e:"Qizil chiroq harakatlanishni taqiqlaydi."
+},
+
+{
+pic:"🛑",
+q:"STOP belgisi nimani anglatadi?",
+a:["To‘xtamasdan o‘tish","Tezlikni oshirish","Majburiy to‘xtash"],
+c:2,
+e:"STOP belgisi oldida belgilangan joyda to‘liq to‘xtash kerak."
+},
+
+{
+pic:"🚸",
+q:"Piyodalar o‘tish joyidan piyoda o‘tayotgan bo‘lsa nima qilasiz?",
+a:["Yo‘l beraman","Signal beraman","Tezlikni oshiraman"],
+c:0,
+e:"Haydovchi piyodaga yo‘l berishi kerak."
+},
+
+{
+pic:"📱",
+q:"Haydash vaqtida telefonni qo‘lda ushlab gaplashish mumkinmi?",
+a:["Ha","Yo‘q","Faqat shahar tashqarisida"],
+c:1,
+e:"Telefonni qo‘lda ishlatish haydovchini chalg‘itadi va taqiqlanadi."
+},
+
+{
+pic:"🚑",
+q:"Maxsus chiroq va sirenasi yoqilgan tez yordam mashinasiga nima qilish kerak?",
+a:["Yo‘l berish","Quvib o‘tish","Yo‘lini to‘sish"],
+c:0,
+e:"Maxsus signal bilan harakatlanayotgan tez yordamga yo‘l beriladi."
+},
+
+{
+pic:"🚘",
+q:"Xavfsizlik kamarini nima uchun taqish kerak?",
+a:["Faqat jarimadan qochish uchun","Bezak uchun","Jarohatlanish xavfini kamaytirish uchun"],
+c:2,
+e:"Xavfsizlik kamari to‘qnashuvda og‘ir jarohat olish xavfini kamaytiradi."
+},
+
+{
+pic:"🌧️",
+q:"Yomg‘irli va sirpanchiq yo‘lda qanday harakatlanish xavfsiz?",
+a:["Tezlikni kamaytirish va masofani oshirish","Tezlikni oshirish","Keskin tormozlash"],
+c:0,
+e:"Sirpanchiq yo‘lda tormozlanish masofasi ortishi mumkin."
+},
+
+{
+pic:"🚦",
+q:"Svetoforning yashil chirog‘i nimani anglatadi?",
+a:["Harakat taqiqlanadi","Qoidalarga rioya qilgan holda harakatlanish mumkin","Orqaga qaytish kerak"],
+c:1,
+e:"Yashil chiroq harakatlanishga ruxsat beradi, lekin xavfsizlik talablariga rioya qilish kerak."
+},
+
+{
+pic:"🍺",
+q:"Mast holda avtomobil boshqarish mumkinmi?",
+a:["Ha","Faqat kechasi","Yo‘q"],
+c:2,
+e:"Mast holda transport vositasini boshqarish taqiqlanadi."
+},
+
+{
+pic:"🚗",
+q:"Oldindagi avtomobil bilan qanday masofa saqlash kerak?",
+a:["Xavfsiz to‘xtashga yetarli masofa","Iloji boricha yaqin","Masofa muhim emas"],
+c:0,
+e:"Xavfsiz masofa to‘qnashuvning oldini olishga yordam beradi."
+}
+
+];
+
+const reactions = {
+
+strict:{
+good:[
+"Ana endi gap boshqa! Zo‘r!",
+"Barakalla! Sendan haydovchi chiqadi!",
+"Mana buni to‘g‘ri javob desa bo‘ladi!",
+"Zo‘r! Miyang ishlayapti-ku!"
+],
+bad:[
+"E kallavaram, yaxshilab o‘qi!",
+"Hoy, prava olmoqchimisan o‘zi?",
+"Shoshilma! Yo‘l harakati o‘yinchoq emas!",
+"Voy dod! Bu savolni yana o‘rgan!",
+"Ko‘zingni ochib yaxshilab qara!"
+]
+},
+
+funny:{
+good:[
+"Malades! Rulni beraveringlar!",
+"Oho! Bo‘lajak professional haydovchi!",
+"Zo‘r! Instruktor ham xursand!"
+],
+bad:[
+"Voy, svetofor ham sendan xafa bo‘ldi!",
+"Shunaqa ketsa velosipedda yuramiz!",
+"Prava bizdan qochib ketyapti-ku!"
+]
+},
+
+kind:{
+good:[
+"Ajoyib! To‘g‘ri javob.",
+"Barakalla! Davom eting.",
+"Juda yaxshi natija!"
+],
+bad:[
+"Xato javob. Izohni o‘qib chiqing.",
+"Hechqisi yo‘q, yana o‘rganamiz.",
+"Keyingi savolda yaxshiroq harakat qiling."
+]
+}
+
+};
+
+const $ = id => document.getElementById(id);
+
+let list = [];
+let mistakes = [];
+let index = 0;
+let correct = 0;
+let wrong = 0;
+let streak = 0;
+let answered = false;
+
+function random(arr){
+return arr[Math.floor(Math.random()*arr.length)];
+}
+
+function speak(text){
+
+if(!$("voice").checked) return;
+
+if(!("speechSynthesis" in window)) return;
+
+try{
+
+speechSynthesis.cancel();
+
+const speech = new SpeechSynthesisUtterance(text);
+
+speech.lang = "uz-UZ";
+speech.rate = 0.95;
+
+const voices = speechSynthesis.getVoices();
+
+const uzbek = voices.find(v =>
+v.lang.toLowerCase().startsWith("uz")
+);
+
+if(uzbek) speech.voice = uzbek;
+
+speechSynthesis.speak(speech);
+
+}catch(e){}
+
+}
+
+function teacher(text,face){
+
+$("message").textContent = text;
+$("avatar").textContent = face;
+
+speak(text);
+
+}
+
+function updateStats(){
+
+$("correct").textContent = correct;
+$("wrong").textContent = wrong;
+
+const total = correct + wrong;
+
+$("percent").textContent =
+total ? Math.round(correct/total*100)+"%" : "0%";
+
+$("bar").style.width =
+(list.length ? total/list.length*100 : 0)+"%";
+
+}
+
+function showQuestion(){
+
+answered = false;
+
+const item = list[index];
+
+$("number").textContent =
+"Savol "+(index+1)+" / "+list.length;
+
+$("picture").textContent = item.pic;
+
+$("question").textContent = item.q;
+
+$("answers").innerHTML = "";
+
+$("explanation").textContent = "";
+
+$("next").classList.add("hidden");
+
+item.a.forEach((answer,i)=>{
+
+const btn = document.createElement("button");
+
+btn.className = "answer";
+
+btn.textContent =
+String.fromCharCode(65+i)+". "+answer;
+
+btn.onclick = ()=>check(i);
+
+$("answers").appendChild(btn);
+
+});
+
+}
+
+function check(choice){
+
+if(answered) return;
+
+answered = true;
+
+const item = list[index];
+
+const buttons =
+document.querySelectorAll(".answer");
+
+buttons.forEach(btn=>btn.disabled=true);
+
+buttons[item.c].classList.add("correct");
+
+const mode = $("mode").value;
+
+if(choice===item.c){
+
+correct++;
+streak++;
+
+let text = random(reactions[mode].good);
+
+if(streak===3){
+text = "Oho! Ketma-ket uchta to‘g‘ri javob!";
+}
+
+if(streak===5){
+text = "Gap yo‘q! Ketma-ket beshta to‘g‘ri javob!";
+}
+
+teacher(text,"😎");
+
+}else{
+
+wrong++;
+streak=0;
+
+mistakes.push(item);
+
+buttons[choice].classList.add("wrong");
+
+teacher(
+random(reactions[mode].bad)+" "+item.e,
+mode==="strict"?"😡":"👨‍🏫"
+);
+
+}
+
+$("explanation").textContent = item.e;
+
+$("next").classList.remove("hidden");
+
+updateStats();
+
+}
+
+function nextQuestion(){
+
+if(!answered) return;
+
+index++;
+
+if(index>=list.length){
+finish();
+}else{
+showQuestion();
+}
+
+}
+
+function finish(){
+
+$("testCard").classList.add("hidden");
+
+$("resultCard").classList.remove("hidden");
+
+const percent =
+Math.round(correct/list.length*100);
+
+$("result").innerHTML =
+"<p>To‘g‘ri: "+correct+"</p>"+
+"<p>Xato: "+wrong+"</p>"+
+"<h2>"+percent+"%</h2>";
+
+if(percent===100){
+
+teacher(
+"Barakalla! Hamma savolni to‘g‘ri topding!",
+"🏆"
+);
+
+}else if(percent>=80){
+
+teacher(
+"Yaxshi natija! Endi xatolaringni ham o‘rgan.",
+"😎"
+);
+
+}else{
+
+teacher(
+"Hali ko‘proq tayyorlanish kerak. Xatolarni qayta ishlaymiz!",
+"👨‍🏫"
+);
+
+}
+
+}
+
+function start(review){
+
+if(review && mistakes.length===0){
+
+teacher("Xatolar yo‘q! Barakalla!","😎");
+
+return;
+
+}
+
+list = review ? [...mistakes] : [...questions];
+
+mistakes = [];
+
+index = 0;
+correct = 0;
+wrong = 0;
+streak = 0;
+
+$("testCard").classList.remove("hidden");
+
+$("resultCard").classList.add("hidden");
+
+updateStats();
+
+showQuestion();
+
+teacher("Qani, boshladik!","👨‍🏫");
+
+}
+
+start(false);
+
+</script>
+
+</body>
+</html>
