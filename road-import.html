@@ -3,126 +3,203 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartPrava — Import</title>
+<title>SmartPrava — Qoidalar importi</title>
+
 <style>
-body {
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
-  padding: 20px;
+*{
+  box-sizing:border-box;
 }
-input, button {
-  width: 100%;
-  padding: 15px;
-  margin: 10px 0;
-  box-sizing: border-box;
-  border-radius: 10px;
-  font-size: 16px;
+body{
+  background:#091321;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:20px;
+  max-width:900px;
+  margin:auto;
 }
-button {
-  background: #16a34a;
-  color: white;
-  border: 0;
+.card{
+  background:#142237;
+  border:1px solid #293b52;
+  border-radius:20px;
+  padding:20px;
 }
-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: #1e293b;
-  padding: 15px;
-  border-radius: 10px;
+h2{
+  color:#36e6a0;
+}
+p{
+  color:#94a8bf;
+  line-height:1.6;
+}
+input,button{
+  width:100%;
+  padding:16px;
+  margin:10px 0;
+  border-radius:12px;
+  font-size:16px;
+}
+input{
+  background:#091321;
+  border:1px solid #293b52;
+  color:white;
+}
+button{
+  background:#36e6a0;
+  color:#082b20;
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{
+  opacity:.5;
+}
+pre{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#101c2e;
+  padding:16px;
+  border-radius:12px;
+  font-size:13px;
+}
+.success{
+  color:#36e6a0;
+}
+.error{
+  color:#ff626c;
 }
 </style>
 </head>
+
 <body>
 
-<h2>🚦 Yo‘l belgilari importi</h2>
+<div class="card">
 
-<input id="key" type="password"
-placeholder="IMPORT_ADMIN_KEY">
+<h2>📖 SmartPrava AI</h2>
+
+<h3>Yo‘l harakati qoidalari importi</h3>
+
+<p>
+  Rasmiy Lex.uz hujjatini tekshirish
+  va import natijalarini ko‘rish.
+</p>
+
+<input
+  id="key"
+  type="password"
+  placeholder="IMPORT_ADMIN_KEY"
+  autocomplete="off"
+>
 
 <button id="btn" onclick="runImport()">
-  Tekshirish
+  🔍 Tekshirish
 </button>
+
+<button onclick="copyResult()">
+  📋 Natijani nusxalash
+</button>
+
+<p id="status"></p>
 
 <pre id="result">Natija shu yerda chiqadi.</pre>
 
+</div>
+
 <script>
-async function runImport() {
-  const btn = document.getElementById("btn");
-  const result = document.getElementById("result");
-  const key = document.getElementById("key").value;
 
-  btn.disabled = true;
-  result.textContent = "Tekshirilmoqda...";
+async function runImport(){
 
-  try {
-    const response = await fetch(
+  const btn=document.getElementById("btn");
+  const result=document.getElementById("result");
+  const status=document.getElementById("status");
+  const key=document.getElementById("key").value.trim();
+
+  if(!key){
+    alert("Admin kalitini kiriting");
+    return;
+  }
+
+  btn.disabled=true;
+  btn.textContent="Tekshirilmoqda...";
+  status.textContent="";
+  result.textContent="Lex.uz serveriga ulanmoqda...";
+
+  try{
+
+    const response=await fetch(
       "/api/import-road-rules",
       {
-        method: "POST",
-        headers: {
-          "x-admin-key": key
-        }
+        method:"POST",
+        headers:{
+          "x-admin-key":key,
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+          action:"inspect"
+        })
       }
     );
 
-    const data = await response.json();
-    result.textContent = JSON.stringify(data, null, 2);
+    const raw=await response.text();
 
-  } catch (error) {
-    result.textContent = error.message;
-  } finally {
-    btn.disabled = false;
+    let data;
+
+    try{
+      data=JSON.parse(raw);
+    }catch{
+      throw new Error(
+        "HTTP "+response.status+"\n"+raw
+      );
+    }
+
+    result.textContent=JSON.stringify(data,null,2);
+
+    if(response.ok && data.success){
+
+      status.className="success";
+      status.textContent="✓ Tekshirish muvaffaqiyatli";
+
+    }else{
+
+      status.className="error";
+      status.textContent="✗ "+(
+        data.error||"Xatolik yuz berdi"
+      );
+
+    }
+
+  }catch(error){
+
+    status.className="error";
+    status.textContent="✗ Xatolik";
+    result.textContent=error.message;
+
+  }finally{
+
+    btn.disabled=false;
+    btn.textContent="🔍 Tekshirish";
+
   }
+
 }
+
+async function copyResult(){
+
+  try{
+
+    await navigator.clipboard.writeText(
+      document.getElementById("result").textContent
+    );
+
+    alert("Natija nusxalandi");
+
+  }catch{
+
+    alert("Natijani qo‘lda nusxalang");
+
+  }
+
+}
+
 </script>
 
 </body>
 </html>
-<script>
-const oldRunImport = runImport;
-
-runImport = async function () {
-  await oldRunImport();
-
-  document.getElementById("gallery")?.remove();
-
-  try {
-    const data = JSON.parse(
-      document.getElementById("result").textContent
-    );
-
-    if (!data.success) return;
-
-    const gallery = document.createElement("div");
-    gallery.id = "gallery";
-
-    const images = data.image_samples.filter(url =>
-      url.startsWith("https://lex.uz/files/")
-    );
-
-    images.forEach((url, index) => {
-      const card = document.createElement("div");
-
-      card.style.cssText =
-        "background:white;color:black;padding:12px;" +
-        "margin:15px 0;border-radius:12px";
-
-      const title = document.createElement("h3");
-      title.textContent = "Rasm № " + (index + 1);
-
-      const img = document.createElement("img");
-      img.src = url;
-      img.style.width = "100%";
-
-      card.append(title, img);
-      gallery.appendChild(card);
-    });
-
-    document.body.appendChild(gallery);
-
-  } catch (error) {
-    alert(error.message);
-  }
-};
-</script>
