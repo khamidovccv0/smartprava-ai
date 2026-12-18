@@ -4,223 +4,300 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SmartPrava AI</title>
-
 <style>
 *{box-sizing:border-box}
-
+:root{
+--bg:#0b1220;
+--card:#172337;
+--green:#42e8a4;
+--red:#ff6666;
+--muted:#94a3b8;
+}
 body{
 margin:0;
-font-family:system-ui,sans-serif;
-background:#0b1220;
+background:var(--bg);
 color:white;
+font:15px system-ui,sans-serif;
 }
-
 header{
-padding:22px;
+padding:20px;
 background:#111e32;
 border-bottom:1px solid #263750;
 }
-
-header h1{
-margin:0;
-font-size:25px;
-color:#42e8a4;
+.brand{
+font-size:26px;
+font-weight:800;
+color:var(--green);
 }
-
-header small{color:#94a3b8}
-
+small{color:var(--muted)}
 main{
-max-width:700px;
+max-width:760px;
 margin:auto;
 padding:16px;
 }
-
+.card{
+background:var(--card);
+border:1px solid #263750;
+border-radius:20px;
+padding:20px;
+margin-bottom:15px;
+}
+h2,h3{margin-top:0}
+.btn{
+width:100%;
+padding:16px;
+border:0;
+border-radius:12px;
+background:var(--green);
+color:#08291d;
+font-size:16px;
+font-weight:750;
+cursor:pointer;
+margin-top:10px;
+}
+.btn:disabled{opacity:.5;cursor:default}
+.secondary{
+background:#263750;
+color:white;
+}
+.premium{
+background:linear-gradient(135deg,#facc15,#f59e0b);
+color:#352000;
+}
+.langs{
+display:flex;
+gap:8px;
+margin:15px 0;
+}
+.langs button{
+flex:1;
+padding:10px;
+border:1px solid #334155;
+background:#172337;
+color:white;
+border-radius:10px;
+cursor:pointer;
+}
+.langs button.active{
+background:var(--green);
+color:#08291d;
+}
+.badge{
+font-size:11px;
+background:#facc1520;
+color:#facc15;
+padding:5px 9px;
+border-radius:20px;
+}
+.tickets{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:9px;
+}
+.ticket{
+padding:16px 4px;
+background:#24344d;
+color:white;
+border:1px solid #334155;
+border-radius:12px;
+font-size:15px;
+cursor:pointer;
+}
+.ticket:active{
+background:var(--green);
+color:#08291d;
+}
 .stats{
 display:grid;
 grid-template-columns:repeat(3,1fr);
 gap:8px;
 }
-
 .stat{
-background:#172337;
-padding:14px 5px;
-border-radius:15px;
+background:var(--card);
+padding:13px 4px;
+border-radius:14px;
 text-align:center;
 }
-
 .stat strong{
 display:block;
 font-size:25px;
 margin-top:5px;
 }
-
-.green{color:#42e8a4}
-.red{color:#ff6666}
-
+.green{color:var(--green)}
+.red{color:var(--red)}
 .progress{
-height:9px;
+height:8px;
 background:#263750;
-border-radius:20px;
+border-radius:10px;
 overflow:hidden;
-margin:20px 0;
+margin:16px 0;
 }
-
 #bar{
 height:100%;
 width:0%;
-background:#42e8a4;
+background:var(--green);
 transition:.3s;
 }
-
-.card{
-background:#172337;
-padding:20px;
-border-radius:20px;
-margin-top:15px;
-}
-
-.teacher{
-display:flex;
-align-items:center;
-gap:12px;
-}
-
-.avatar{font-size:45px}
-
-#message{
-line-height:1.5;
-color:#e2e8f0;
-}
-
 #picture{
-text-align:center;
-font-size:90px;
-padding:20px;
-background:#0f192b;
-border-radius:15px;
 margin:15px 0;
+text-align:center;
+background:#0f192b;
+border-radius:12px;
+overflow:hidden;
 }
-
+#picture img{
+display:block;
+width:100%;
+max-height:350px;
+object-fit:contain;
+}
 #question{
-font-size:20px;
+font-size:19px;
 line-height:1.5;
 }
-
 .answer{
 width:100%;
 padding:16px;
-background:#24344d;
-color:white;
+margin:5px 0;
 border:2px solid transparent;
 border-radius:12px;
-text-align:left;
-font-size:16px;
-margin:6px 0;
-cursor:pointer;
-}
-
-.answer.correct{
-background:#145c43;
-border-color:#42e8a4;
-}
-
-.answer.wrong{
-background:#702c35;
-border-color:#ff6666;
-}
-
-.answer:disabled{cursor:default}
-
-.btn{
-width:100%;
-padding:15px;
-background:#42e8a4;
-color:#08291d;
-border:0;
-border-radius:12px;
-font-weight:bold;
-font-size:16px;
-margin-top:12px;
-cursor:pointer;
-}
-
-.secondary{
-background:#263750;
-color:white;
-}
-
-select{
-width:100%;
-padding:12px;
 background:#24344d;
 color:white;
-border:0;
-border-radius:10px;
-margin-top:10px;
-}
-
-label{
-display:block;
-margin-top:12px;
-color:#b9c7d9;
-}
-
-#explanation{
-line-height:1.6;
-color:#cbd5e1;
-}
-
-#voiceStatus{
-margin-top:12px;
-font-size:13px;
+text-align:left;
+font-size:16px;
 line-height:1.5;
-color:#94a3b8;
-overflow-wrap:anywhere;
+cursor:pointer;
 }
-
-audio{
+.answer.correct{
+background:#145c43;
+border-color:var(--green);
+}
+.answer.wrong{
+background:#702c35;
+border-color:var(--red);
+}
+.answer:disabled{cursor:default}
+#feedback{
+font-weight:bold;
+margin:15px 0;
+}
+.hidden{display:none!important}
+.modal{
+position:fixed;
+inset:0;
+background:#000b;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:20px;
+z-index:100;
+}
+.modal-box{
+background:#172337;
+border:1px solid #334155;
+border-radius:24px;
+padding:25px;
 width:100%;
-margin-top:12px;
+max-width:420px;
+text-align:center;
 }
-
+.price{
+font-size:32px;
+font-weight:800;
+color:#facc15;
+margin:20px 0;
+}
+.feature{
+text-align:left;
+padding:10px 0;
+border-bottom:1px solid #334155;
+}
+.result-number{
+font-size:55px;
+font-weight:800;
+text-align:center;
+margin:20px 0;
+}
+#result{text-align:center}
+#loading{text-align:center;padding:40px}
+#loadError{color:var(--red);line-height:1.6}
 footer{
 text-align:center;
-color:#64748b;
 padding:25px;
+color:#64748b;
 font-size:12px;
 }
-
-.hidden{display:none!important}
-
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>🚘 SmartPrava AI</h1>
-<small>Aqlli haydovchilik instruktori</small>
+<div class="brand">🚘 SmartPrava AI</div>
+<small data-t="subtitle">Haydovchilik imtihoniga tayyorgarlik</small>
 </header>
 
 <main>
 
-<div class="stats">
+<section id="home">
 
+<div class="langs">
+<button id="lang-uz" onclick="setLang('uz')">Lotin</button>
+<button id="lang-cyr" onclick="setLang('cyr')">Кирилл</button>
+<button id="lang-ru" onclick="setLang('ru')">Русский</button>
+</div>
+
+<div class="card">
+<h2 data-t="welcome">Imtihonga tayyormisiz?</h2>
+<p style="color:#94a3b8" data-t="description">
+63 ta bilet va 1260 ta savol asosida bilimingizni sinang.
+</p>
+<button class="btn" onclick="start('random')" data-t="random">
+🎲 Tasodifiy test
+</button>
+<button class="btn secondary" onclick="openModal('ai')">
+🤖 AI instruktor
+<span class="badge" data-t="soon">Tez orada</span>
+</button>
+<button class="btn premium" onclick="openModal('premium')" data-t="premium">
+👑 Premium obuna
+</button>
+</div>
+
+<div class="card">
+<h3 data-t="chooseTicket">📚 Biletni tanlang</h3>
+<div class="tickets" id="tickets"></div>
+</div>
+
+</section>
+
+<section id="loading" class="hidden">
+<h2 data-t="loading">⏳ Savollar yuklanmoqda...</h2>
+<p id="loadError"></p>
+<button class="btn secondary" onclick="goHome()" data-t="home">Bosh sahifa</button>
+</section>
+
+<section id="test" class="hidden">
+
+<button class="btn secondary" onclick="goHome()" data-t="home">
+← Bosh sahifa
+</button>
+
+<h3 id="testTitle" style="margin-top:20px"></h3>
+
+<div class="stats">
 <div class="stat">
-To‘g‘ri
+<span data-t="correct">To‘g‘ri</span>
 <strong class="green" id="correct">0</strong>
 </div>
-
 <div class="stat">
-Xato
+<span data-t="wrong">Xato</span>
 <strong class="red" id="wrong">0</strong>
 </div>
-
 <div class="stat">
-Natija
+<span data-t="result">Natija</span>
 <strong id="percent">0%</strong>
 </div>
-
 </div>
 
 <div class="progress">
@@ -228,504 +305,407 @@ Natija
 </div>
 
 <div class="card">
-
-<div class="teacher">
-
-<div class="avatar" id="avatar">👨‍🏫</div>
-
-<div>
-<b>AI instruktor</b>
-<div id="message">
-Qani, boshladik!
-</div>
-</div>
-
-</div>
-
-<label>Instruktor xarakteri</label>
-
-<select id="mode">
-<option value="strict">😡 Qattiqqo‘l</option>
-<option value="funny">😂 Hazilkash</option>
-<option value="kind">😊 Muloyim</option>
-</select>
-
-<label>
-<input type="checkbox" id="voice" checked>
-Ovozli instruktor
-</label>
-
-<button class="btn" id="voiceTest">
-🎙️ Roger ovozini tekshirish
-</button>
-
-<div id="voiceStatus">
-Ovoz tizimi tayyor.
-</div>
-
-<audio id="player" controls class="hidden"></audio>
-
-</div>
-
-<div class="card" id="testCard">
-
-<div id="number"></div>
+<small id="number"></small>
 <div id="picture"></div>
 <h2 id="question"></h2>
 <div id="answers"></div>
-<p id="explanation"></p>
+<div id="feedback"></div>
 
-<button class="btn hidden" id="next"
-onclick="nextQuestion()">
-Keyingi savol →
+<button id="explainBtn"
+class="btn premium hidden"
+onclick="openModal('premium')"
+data-t="explain">
+🔒 Izoh
 </button>
 
+<button id="next"
+class="btn hidden"
+onclick="nextQuestion()"
+data-t="next">
+Keyingi savol →
+</button>
 </div>
 
-<div class="card hidden" id="resultCard">
+</section>
 
-<h2>🏆 Test yakunlandi</h2>
+<section id="resultCard" class="hidden">
+<div class="card">
+<h2 style="text-align:center" data-t="finished">
+🏆 Test yakunlandi
+</h2>
 
 <div id="result"></div>
 
-<button class="btn" onclick="start(false)">
+<button class="btn" onclick="start(currentTicket)" data-t="restart">
 Qayta boshlash
 </button>
 
-<button class="btn secondary" onclick="start(true)">
+<button class="btn secondary" id="reviewBtn"
+onclick="reviewMistakes()" data-t="review">
 Xatolar ustida ishlash
 </button>
 
+<button class="btn secondary" onclick="goHome()" data-t="home">
+Bosh sahifa
+</button>
 </div>
+</section>
 
 </main>
 
+<div class="modal hidden" id="modal">
+<div class="modal-box">
+
+<div id="aiContent" class="hidden">
+<div style="font-size:65px">🤖</div>
+<h2>AI instruktor</h2>
+<h3 style="color:#42e8a4" data-t="soon">Tez orada</h3>
+<p data-t="aiText">
+Shaxsiy sun’iy intellekt instruktoringiz tez orada ishga tushadi!
+</p>
+</div>
+
+<div id="premiumContent" class="hidden">
+<div style="font-size:55px">👑</div>
+<h2>SmartPrava Premium</h2>
+
+<div class="price">
+20 000 <span data-t="currency">so‘m</span>
+<small data-t="month">/ oy</small>
+</div>
+
+<div class="feature" data-t="feature1">
+✓ Savollarning batafsil izohlari
+</div>
+
+<div class="feature" data-t="feature2">
+✓ Xato javoblar sababini o‘rganish
+</div>
+
+<div class="feature" data-t="feature3">
+✓ Barcha mavjud izohlardan foydalanish
+</div>
+
+<button class="btn premium" onclick="buyPremium()" data-t="buy">
+Obuna sotib olish
+</button>
+
+<p id="paymentStatus" style="color:#facc15"></p>
+</div>
+
+<button class="btn secondary" onclick="closeModal()" data-t="close">
+Yopish
+</button>
+
+</div>
+</div>
+
 <footer>
-SmartPrava AI V1.2 — Roger Voice<br>
+SmartPrava AI V2.0<br>
 Created by KHAMIDOVCCV
 </footer>
 
 <script>
-
 const $ = id => document.getElementById(id);
 
-/* TEST SAVOLLARI */
-
-const questions = [
-
-{
-pic:"🚦",
-q:"Svetoforning qizil chirog‘i yonganda nima qilish kerak?",
-a:["Harakatni davom ettirish","To‘xtash","Tezlikni oshirish"],
-c:1,
-e:"Qizil chiroq harakatlanishni taqiqlaydi."
+const translations = {
+uz:{
+subtitle:"Haydovchilik imtihoniga tayyorgarlik",
+welcome:"Imtihonga tayyormisiz?",
+description:"63 ta bilet va 1260 ta savol asosida bilimingizni sinang.",
+random:"🎲 Tasodifiy test",
+soon:"Tez orada",
+premium:"👑 Premium obuna",
+chooseTicket:"📚 Biletni tanlang",
+ticket:"Bilet",
+loading:"⏳ Savollar yuklanmoqda...",
+home:"← Bosh sahifa",
+correct:"To‘g‘ri",
+wrong:"Xato",
+result:"Natija",
+explain:"🔒 Izoh",
+next:"Keyingi savol →",
+finished:"🏆 Test yakunlandi",
+restart:"Qayta boshlash",
+review:"Xatolar ustida ishlash",
+aiText:"Shaxsiy sun’iy intellekt instruktoringiz tez orada ishga tushadi!",
+currency:"so‘m",
+month:"/ oy",
+feature1:"✓ Savollarning batafsil izohlari",
+feature2:"✓ Xato javoblar sababini o‘rganish",
+feature3:"✓ Barcha mavjud izohlardan foydalanish",
+buy:"Obuna sotib olish",
+close:"Yopish",
+payment:"To‘lov tizimi tez orada ishga tushadi.",
+question:"Savol",
+good:"✓ To‘g‘ri javob!",
+bad:"✗ Xato javob!",
+reviewTitle:"Xatolar ustida ishlash",
+empty:"Savollar topilmadi",
+imageError:"Rasmni yuklab bo‘lmadi",
+confirm:"Testni tark etasizmi?"
 },
-
-{
-pic:"🛑",
-q:"STOP belgisi nimani anglatadi?",
-a:["To‘xtamasdan o‘tish","Tezlikni oshirish","Majburiy to‘xtash"],
-c:2,
-e:"STOP belgisi oldida belgilangan joyda to‘liq to‘xtash kerak."
+cyr:{
+subtitle:"Ҳайдовчилик имтиҳонига тайёргарлик",
+welcome:"Имтиҳонга тайёрмисиз?",
+description:"63 та билет ва 1260 та савол асосида билимингизни синанг.",
+random:"🎲 Тасодифий тест",
+soon:"Тез орада",
+premium:"👑 Премиум обуна",
+chooseTicket:"📚 Билетни танланг",
+ticket:"Билет",
+loading:"⏳ Саволлар юкланмоқда...",
+home:"← Бош саҳифа",
+correct:"Тўғри",
+wrong:"Хато",
+result:"Натижа",
+explain:"🔒 Изоҳ",
+next:"Кейинги савол →",
+finished:"🏆 Тест якунланди",
+restart:"Қайта бошлаш",
+review:"Хатолар устида ишлаш",
+aiText:"Шахсий сунъий интеллект инструкторингиз тез орада ишга тушади!",
+currency:"сўм",
+month:"/ ой",
+feature1:"✓ Саволларнинг батафсил изоҳлари",
+feature2:"✓ Хато жавоблар сабабини ўрганиш",
+feature3:"✓ Барча мавжуд изоҳлардан фойдаланиш",
+buy:"Обуна сотиб олиш",
+close:"Ёпиш",
+payment:"Тўлов тизими тез орада ишга тушади.",
+question:"Савол",
+good:"✓ Тўғри жавоб!",
+bad:"✗ Хато жавоб!",
+reviewTitle:"Хатолар устида ишлаш",
+empty:"Саволлар топилмади",
+imageError:"Расмни юклаб бўлмади",
+confirm:"Тестни тарк этасизми?"
 },
-
-{
-pic:"🚸",
-q:"Piyodalar o‘tish joyidan piyoda o‘tayotgan bo‘lsa nima qilasiz?",
-a:["Yo‘l beraman","Signal beraman","Tezlikni oshiraman"],
-c:0,
-e:"Haydovchi piyodaga yo‘l berishi kerak."
-},
-
-{
-pic:"📱",
-q:"Haydash vaqtida telefonni qo‘lda ushlab gaplashish mumkinmi?",
-a:["Ha","Yo‘q","Faqat shahar tashqarisida"],
-c:1,
-e:"Telefonni qo‘lda ishlatish haydovchini chalg‘itadi va taqiqlanadi."
-},
-
-{
-pic:"🚑",
-q:"Maxsus chiroq va sirenasi yoqilgan tez yordam mashinasiga nima qilish kerak?",
-a:["Yo‘l berish","Quvib o‘tish","Yo‘lini to‘sish"],
-c:0,
-e:"Maxsus signal bilan harakatlanayotgan tez yordamga yo‘l beriladi."
-},
-
-{
-pic:"🚘",
-q:"Xavfsizlik kamarini nima uchun taqish kerak?",
-a:["Faqat jarimadan qochish uchun","Bezak uchun","Jarohatlanish xavfini kamaytirish uchun"],
-c:2,
-e:"Xavfsizlik kamari og‘ir jarohat olish xavfini kamaytiradi."
-},
-
-{
-pic:"🌧️",
-q:"Yomg‘irli va sirpanchiq yo‘lda qanday harakatlanish xavfsiz?",
-a:["Tezlikni kamaytirish va masofani oshirish","Tezlikni oshirish","Keskin tormozlash"],
-c:0,
-e:"Sirpanchiq yo‘lda tormozlanish masofasi ortishi mumkin."
-},
-
-{
-pic:"🚦",
-q:"Svetoforning yashil chirog‘i nimani anglatadi?",
-a:["Harakat taqiqlanadi","Qoidalarga rioya qilgan holda harakatlanish mumkin","Orqaga qaytish kerak"],
-c:1,
-e:"Yashil chiroq xavfsizlik talablariga rioya qilgan holda harakatlanishga ruxsat beradi."
-},
-
-{
-pic:"🍺",
-q:"Mast holda avtomobil boshqarish mumkinmi?",
-a:["Ha","Faqat kechasi","Yo‘q"],
-c:2,
-e:"Mast holda transport vositasini boshqarish taqiqlanadi."
-},
-
-{
-pic:"🚗",
-q:"Oldindagi avtomobil bilan qanday masofa saqlash kerak?",
-a:["Xavfsiz to‘xtashga yetarli masofa","Iloji boricha yaqin","Masofa muhim emas"],
-c:0,
-e:"Xavfsiz masofa to‘qnashuvning oldini olishga yordam beradi."
+ru:{
+subtitle:"Подготовка к экзамену по ПДД",
+welcome:"Готовы к экзамену?",
+description:"63 билета и 1260 вопросов для подготовки.",
+random:"🎲 Случайный тест",
+soon:"Скоро",
+premium:"👑 Премиум подписка",
+chooseTicket:"📚 Выберите билет",
+ticket:"Билет",
+loading:"⏳ Загрузка вопросов...",
+home:"← Главная",
+correct:"Верно",
+wrong:"Ошибки",
+result:"Результат",
+explain:"🔒 Объяснение",
+next:"Следующий вопрос →",
+finished:"🏆 Тест завершён",
+restart:"Начать заново",
+review:"Работа над ошибками",
+aiText:"Ваш персональный AI-инструктор скоро будет доступен!",
+currency:"сум",
+month:"/ месяц",
+feature1:"✓ Подробные объяснения вопросов",
+feature2:"✓ Разбор неправильных ответов",
+feature3:"✓ Доступ ко всем имеющимся объяснениям",
+buy:"Купить подписку",
+close:"Закрыть",
+payment:"Система оплаты скоро будет доступна.",
+question:"Вопрос",
+good:"✓ Правильный ответ!",
+bad:"✗ Неправильный ответ!",
+reviewTitle:"Работа над ошибками",
+empty:"Вопросы не найдены",
+imageError:"Не удалось загрузить изображение",
+confirm:"Выйти из теста?"
 }
-
-];
-
-/* INSTRUKTOR XARAKTERLARI */
-
-const reactions = {
-
-strict:{
-good:[
-"Ana endi gap boshqa! Zo‘r!",
-"Barakalla! Sendan haydovchi chiqadi!",
-"Mana buni to‘g‘ri javob desa bo‘ladi!",
-"Zo‘r! Miyang ishlayapti-ku!"
-],
-bad:[
-"E kallavaram, yaxshilab o‘qi!",
-"Hoy, prava olmoqchimisan o‘zi?",
-"Shoshilma! Yo‘l harakati o‘yinchoq emas!",
-"Voy dod! Bu savolni yana o‘rgan!",
-"Ko‘zingni ochib yaxshilab qara!"
-]
-},
-
-funny:{
-good:[
-"Malades! Rulni beraveringlar!",
-"Oho! Bo‘lajak professional haydovchi!",
-"Zo‘r! Instruktor ham xursand!"
-],
-bad:[
-"Voy, svetofor ham sendan xafa bo‘ldi!",
-"Shunaqa ketsa velosipedda yuramiz!",
-"Prava bizdan qochib ketyapti-ku!"
-]
-},
-
-kind:{
-good:[
-"Ajoyib! To‘g‘ri javob.",
-"Barakalla! Davom eting.",
-"Juda yaxshi natija!"
-],
-bad:[
-"Xato javob. Izohni o‘qib chiqing.",
-"Hechqisi yo‘q, yana o‘rganamiz.",
-"Keyingi savolda yaxshiroq harakat qiling."
-]
-}
-
 };
 
-/* OVOZ TIZIMI */
+let lang = localStorage.getItem("smartpravaLang") || "uz";
 
-const audioCache = new Map();
-const pendingAudio = new Map();
+if(!translations[lang]) lang="uz";
 
-let audioRequest = 0;
+let list=[];
+let mistakes=[];
+let index=0;
+let correct=0;
+let wrong=0;
+let answered=false;
+let currentTicket="random";
+let loadingId=0;
 
-const player = $("player");
-
-function voiceStatus(text,color){
-
-$("voiceStatus").textContent = text;
-$("voiceStatus").style.color =
-color || "#94a3b8";
-
+function t(key){
+return translations[lang][key] || key;
 }
 
-function stopVoice(){
+function setLang(value){
+lang=value;
+localStorage.setItem("smartpravaLang",lang);
+document.documentElement.lang =
+lang==="cyr"?"uz-Cyrl":lang;
 
-audioRequest++;
-player.pause();
-
-}
-
-async function getAudio(type){
-
-if(audioCache.has(type)){
-return audioCache.get(type);
-}
-
-if(pendingAudio.has(type)){
-return pendingAudio.get(type);
-}
-
-const task = (async function(){
-
-const response = await fetch("/api/speak",{
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json"
-},
-
-body:JSON.stringify({type:type})
-
+document.querySelectorAll("[data-t]").forEach(el=>{
+el.textContent=t(el.dataset.t);
 });
 
-if(!response.ok){
+document.querySelectorAll(".langs button").forEach(el=>{
+el.classList.remove("active");
+});
 
-const error = await response.text();
+$("lang-"+lang).classList.add("active");
 
-throw new Error(
-"HTTP "+response.status+" — "+error
-);
-
+renderTickets();
 }
 
-const blob = await response.blob();
+function renderTickets(){
+$("tickets").innerHTML="";
 
-if(blob.size===0){
-throw new Error("Audio fayli bo‘sh");
+for(let i=1;i<=63;i++){
+const btn=document.createElement("button");
+btn.className="ticket";
+btn.textContent=t("ticket")+" "+i;
+btn.onclick=()=>start(i);
+$("tickets").appendChild(btn);
+}
 }
 
-if(!blob.type.startsWith("audio/")){
-throw new Error("Server audio qaytarmadi: "+blob.type);
+function screen(id){
+["home","loading","test","resultCard"].forEach(name=>{
+$(name).classList.toggle("hidden",name!==id);
+});
+
+window.scrollTo(0,0);
 }
 
-const url = URL.createObjectURL(blob);
+function goHome(){
+if(
+!$("test").classList.contains("hidden") &&
+!confirm(t("confirm"))
+)return;
 
-audioCache.set(type,url);
+loadingId++;
+screen("home");
+}
 
-return url;
+async function start(ticket){
 
-})();
+const request=++loadingId;
+currentTicket=ticket;
 
-pendingAudio.set(type,task);
+$("loadError").textContent="";
+screen("loading");
 
 try{
 
-return await task;
+const params=new URLSearchParams({
+ticket:String(ticket),
+lang
+});
 
-}finally{
-
-pendingAudio.delete(type);
-
-}
-
-}
-
-async function speak(type,force=false){
-
-stopVoice();
-
-if(!force && !$("voice").checked){
-return;
-}
-
-const request = audioRequest;
-
-voiceStatus(
-"⏳ Roger ovozi yuklanmoqda...",
-"#facc15"
+const response=await fetch(
+"/api/questions?"+params,
+{cache:"no-store"}
 );
 
-try{
+const data=await response.json();
 
-const url = await getAudio(type);
-
-if(request!==audioRequest) return;
-
-player.src = url;
-player.volume = 1;
-
-player.classList.remove("hidden");
-
-try{
-
-await player.play();
-
-if(request===audioRequest){
-
-voiceStatus(
-"🔊 Roger ovozi ishlayapti",
-"#42e8a4"
-);
-
+if(!response.ok || !data.success){
+throw new Error(data.error || "HTTP "+response.status);
 }
+
+if(!Array.isArray(data.questions) || !data.questions.length){
+throw new Error(t("empty"));
+}
+
+if(request!==loadingId)return;
+
+begin(
+data.questions,
+ticket==="random"
+?t("random")
+:t("ticket")+" "+ticket
+);
 
 }catch(error){
 
-if(request===audioRequest){
+if(request!==loadingId)return;
 
-voiceStatus(
-"Audio tayyor. Pleyerdagi ▶ tugmasini bosing.",
-"#facc15"
-);
+$("loadError").textContent=error.message;
 
 }
 
 }
 
-}catch(error){
+function begin(questions,title){
 
-if(request===audioRequest){
+list=[...questions];
+mistakes=[];
+index=0;
+correct=0;
+wrong=0;
+answered=false;
 
-voiceStatus(
-"❌ Ovoz xatosi: "+error.message,
-"#ff6666"
-);
+$("testTitle").textContent=title;
 
-}
-
-console.error(error);
-
-}
-
-}
-
-$("voiceTest").onclick = async function(){
-
-this.disabled = true;
-this.textContent = "⏳ Tekshirilmoqda...";
-
-try{
-
-await speak("correct",true);
-
-}finally{
-
-this.disabled = false;
-
-this.textContent =
-"🎙️ Roger ovozini tekshirish";
-
-}
-
-};
-
-$("voice").onchange = function(){
-
-if(!this.checked){
-
-stopVoice();
-
-voiceStatus("🔇 Ovoz o‘chirildi");
-
-}else{
-
-voiceStatus("🔊 Ovoz yoqildi");
-
-}
-
-};
-
-player.addEventListener("error",function(){
-
-voiceStatus(
-"❌ Audio faylini ijro etib bo‘lmadi.",
-"#ff6666"
-);
-
-});
-
-/* TEST TIZIMI */
-
-let list = [];
-let mistakes = [];
-let index = 0;
-let correct = 0;
-let wrong = 0;
-let streak = 0;
-let answered = false;
-
-function random(arr){
-
-return arr[
-Math.floor(Math.random()*arr.length)
-];
-
-}
-
-function teacher(text,face,type){
-
-$("message").textContent = text;
-$("avatar").textContent = face;
-
-if(type){
-
-speak(type);
-
-}
+screen("test");
+updateStats();
+showQuestion();
 
 }
 
 function updateStats(){
 
-$("correct").textContent = correct;
-$("wrong").textContent = wrong;
+$("correct").textContent=correct;
+$("wrong").textContent=wrong;
 
-const total = correct+wrong;
+const total=correct+wrong;
 
-$("percent").textContent =
-total
-? Math.round(correct/total*100)+"%"
-: "0%";
+$("percent").textContent=
+total?Math.round(correct/total*100)+"%":"0%";
 
-$("bar").style.width =
-(list.length
-? total/list.length*100
-: 0)+"%";
+$("bar").style.width=
+(list.length?total/list.length*100:0)+"%";
 
 }
 
 function showQuestion(){
 
-answered = false;
+const item=list[index];
 
-const item = list[index];
+answered=false;
 
-$("number").textContent =
-"Savol "+(index+1)+" / "+list.length;
+$("number").textContent=
+t("question")+" "+(index+1)+" / "+list.length;
 
-$("picture").textContent = item.pic;
-
-$("question").textContent = item.q;
-
-$("answers").innerHTML = "";
-
-$("explanation").textContent = "";
+$("question").textContent=item.q;
+$("answers").innerHTML="";
+$("feedback").textContent="";
+$("picture").innerHTML="";
 
 $("next").classList.add("hidden");
+$("explainBtn").classList.add("hidden");
+
+$("picture").classList.toggle("hidden",!item.pic);
+
+if(item.pic){
+
+const img=document.createElement("img");
+img.src=item.pic;
+img.alt=t("question");
+
+img.onerror=()=>{
+$("picture").textContent=t("imageError");
+};
+
+$("picture").appendChild(img);
+
+}
 
 item.a.forEach((answer,i)=>{
 
-const btn = document.createElement("button");
+const btn=document.createElement("button");
 
-btn.className = "answer";
-
-btn.textContent =
-String.fromCharCode(65+i)+". "+answer;
-
-btn.onclick = ()=>check(i);
+btn.className="answer";
+btn.textContent=String.fromCharCode(65+i)+". "+answer;
+btn.onclick=()=>check(i);
 
 $("answers").appendChild(btn);
 
@@ -735,60 +715,38 @@ $("answers").appendChild(btn);
 
 function check(choice){
 
-if(answered) return;
+if(answered)return;
 
-answered = true;
+answered=true;
 
-const item = list[index];
+const item=list[index];
 
-const buttons =
-document.querySelectorAll(".answer");
+const buttons=document.querySelectorAll(".answer");
 
 buttons.forEach(btn=>btn.disabled=true);
 
 buttons[item.c].classList.add("correct");
 
-const mode = $("mode").value;
-
 if(choice===item.c){
 
 correct++;
-streak++;
 
-let text = random(reactions[mode].good);
-
-if(streak===3){
-
-text = "Oho! Ketma-ket uchta to‘g‘ri javob!";
-
-}
-
-if(streak===5){
-
-text = "Gap yo‘q! Ketma-ket beshta to‘g‘ri javob!";
-
-}
-
-teacher(text,"😎","correct");
+$("feedback").textContent=t("good");
+$("feedback").style.color="#42e8a4";
 
 }else{
 
 wrong++;
-streak=0;
-
 mistakes.push(item);
 
 buttons[choice].classList.add("wrong");
 
-teacher(
-random(reactions[mode].bad)+" "+item.e,
-mode==="strict"?"😡":"👨‍🏫",
-"wrong"
-);
+$("feedback").textContent=t("bad");
+$("feedback").style.color="#ff6666";
+
+$("explainBtn").classList.remove("hidden");
 
 }
-
-$("explanation").textContent = item.e;
 
 $("next").classList.remove("hidden");
 
@@ -798,9 +756,7 @@ updateStats();
 
 function nextQuestion(){
 
-if(!answered) return;
-
-stopVoice();
+if(!answered)return;
 
 index++;
 
@@ -811,6 +767,7 @@ finish();
 }else{
 
 showQuestion();
+window.scrollTo(0,0);
 
 }
 
@@ -818,85 +775,60 @@ showQuestion();
 
 function finish(){
 
-$("testCard").classList.add("hidden");
+screen("resultCard");
 
-$("resultCard").classList.remove("hidden");
+const percent=Math.round(correct/list.length*100);
 
-const percent =
-Math.round(correct/list.length*100);
+$("result").innerHTML=
+'<div class="result-number '+(percent>=80?"green":"red")+'">'+percent+'%</div>'+
+'<p>'+t("correct")+': '+correct+'</p>'+
+'<p>'+t("wrong")+': '+wrong+'</p>'+
+'<p>'+t("question")+': '+list.length+'</p>';
 
-$("result").innerHTML =
-"<p>To‘g‘ri: "+correct+"</p>"+
-"<p>Xato: "+wrong+"</p>"+
-"<h2>"+percent+"%</h2>";
-
-if(percent===100){
-
-teacher(
-"Barakalla! Hamma savolni to‘g‘ri topding!",
-"🏆"
-);
-
-}else if(percent>=80){
-
-teacher(
-"Yaxshi natija! Endi xatolaringni ham o‘rgan.",
-"😎"
-);
-
-}else{
-
-teacher(
-"Hali ko‘proq tayyorlanish kerak. Xatolarni qayta ishlaymiz!",
-"👨‍🏫"
-);
+$("reviewBtn").disabled=mistakes.length===0;
 
 }
 
-}
+function reviewMistakes(){
 
-function start(review){
+if(!mistakes.length)return;
 
-stopVoice();
-
-if(review && mistakes.length===0){
-
-teacher(
-"Xatolar yo‘q! Barakalla!",
-"😎"
-);
-
-return;
+begin([...mistakes],t("reviewTitle"));
 
 }
 
-list = review
-? [...mistakes]
-: [...questions];
+function openModal(type){
 
-mistakes = [];
+$("modal").classList.remove("hidden");
 
-index = 0;
-correct = 0;
-wrong = 0;
-streak = 0;
+$("aiContent").classList.toggle("hidden",type!=="ai");
 
-$("testCard").classList.remove("hidden");
+$("premiumContent").classList.toggle("hidden",type!=="premium");
 
-$("resultCard").classList.add("hidden");
-
-updateStats();
-
-showQuestion();
-
-teacher(
-"Qani, boshladik! Bilimingni tekshiramiz.",
-"👨‍🏫"
-);
+$("paymentStatus").textContent="";
 
 }
 
-start(false);
+function closeModal(){
+
+$("modal").classList.add("hidden");
+
+}
+
+function buyPremium(){
+
+$("paymentStatus").textContent=t("payment");
+
+}
+
+$("modal").addEventListener("click",event=>{
+
+if(event.target===$("modal"))closeModal();
+
+});
+
+setLang(lang);
+screen("home");
 
 </script>
 
