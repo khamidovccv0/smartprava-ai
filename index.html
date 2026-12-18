@@ -3194,4 +3194,550 @@ window.openExtraSign=function(i){
 
 })();
 </script>
+<style>
+.rules-search{
+  width:100%;
+  padding:15px;
+  border:1px solid #334155;
+  border-radius:14px;
+  background:#111c2e;
+  color:white;
+  font-size:16px;
+  margin-bottom:16px;
+  box-sizing:border-box;
+}
+.rules-banner{
+  background:linear-gradient(135deg,#123b36,#14283f);
+  border:1px solid #ffffff18;
+  padding:22px;
+  border-radius:20px;
+  margin-bottom:18px;
+  color:white;
+}
+.rules-banner h2{
+  margin:0 0 10px;
+  font-size:23px;
+}
+.rules-banner p{
+  margin:0;
+  color:#a7f3d0;
+  font-size:14px;
+}
+.rules-chapter{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  width:100%;
+  background:#142238;
+  border:1px solid #ffffff12;
+  border-radius:16px;
+  padding:15px;
+  margin-bottom:10px;
+  color:white;
+  text-align:left;
+  cursor:pointer;
+  box-sizing:border-box;
+}
+.rules-number{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:48px;
+  height:48px;
+  border-radius:13px;
+  background:#10b98122;
+  color:#34d399;
+  font-size:18px;
+  font-weight:800;
+}
+.rules-info{
+  flex:1;
+  line-height:1.5;
+}
+.rules-info strong{
+  display:block;
+  font-size:15px;
+}
+.rules-info small{
+  color:#94a3b8;
+  font-size:12px;
+}
+.rules-arrow{
+  color:#34d399;
+  font-size:24px;
+}
+.rules-back{
+  background:#1e293b;
+  color:white;
+  border:1px solid #ffffff18;
+  border-radius:12px;
+  padding:12px 18px;
+  margin-bottom:15px;
+  cursor:pointer;
+}
+.rules-card{
+  background:#142238;
+  border:1px solid #ffffff12;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:12px;
+  color:#e2e8f0;
+}
+.rules-card h3{
+  margin:0 0 13px;
+  color:#34d399;
+  font-size:18px;
+}
+.rules-content{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.85;
+  font-size:15px;
+}
+.rules-source{
+  display:block;
+  padding:16px;
+  color:#94a3b8;
+  text-align:center;
+  font-size:12px;
+}
+.rules-empty{
+  padding:30px;
+  text-align:center;
+  color:#94a3b8;
+}
+</style>
+
+<script>
+(function(){
+
+  const oldLibrary = window.openLibrary;
+  const oldSetLang = window.setLang;
+
+  let ruleRows = [];
+  let selectedChapter = null;
+  let rulesOpened = false;
+  let rulesRequest = 0;
+
+  const words = {
+    uz:{
+      title:"Yo‘l harakati qoidalari",
+      chapters:"bob",
+      rules:"band",
+      search:"Band raqami yoki so‘z orqali qidirish...",
+      back:"← Barcha boblar",
+      loading:"Qoidalar yuklanmoqda...",
+      empty:"Natija topilmadi",
+      error:"Qoidalarni yuklashda xatolik",
+      source:"Manba: Lex.uz",
+      translation:"Avtomatik kirill transliteratsiyasi",
+      russian:"Ruscha norasmiy tarjima"
+    },
+    cyr:{
+      title:"Йўл ҳаракати қоидалари",
+      chapters:"боб",
+      rules:"банд",
+      search:"Банд рақами ёки сўз орқали қидириш...",
+      back:"← Барча боблар",
+      loading:"Қоидалар юкланмоқда...",
+      empty:"Натижа топилмади",
+      error:"Қоидаларни юклашда хатолик",
+      source:"Манба: Lex.uz",
+      translation:"Автоматик кирилл транслитерацияси",
+      russian:""
+    },
+    ru:{
+      title:"Правила дорожного движения",
+      chapters:"глав",
+      rules:"пунктов",
+      search:"Поиск по номеру пункта или слову...",
+      back:"← Все главы",
+      loading:"Загрузка правил...",
+      empty:"Ничего не найдено",
+      error:"Ошибка загрузки правил",
+      source:"Источник: Lex.uz",
+      translation:"",
+      russian:"Неофициальный перевод"
+    }
+  };
+
+  function w(){
+    return words[lang] || words.uz;
+  }
+
+  function title(row){
+    return row["title_"+lang] || row.title_uz || "";
+  }
+
+  function content(row){
+    return row["content_"+lang] || row.content_uz || "";
+  }
+
+  function safe(value){
+    return String(value ?? "").replace(
+      /[&<>"']/g,
+      c=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+      })[c]
+    );
+  }
+
+  function normalize(value){
+    return String(value ?? "")
+      .toLowerCase()
+      .replace(/[ʻʼ‘’`']/g,"")
+      .replace(/\s+/g," ")
+      .trim();
+  }
+
+  function box(){
+    return document.getElementById("libraryList");
+  }
+
+  function source(){
+    const url = lang === "ru"
+      ? "https://lex.uz/docs/5953887"
+      : "https://lex.uz/docs/-5953883";
+
+    const note = lang === "cyr"
+      ? w().translation
+      : lang === "ru"
+        ? w().russian
+        : "";
+
+    return `
+      <a class="rules-source"
+         href="${url}"
+         target="_blank"
+         rel="noopener noreferrer">
+        ${safe(w().source)}
+        ${note ? "<br>"+safe(note) : ""}
+      </a>
+    `;
+  }
+
+  function searchInput(){
+    return `
+      <input
+        id="rulesSearch"
+        class="rules-search"
+        type="search"
+        autocomplete="off"
+        placeholder="${safe(w().search)}"
+        oninput="searchTrafficRules(this.value)"
+      >
+      <div id="rulesResults"></div>
+    `;
+  }
+
+  window.showTrafficChapters = function(){
+
+    selectedChapter = null;
+
+    document.getElementById("libraryTitle")
+      .textContent = w().title;
+
+    const chapters = [
+      ...new Set(ruleRows.map(r=>r.chapter_number))
+    ];
+
+    box().innerHTML = `
+      <div class="rules-banner">
+        <h2>📘 ${safe(w().title)}</h2>
+        <p>
+          ${chapters.length} ${safe(w().chapters)}
+          •
+          ${ruleRows.length} ${safe(w().rules)}
+        </p>
+      </div>
+      ${searchInput()}
+      ${source()}
+    `;
+
+    renderChapters();
+
+  };
+
+  function renderChapters(){
+
+    const target =
+      document.getElementById("rulesResults");
+
+    if(!target) return;
+
+    const groups = new Map();
+
+    for(const row of ruleRows){
+
+      const n = Number(row.chapter_number);
+
+      if(!groups.has(n)){
+        groups.set(n,[]);
+      }
+
+      groups.get(n).push(row);
+
+    }
+
+    target.innerHTML = [...groups.entries()]
+      .sort((a,b)=>a[0]-b[0])
+      .map(([n,rows])=>`
+
+        <button class="rules-chapter"
+                onclick="openTrafficChapter(${n})">
+
+          <span class="rules-number">
+            ${n}
+          </span>
+
+          <span class="rules-info">
+            <strong>
+              ${safe(title(rows[0]))}
+            </strong>
+            <small>
+              ${rows.length} ${safe(w().rules)}
+            </small>
+          </span>
+
+          <span class="rules-arrow">›</span>
+
+        </button>
+
+      `).join("");
+
+  }
+
+  function renderRules(rows){
+
+    const target =
+      document.getElementById("rulesResults");
+
+    if(!target) return;
+
+    if(!rows.length){
+
+      target.innerHTML = `
+        <div class="rules-empty">
+          ${safe(w().empty)}
+        </div>
+      `;
+
+      return;
+
+    }
+
+    target.innerHTML = rows.map(row=>`
+
+      <article class="rules-card">
+
+        <h3>
+          § ${safe(row.rule_number)}
+        </h3>
+
+        <div class="rules-content">${
+          safe(content(row))
+        }</div>
+
+      </article>
+
+    `).join("");
+
+  }
+
+  window.openTrafficChapter = function(number){
+
+    selectedChapter = Number(number);
+
+    const rows = ruleRows.filter(
+      r=>Number(r.chapter_number)===selectedChapter
+    );
+
+    if(!rows.length) return;
+
+    box().innerHTML = `
+
+      <button class="rules-back"
+              onclick="showTrafficChapters()">
+        ${safe(w().back)}
+      </button>
+
+      <div class="rules-banner">
+
+        <h2>
+          ${selectedChapter}.
+          ${safe(title(rows[0]))}
+        </h2>
+
+        <p>
+          ${rows.length} ${safe(w().rules)}
+        </p>
+
+      </div>
+
+      ${searchInput()}
+
+      ${source()}
+
+    `;
+
+    renderRules(rows);
+
+    window.scrollTo(0,0);
+
+  };
+
+  window.searchTrafficRules = function(value){
+
+    const query = normalize(value);
+
+    const pool = selectedChapter === null
+      ? ruleRows
+      : ruleRows.filter(
+          r=>Number(r.chapter_number)===selectedChapter
+        );
+
+    if(!query){
+
+      if(selectedChapter===null){
+        renderChapters();
+      }else{
+        renderRules(pool);
+      }
+
+      return;
+
+    }
+
+    const numeric = /^\d+(?:\.\d+)?\.?$/.test(query);
+
+    const result = pool.filter(row=>{
+
+      if(numeric){
+        return String(row.rule_number) ===
+          query.replace(/\.$/,"");
+      }
+
+      return normalize(
+        title(row)+" "+content(row)
+      ).includes(query);
+
+    });
+
+    renderRules(result);
+
+  };
+
+  window.openLibrary = async function(type){
+
+    const request = ++rulesRequest;
+
+    if(type !== "rules"){
+
+      rulesOpened = false;
+
+      return oldLibrary.apply(this,arguments);
+
+    }
+
+    rulesOpened = true;
+    selectedChapter = null;
+
+    screen("library");
+
+    document.getElementById("libraryTitle")
+      .textContent = w().title;
+
+    box().innerHTML = `
+      <div class="rules-empty">
+        ⏳ ${safe(w().loading)}
+      </div>
+    `;
+
+    try{
+
+      const {data,error} = await db
+        .from("traffic_rules")
+        .select("*")
+        .eq("active",true)
+        .limit(1000);
+
+      if(request!==rulesRequest) return;
+
+      if(!document.getElementById("library")
+        ?.classList.contains("active") &&
+        document.getElementById("library")
+        ?.hidden){
+        return;
+      }
+
+      if(error) throw error;
+
+      ruleRows = (data || []).sort((a,b)=>{
+
+        const chapterDiff =
+          Number(a.chapter_number) -
+          Number(b.chapter_number);
+
+        if(chapterDiff) return chapterDiff;
+
+        return String(a.rule_number)
+          .localeCompare(
+            String(b.rule_number),
+            undefined,
+            {numeric:true}
+          );
+
+      });
+
+      showTrafficChapters();
+
+    }catch(error){
+
+      if(request!==rulesRequest) return;
+
+      box().innerHTML = `
+        <div class="rules-empty">
+          ${safe(w().error)}
+          <br><br>
+          ${safe(error.message)}
+        </div>
+      `;
+
+    }
+
+  };
+
+  window.setLang = function(){
+
+    const result =
+      oldSetLang.apply(this,arguments);
+
+    if(rulesOpened && ruleRows.length &&
+       document.getElementById("rulesResults")){
+
+      if(selectedChapter===null){
+
+        showTrafficChapters();
+
+      }else{
+
+        openTrafficChapter(selectedChapter);
+
+      }
+
+    }
+
+    return result;
+
+  };
+
+})();
+</script>
+
+
+
 
