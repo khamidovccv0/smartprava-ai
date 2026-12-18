@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SmartPrava — Import</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #0b1220;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+}
+
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+
+h1 {
+  color: #38e6a4;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  color: #94a3b8;
+  margin-bottom: 25px;
+}
+
+.card {
+  background: #172235;
+  padding: 20px;
+  border-radius: 18px;
+  margin-bottom: 16px;
+}
+
+input, button {
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+input {
+  background: #0b1220;
+  color: white;
+  border: 1px solid #35445c;
+}
+
+button {
+  border: 0;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.green {
+  background: #38e6a4;
+  color: #052e24;
+}
+
+.blue {
+  background: #2563eb;
+  color: white;
+}
+
+.red {
+  background: #dc2626;
+  color: white;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.stat {
+  background: #0b1220;
+  padding: 15px;
+  border-radius: 12px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.stat strong {
+  display: block;
+  font-size: 28px;
+  color: white;
+}
+
+.progress {
+  background: #0b1220;
+  height: 16px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.bar {
+  height: 100%;
+  width: 0%;
+  background: #38e6a4;
+  transition: width .3s;
+}
+
+#log {
+  background: #080e19;
+  padding: 12px;
+  border-radius: 12px;
+  height: 250px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.success { color: #38e6a4; }
+.error { color: #ff7777; }
+.info { color: #93c5fd; }
+
+#status {
+  color: #94a3b8;
+  text-align: center;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+  padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🚘 SmartPrava</h1>
+<div class="subtitle">
+  Savollar bazasini boshqarish
+</div>
+
+<div class="card">
+
+<label>Admin maxfiy kaliti</label>
+
+<input
+  type="password"
+  id="adminKey"
+  placeholder="IMPORT_ADMIN_KEY"
+  autocomplete="off"
+>
+
+<label>Bilet raqami</label>
+
+<input
+  type="number"
+  id="ticket"
+  min="1"
+  max="63"
+  value="1"
+>
+
+<button class="blue" id="singleBtn"
+onclick="startImport(false)">
+  📥 Bitta biletni yuklash
+</button>
+
+<button class="green" id="allBtn"
+onclick="startImport(true)">
+  🚀 Barcha 63 ta biletni yuklash
+</button>
+
+<button class="red" id="stopBtn"
+onclick="stopImport()" disabled>
+  ⏹ To‘xtatish
+</button>
+
+</div>
+
+<div class="card">
+
+<div class="stats">
+
+<div class="stat">
+  <strong id="total">0</strong>
+  Saqlangan savollar
+</div>
+
+<div class="stat">
+  <strong id="completed">0</strong>
+  Muvaffaqiyatli biletlar
+</div>
+
+<div class="stat">
+  <strong id="skipped">0</strong>
+  O‘tkazilgan savollar
+</div>
+
+<div class="stat">
+  <strong id="errors">0</strong>
+  Xatoliklar
+</div>
+
+</div>
+
+<div class="progress">
+  <div class="bar" id="bar"></div>
+</div>
+
+<div id="status">Yuklashga tayyor</div>
+
+</div>
+
+<div class="card">
+
+<h3>📋 Jarayon hisoboti</h3>
+
+<div id="log"></div>
+
+</div>
+
+<footer>
+  SmartPrava — Admin Import
+</footer>
+
+</div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+let running = false;
+let stopped = false;
+
+let total = 0;
+let completed = 0;
+let skipped = 0;
+let errors = 0;
+
+function log(message, type = "info") {
+
+  const row = document.createElement("div");
+
+  row.className = type;
+
+  row.textContent =
+    new Date().toLocaleTimeString() +
+    " — " + message;
+
+  $("log").appendChild(row);
+
+  $("log").scrollTop =
+    $("log").scrollHeight;
+}
+
+function updateStats() {
+
+  $("total").textContent = total;
+  $("completed").textContent = completed;
+  $("skipped").textContent = skipped;
+  $("errors").textContent = errors;
+}
+
+function setRunning(value) {
+
+  running = value;
+
+  $("singleBtn").disabled = value;
+  $("allBtn").disabled = value;
+  $("adminKey").disabled = value;
+  $("ticket").disabled = value;
+  $("stopBtn").disabled = !value;
+}
+
+function sleep(ms) {
+  return new Promise(resolve =>
+    setTimeout(resolve, ms)
+  );
+}
+
+async function importTicket(ticket, key) {
+
+  const response = await fetch(
+    `/api/import-questions?ticket=${ticket}`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`
+      },
+      cache: "no-store"
+    }
+  );
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    data = {};
+  }
+
+  if (!response.ok || !data.success) {
+
+    const error = new Error(
+      data.error || `HTTP ${response.status}`
+    );
+
+    error.status = response.status;
+
+    throw error;
+  }
+
+  return data;
+}
+
+async function startImport(all) {
+
+  if (running) return;
+
+  const key = $("adminKey").value.trim();
+  const ticket = Number($("ticket").value);
+
+  if (!key) {
+    alert("Admin maxfiy kalitini kiriting!");
+    return;
+  }
+
+  if (!all && (
+    !Number.isInteger(ticket) ||
+    ticket < 1 ||
+    ticket > 63
+  )) {
+    alert("Bilet raqami 1–63 oralig‘ida bo‘lsin!");
+    return;
+  }
+
+  if (all && !confirm(
+    "Barcha 63 ta bilet yuklansinmi?"
+  )) {
+    return;
+  }
+
+  total = 0;
+  completed = 0;
+  skipped = 0;
+  errors = 0;
+  stopped = false;
+
+  $("log").replaceChildren();
+  $("bar").style.width = "0%";
+
+  updateStats();
+  setRunning(true);
+
+  const tickets = all
+    ? Array.from({length: 63}, (_, i) => i + 1)
+    : [ticket];
+
+  let processed = 0;
+  let fatalError = false;
+
+  log("Yuklash boshlandi");
+
+  try {
+
+    for (const number of tickets) {
+
+      if (stopped) break;
+
+      $("status").textContent =
+        `${number}-bilet yuklanmoqda...`;
+
+      log(`${number}-bilet tekshirilmoqda`);
+
+      try {
+
+        const result = await importTicket(number, key);
+
+        total += Number(result.imported || 0);
+        skipped += Number(result.skipped || 0);
+        completed++;
+
+        log(
+          `✅ ${number}-bilet: ` +
+          `${result.imported} ta savol saqlandi`,
+          "success"
+        );
+
+      } catch (error) {
+
+        errors++;
+
+        log(
+          `❌ ${number}-bilet: ${error.message}`,
+          "error"
+        );
+
+        if ([401, 403, 404, 405, 503].includes(
+          error.status
+        )) {
+
+          fatalError = true;
+
+          log(
+            "Sozlamalarni tekshirish kerak. Yuklash to‘xtatildi.",
+            "error"
+          );
+        }
+      }
+
+      processed++;
+
+      const percent = Math.round(
+        processed / tickets.length * 100
+      );
+
+      $("bar").style.width = percent + "%";
+
+      updateStats();
+
+      if (fatalError || stopped) break;
+
+      $("status").textContent =
+        `${processed}/${tickets.length} — ${percent}%`;
+
+      if (processed < tickets.length) {
+        await sleep(1200);
+      }
+    }
+
+    if (fatalError) {
+
+      $("status").textContent =
+        "Sozlamalarda xatolik";
+
+    } else if (stopped) {
+
+      $("status").textContent =
+        "Yuklash to‘xtatildi";
+
+      log("Yuklash foydalanuvchi tomonidan to‘xtatildi");
+
+    } else {
+
+      $("status").textContent = errors
+        ? "⚠️ Xatoliklar bilan yakunlandi"
+        : "✅ Yuklash muvaffaqiyatli yakunlandi";
+
+      log(
+        `Yakun: ${total} ta savol saqlandi. ` +
+        `${errors} ta xatolik.`,
+        errors ? "error" : "success"
+      );
+    }
+
+  } finally {
+
+    setRunning(false);
+    $("adminKey").value = "";
+  }
+}
+
+function stopImport() {
+
+  stopped = true;
+
+  $("status").textContent =
+    "Joriy bilet tugagach to‘xtatiladi...";
+}
+
+</script>
+
+</body>
+</html>
