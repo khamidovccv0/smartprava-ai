@@ -2993,3 +2993,205 @@ window.openLanguage=function(){
 
 })();
 </script>
+
+<script>
+(function(){
+
+const oldLibrary = window.openLibrary;
+
+const extraCategories = [
+  ["🛣️","Yotiq yo‘l chiziqlari",
+   "Ётиқ йўл чизиқлари",
+   "Горизонтальная разметка"],
+
+  ["🚧","Tik yo‘l chiziqlari",
+   "Тик йўл чизиқлари",
+   "Вертикальная разметка"],
+
+  ["🚦","Svetoforlar",
+   "Светофорлар",
+   "Светофоры"],
+
+  ["🚘","Taniqlik belgilari",
+   "Таниқлик белгилари",
+   "Опознавательные знаки"],
+
+  ["⚠️","Xavflilik belgilari",
+   "Хавфлилик белгилари",
+   "Знаки опасности"]
+];
+
+let extraRows = [];
+
+const oldCategories = window.showSignCategories;
+
+window.showSignCategories = function(){
+
+  oldCategories();
+
+  const container = $("signCategories");
+
+  if(!container)return;
+
+  extraCategories.forEach((cat,i)=>{
+
+    const count = extraRows.filter(
+      r=>r.category===cat[1]
+    ).length;
+
+    const button = document.createElement("button");
+
+    button.className="sign-category";
+
+    button.innerHTML=`
+      <span class="sign-category-icon">
+        ${cat[0]}
+      </span>
+
+      <span class="sign-category-info">
+        <strong>
+          ${cat[lang==="ru"?3:lang==="cyr"?2:1]}
+        </strong>
+        <small>${count}</small>
+      </span>
+
+      <strong class="muted">›</strong>
+    `;
+
+    button.onclick=()=>openExtraCategory(i);
+
+    container.appendChild(button);
+
+  });
+
+};
+
+window.openLibrary=async function(type){
+
+  if(type!=="signs"){
+    return oldLibrary(type);
+  }
+
+  if(db){
+
+    const {data,error}=await db
+      .from("road_signs")
+      .select("*")
+      .eq("active",true)
+      .limit(1000);
+
+    if(error){
+      toast(error.message);
+      return oldLibrary(type);
+    }
+
+    extraRows=data||[];
+
+  }
+
+  return oldLibrary(type);
+
+};
+
+window.openExtraCategory=function(i){
+
+  const cat=extraCategories[i];
+
+  const rows=extraRows.filter(
+    r=>r.category===cat[1]
+  ).sort((a,b)=>
+    String(a.sign_number).localeCompare(
+      String(b.sign_number),
+      "en",
+      {numeric:true}
+    )
+  );
+
+  $("libraryTitle").textContent=
+    cat[lang==="ru"?3:lang==="cyr"?2:1];
+
+  $("libraryList").innerHTML=`
+
+    <button class="sign-back"
+      onclick="showSignCategories()">
+      ← ${t("signs")}
+    </button>
+
+    <div class="sign-grid">
+
+      ${rows.map(row=>`
+
+        <button class="sign-item"
+          onclick="openExtraSign(${extraRows.indexOf(row)})">
+
+          <div class="sign-image">
+            <img
+              src="${escapeHtml(row.image_url)}"
+              loading="lazy">
+          </div>
+
+          <span class="sign-code">
+            ${escapeHtml(row.sign_number)}
+          </span>
+
+          <div class="sign-name">
+            ${escapeHtml(
+              row["name_"+lang]||row.name_uz
+            )}
+          </div>
+
+        </button>
+
+      `).join("")}
+
+    </div>
+
+  `;
+
+  window.scrollTo(0,0);
+
+};
+
+window.openExtraSign=function(i){
+
+  const row=extraRows[i];
+
+  if(!row)return;
+
+  modal(`
+
+    <div class="sign-detail-image">
+      <img src="${escapeHtml(row.image_url)}">
+    </div>
+
+    <h2 class="green">
+      ${escapeHtml(row.sign_number)}
+    </h2>
+
+    <h3 class="center">
+      ${escapeHtml(
+        row["name_"+lang]||row.name_uz
+      )}
+    </h3>
+
+    <div class="card">
+      <p class="sign-description">
+        ${escapeHtml(
+          row["description_"+lang]||
+          row.description_uz
+        )}
+      </p>
+    </div>
+
+    <button class="btn secondary"
+      onclick="closeModal()">
+      ${t("close")}
+    </button>
+
+  `);
+
+};
+
+})();
+</script>
+
