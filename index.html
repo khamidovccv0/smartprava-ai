@@ -2668,3 +2668,328 @@ window.setLang=function(value){
 })();
 </script>
 
+<style>
+.sign-test-start{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:15px;
+  padding:20px;
+  margin-bottom:16px;
+  border:1px solid #36e6a0;
+  border-radius:20px;
+  background:linear-gradient(135deg,#125b48,#142d35);
+  color:white;
+  text-align:left;
+}
+
+.sign-test-start .test-icon{
+  font-size:38px;
+}
+
+.sign-test-start strong{
+  display:block;
+  font-size:19px;
+  margin-bottom:6px;
+}
+
+.sign-test-start small{
+  color:#b8e6d7;
+  line-height:1.5;
+}
+
+body.sign-test-active #picture{
+  background:white;
+  padding:15px;
+  border-radius:18px;
+}
+
+body.sign-test-active #picture img{
+  width:100%;
+  height:190px;
+  object-fit:contain;
+}
+</style>
+
+<script>
+(function(){
+
+const signWords={
+  uz:{
+    title:"Yo‘l belgilari testi",
+    desc:"20 ta tasodifiy savol · 4 ta javob",
+    error:"Belgilar testi yuklanmadi"
+  },
+  cyr:{
+    title:"Йўл белгилари тести",
+    desc:"20 та тасодифий савол · 4 та жавоб",
+    error:"Белгилар тести юкланмади"
+  },
+  ru:{
+    title:"Тест по дорожным знакам",
+    desc:"20 случайных вопросов · 4 варианта ответа",
+    error:"Не удалось загрузить тест"
+  }
+};
+
+function sw(key){
+  return signWords[lang]?.[key] ||
+         signWords.uz[key];
+}
+
+dictionary.uz.signTest=signWords.uz.title;
+dictionary.cyr.signTest=signWords.cyr.title;
+dictionary.ru.signTest=signWords.ru.title;
+
+async function getSignQuestions(){
+
+  const params=new URLSearchParams({
+    ticket:"signs",
+    mode:"signs",
+    lang:lang
+  });
+
+  const response=await fetch(
+    "/api/questions?"+params.toString(),
+    {cache:"no-store"}
+  );
+
+  const data=await response.json();
+
+  if(!response.ok || !data.success){
+    throw new Error(data.error||sw("error"));
+  }
+
+  if(!Array.isArray(data.questions)){
+    throw new Error(sw("error"));
+  }
+
+  const questions=data.questions.map(q=>({
+
+    ...q,
+
+    id:"sign:"+String(
+      q.id||q.number
+    ).replace(/^sign:/,""),
+
+    signQuestion:true,
+
+    pic:q.pic||q.image_url||null
+
+  })).filter(q=>
+
+    q.q &&
+    q.pic &&
+    Array.isArray(q.a) &&
+    q.a.length>=2 &&
+    Number.isInteger(q.c) &&
+    q.c>=0 &&
+    q.c<q.a.length
+
+  );
+
+  if(!questions.length){
+    throw new Error(t("empty"));
+  }
+
+  return questions.slice(0,20);
+}
+
+window.startSignTest=async function(){
+
+  const req=++requestId;
+
+  stopTimers();
+  loading();
+
+  try{
+
+    const questions=await getSignQuestions();
+
+    if(req!==requestId)return;
+
+    mode="signs";
+    currentTicket="signs";
+
+    beginPractice(
+      questions,
+      "🚦 "+sw("title")
+    );
+
+  }catch(e){
+
+    if(req===requestId){
+      $("loadError").textContent=e.message;
+    }
+
+  }
+
+};
+
+const originalCategories=
+  window.showSignCategories;
+
+window.showSignCategories=function(){
+
+  originalCategories();
+
+  const target=$("libraryList");
+
+  if(!target)return;
+
+  const button=document.createElement("button");
+
+  button.className="sign-test-start";
+
+  button.innerHTML=`
+    <span class="test-icon">🚦</span>
+    <span style="flex:1">
+      <strong>${sw("title")}</strong>
+      <small>${sw("desc")}</small>
+    </span>
+    <strong>›</strong>
+  `;
+
+  button.onclick=()=>startSignTest();
+
+  target.prepend(button);
+
+};
+
+const originalRestart=window.restart;
+
+window.restart=function(){
+
+  if(currentTicket==="signs" ||
+     mode==="signs"){
+
+    return startSignTest();
+
+  }
+
+  return originalRestart();
+
+};
+
+const originalRenderQuestion=
+  window.renderQuestion;
+
+window.renderQuestion=function(
+  item,position,total
+){
+
+  document.body.classList.toggle(
+    "sign-test-active",
+    Boolean(item?.signQuestion)
+  );
+
+  return originalRenderQuestion(
+    item,position,total
+  );
+
+};
+
+const originalScreen=window.screen;
+
+window.screen=function(id){
+
+  if(id!=="test"){
+    document.body.classList.remove(
+      "sign-test-active"
+    );
+  }
+
+  return originalScreen(id);
+
+};
+
+window.startSaved=async function(type){
+
+  const saved=getSaved(type);
+
+  if(!saved.length){
+    toast(t("empty"));
+    return;
+  }
+
+  const req=++requestId;
+
+  loading();
+
+  try{
+
+    const signs=saved.filter(q=>
+      q.signQuestion &&
+      Array.isArray(q.a) &&
+      Number.isInteger(q.c)
+    );
+
+    const normal=saved.filter(q=>
+      !q.signQuestion
+    );
+
+    let questions=[...signs];
+
+    if(normal.length){
+
+      const all=await fetchQuestions("marathon");
+
+      const ids=new Set(
+        normal.map(q=>q.id)
+      );
+
+      questions.push(
+        ...all.filter(q=>ids.has(q.id))
+      );
+
+    }
+
+    if(req!==requestId)return;
+
+    if(!questions.length){
+      throw new Error(t("empty"));
+    }
+
+    mode="practice";
+    currentTicket="random";
+
+    beginPractice(
+      questions,
+      t(type)
+    );
+
+  }catch(e){
+
+    if(req===requestId){
+      $("loadError").textContent=e.message;
+    }
+
+  }
+
+};
+
+const originalProfile=window.openProfile;
+
+window.openProfile=function(){
+
+  return navigate(originalProfile);
+
+};
+
+const originalLanguage=window.openLanguage;
+
+window.openLanguage=function(){
+
+  if(active){
+    return confirmExit(()=>{
+      screen("home");
+      originalLanguage();
+    });
+  }
+
+  return originalLanguage();
+
+};
+
+})();
+</script>
