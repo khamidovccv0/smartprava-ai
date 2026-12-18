@@ -2086,3 +2086,585 @@ init();
 </script>
 </body>
 </html>
+<style>
+.sign-category{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  width:100%;
+  padding:18px 14px;
+  margin-bottom:11px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:linear-gradient(135deg,#1b3048,#142237);
+  color:white;
+  text-align:left;
+}
+.sign-category-icon{
+  width:54px;
+  height:54px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  font-size:29px;
+  border-radius:15px;
+  background:#ffffff0c;
+}
+.sign-category-info{
+  flex:1;
+}
+.sign-category-info strong{
+  display:block;
+  font-size:16px;
+  margin-bottom:5px;
+}
+.sign-category-info small{
+  color:var(--muted);
+}
+.sign-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:11px;
+  margin-top:14px;
+}
+.sign-item{
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:var(--card);
+  color:white;
+  padding:12px;
+  text-align:center;
+}
+.sign-item:active{
+  transform:scale(.97);
+}
+.sign-image{
+  height:112px;
+  width:100%;
+  background:white;
+  border-radius:10px;
+  padding:8px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+}
+.sign-image img{
+  width:100%;
+  height:96px;
+  object-fit:contain;
+}
+.sign-code{
+  display:block;
+  color:var(--green);
+  font-size:16px;
+  font-weight:900;
+  margin:10px 0 5px;
+}
+.sign-name{
+  font-size:13px;
+  line-height:1.4;
+  min-height:36px;
+}
+.sign-search{
+  margin:10px 0 16px;
+}
+.sign-detail-image{
+  background:white;
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:18px;
+  text-align:center;
+}
+.sign-detail-image img{
+  width:100%;
+  height:190px;
+  object-fit:contain;
+}
+.sign-description{
+  line-height:1.8;
+  white-space:pre-wrap;
+  color:#d5e0ed;
+}
+.sign-back{
+  background:#263b53;
+  color:white;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:11px 16px;
+  margin-bottom:12px;
+}
+.sign-banner{
+  background:linear-gradient(135deg,#153e38,#142237);
+  border:1px solid #28725b;
+  border-radius:20px;
+  padding:20px;
+  margin-bottom:16px;
+}
+.sign-banner strong{
+  font-size:32px;
+  color:var(--green);
+}
+@media(min-width:650px){
+  .sign-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}
+</style>
+
+<script>
+(function(){
+
+const oldLibrary = window.openLibrary;
+
+let signRows = [];
+let selectedCategory = 0;
+let signRequest = 0;
+
+const categories = [
+  {
+    id:1,icon:"⚠️",
+    uz:"Ogohlantiruvchi belgilar",
+    cyr:"Огоҳлантирувчи белгилар",
+    ru:"Предупреждающие знаки"
+  },
+  {
+    id:2,icon:"🔶",
+    uz:"Imtiyoz belgilari",
+    cyr:"Имтиёз белгилари",
+    ru:"Знаки приоритета"
+  },
+  {
+    id:3,icon:"⛔",
+    uz:"Taqiqlovchi belgilar",
+    cyr:"Тақиқловчи белгилар",
+    ru:"Запрещающие знаки"
+  },
+  {
+    id:4,icon:"🔵",
+    uz:"Buyuruvchi belgilar",
+    cyr:"Буюрувчи белгилар",
+    ru:"Предписывающие знаки"
+  },
+  {
+    id:5,icon:"🛣️",
+    uz:"Axborot-ko‘rsatkich belgilari",
+    cyr:"Ахборот-кўрсаткич белгилари",
+    ru:"Информационно-указательные знаки"
+  },
+  {
+    id:6,icon:"🏥",
+    uz:"Servis belgilari",
+    cyr:"Сервис белгилари",
+    ru:"Знаки сервиса"
+  },
+  {
+    id:7,icon:"➡️",
+    uz:"Qo‘shimcha axborot belgilari",
+    cyr:"Қўшимча ахборот белгилари",
+    ru:"Знаки дополнительной информации"
+  }
+];
+
+const words = {
+  uz:{
+    total:"Mavjud yo‘l belgilari",
+    search:"Belgi raqami yoki nomini yozing...",
+    count:"ta belgi",
+    back:"← Orqaga",
+    description:"Belgining ma’nosi",
+    exceptions:"Istisnolar",
+    missing:"Tushuntirish hali kiritilmagan",
+    soon:"Tez orada qo‘shiladi",
+    empty:"Belgilar topilmadi",
+    image:"Rasm mavjud emas"
+  },
+  cyr:{
+    total:"Мавжуд йўл белгилари",
+    search:"Белги рақами ёки номини ёзинг...",
+    count:"та белги",
+    back:"← Орқага",
+    description:"Белгининг маъноси",
+    exceptions:"Истиснолар",
+    missing:"Тушунтириш ҳали киритилмаган",
+    soon:"Тез орада қўшилади",
+    empty:"Белгилар топилмади",
+    image:"Расм мавжуд эмас"
+  },
+  ru:{
+    total:"Доступные дорожные знаки",
+    search:"Введите номер или название знака...",
+    count:"знаков",
+    back:"← Назад",
+    description:"Значение знака",
+    exceptions:"Исключения",
+    missing:"Описание пока не добавлено",
+    soon:"Скоро будет добавлено",
+    empty:"Знаки не найдены",
+    image:"Нет изображения"
+  }
+};
+
+function w(key){
+  return words[lang]?.[key] || words.uz[key];
+}
+
+function signName(row){
+  return row["name_"+lang] || row.name_uz || "";
+}
+
+function signCategory(row){
+  return Number(String(row.sign_number||"").split(".")[0]);
+}
+
+function sortSigns(a,b){
+  return String(a.sign_number).localeCompare(
+    String(b.sign_number),
+    "en",
+    {numeric:true}
+  );
+}
+
+function signImage(url){
+  if(!url)return "";
+
+  try{
+    const parsed=new URL(url,location.origin);
+
+    if(!["http:","https:"].includes(parsed.protocol)){
+      return "";
+    }
+
+    return escapeHtml(parsed.href);
+  }catch{
+    return "";
+  }
+}
+
+window.openLibrary = async function(type){
+
+  if(type!=="signs"){
+    signRequest++;
+    return oldLibrary(type);
+  }
+
+  const req=++signRequest;
+
+  $("libraryTitle").textContent=t("signs");
+  $("libraryList").textContent=t("loading");
+
+  screen("library");
+
+  try{
+
+    if(!db)throw new Error("Server mavjud emas");
+
+    const {data,error}=await db
+      .from("road_signs")
+      .select("*")
+      .eq("active",true)
+      .limit(1000);
+
+    if(error)throw error;
+
+    if(req!==signRequest)return;
+    if($("library").classList.contains("hidden"))return;
+
+    signRows=(data||[]).sort(sortSigns);
+
+    window.showSignCategories();
+
+  }catch(e){
+    if(req===signRequest){
+      $("libraryList").textContent=e.message;
+    }
+  }
+};
+
+window.showSignCategories=function(){
+
+  selectedCategory=0;
+
+  $("libraryTitle").textContent=t("signs");
+
+  $("libraryList").innerHTML=`
+
+    <div class="sign-banner">
+      <small>${w("total")}</small>
+      <br>
+      <strong>${signRows.length}</strong>
+      <span class="muted">${w("count")}</span>
+    </div>
+
+    <input
+      class="sign-search"
+      type="search"
+      placeholder="${w("search")}"
+      oninput="searchRoadSigns(this.value)"
+    >
+
+    <div id="signCategories">
+
+      ${categories.map(cat=>{
+
+        const count=signRows.filter(
+          row=>signCategory(row)===cat.id
+        ).length;
+
+        return `
+          <button class="sign-category"
+            onclick="showSignCategory(${cat.id})">
+
+            <span class="sign-category-icon">
+              ${cat.icon}
+            </span>
+
+            <span class="sign-category-info">
+              <strong>${cat[lang]||cat.uz}</strong>
+              <small>
+                ${count
+                  ?count+" "+w("count")
+                  :w("soon")}
+              </small>
+            </span>
+
+            <strong class="muted">›</strong>
+
+          </button>
+        `;
+
+      }).join("")}
+
+    </div>
+
+    <div id="signResults"></div>
+
+  `;
+
+  window.scrollTo(0,0);
+};
+
+window.showSignCategory=function(id){
+
+  selectedCategory=id;
+
+  const cat=categories.find(c=>c.id===id);
+
+  $("libraryTitle").textContent=cat[lang]||cat.uz;
+
+  $("libraryList").innerHTML=`
+
+    <button class="sign-back"
+      onclick="showSignCategories()">
+      ${w("back")}
+    </button>
+
+    <input
+      class="sign-search"
+      type="search"
+      placeholder="${w("search")}"
+      oninput="searchRoadSigns(this.value)"
+    >
+
+    <div id="signResults"></div>
+
+  `;
+
+  renderSignGrid(
+    signRows.filter(row=>signCategory(row)===id)
+  );
+
+  window.scrollTo(0,0);
+};
+
+function renderSignGrid(rows){
+
+  const target=$("signResults");
+
+  if(!target)return;
+
+  if(!rows.length){
+
+    target.innerHTML=`
+      <div class="card center">
+        <div class="big">🚧</div>
+        <h3>${w("empty")}</h3>
+      </div>
+    `;
+
+    return;
+  }
+
+  target.innerHTML=`
+
+    <p class="muted">
+      ${rows.length} ${w("count")}
+    </p>
+
+    <div class="sign-grid">
+
+      ${rows.map(row=>{
+
+        const i=signRows.indexOf(row);
+        const image=signImage(row.image_url);
+
+        return `
+
+          <button class="sign-item"
+            onclick="openRoadSign(${i})">
+
+            <div class="sign-image">
+
+              ${image
+                ?`<img
+                    src="${image}"
+                    alt="${escapeHtml(signName(row))}"
+                    loading="lazy"
+                  >`
+                :`<span style="color:#333">🚧</span>`}
+
+            </div>
+
+            <span class="sign-code">
+              ${escapeHtml(row.sign_number)}
+            </span>
+
+            <div class="sign-name">
+              ${escapeHtml(signName(row))}
+            </div>
+
+          </button>
+
+        `;
+
+      }).join("")}
+
+    </div>
+
+  `;
+}
+
+window.searchRoadSigns=function(value){
+
+  const query=value.trim().toLowerCase();
+
+  const categoryList=$("signCategories");
+
+  if(categoryList){
+
+    categoryList.classList.toggle(
+      "hidden",Boolean(query)
+    );
+
+    if(!query){
+      $("signResults").innerHTML="";
+      return;
+    }
+  }
+
+  const rows=signRows.filter(row=>{
+
+    if(selectedCategory &&
+      signCategory(row)!==selectedCategory){
+      return false;
+    }
+
+    const text=[
+      row.sign_number,
+      row.name_uz,
+      row.name_cyr,
+      row.name_ru
+    ].join(" ").toLowerCase();
+
+    return text.includes(query);
+
+  });
+
+  renderSignGrid(rows);
+};
+
+window.openRoadSign=function(i){
+
+  const row=signRows[i];
+
+  if(!row)return;
+
+  const description=
+    row["description_"+lang]||
+    row.description_uz||
+    w("missing");
+
+  const exceptions=
+    row["exceptions_"+lang]||
+    row.exceptions_uz||
+    "";
+
+  const image=signImage(row.image_url);
+
+  modal(`
+
+    <div class="sign-detail-image">
+
+      ${image
+        ?`<img src="${image}"
+          alt="${escapeHtml(signName(row))}">`
+        :`<p style="color:#333">${w("image")}</p>`}
+
+    </div>
+
+    <h2 class="green">
+      ${escapeHtml(row.sign_number)}
+    </h2>
+
+    <h3 class="center">
+      ${escapeHtml(signName(row))}
+    </h3>
+
+    <div class="card">
+
+      <strong>${w("description")}</strong>
+
+      <p class="sign-description">
+        ${escapeHtml(description)}
+      </p>
+
+      ${exceptions?`
+        <strong class="gold">
+          ${w("exceptions")}
+        </strong>
+        <p class="sign-description">
+          ${escapeHtml(exceptions)}
+        </p>
+      `:""}
+
+    </div>
+
+    <button class="btn secondary"
+      onclick="closeModal()">
+      ${t("close")}
+    </button>
+
+  `);
+};
+
+const previousSetLang=window.setLang;
+
+window.setLang=function(value){
+
+  previousSetLang(value);
+
+  if(!$("library").classList.contains("hidden") &&
+    $("signResults")){
+
+    if(selectedCategory){
+      window.showSignCategory(selectedCategory);
+    }else{
+      window.showSignCategories();
+    }
+
+  }
+};
+
+})();
+</script>
+
