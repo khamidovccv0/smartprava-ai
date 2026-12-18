@@ -2,14 +2,15 @@ const crypto = require("crypto");
 
 function cleanText(html) {
   return html
-    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<sup[^>]*>(\d+)<\/sup>/gi, ".$1")
+    .replace(/<br\s*\/?>/gi, " ")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
     .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&")
     .replace(/&#(\d+);/g, (_, n) => {
       const code = Number(n);
       return code <= 0x10ffff
@@ -99,10 +100,6 @@ module.exports = async function(req, res) {
     let currentRule = null;
     let started = false;
 
-    const matches = html.matchAll(
-      /<div\b[^>]*\bname\s*=\s*["'](-\d+)["'][^>]*>([\s\S]*?)<\/div>/gi
-    );
-
     function saveCurrent() {
 
       if (!currentRule) return;
@@ -118,14 +115,13 @@ module.exports = async function(req, res) {
       currentRule = null;
     }
 
+    const matches = html.matchAll(
+      /<div\b[^>]*\bname\s*=\s*["'](-\d+)["'][^>]*>([\s\S]*?)<\/div>/gi
+    );
+
     for (const match of matches) {
 
-      const text = cleanText(
-        match[2].replace(
-          /<sup[^>]*>(\d+)<\/sup>/gi,
-          ".$1"
-        )
-      );
+      const text = cleanText(match[2]);
 
       if (!text) continue;
 
@@ -173,13 +169,25 @@ module.exports = async function(req, res) {
         /^(\d+(?:\.\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)\.\s+(.+)$/
       );
 
-      if (ruleMatch) {
+      const special117 =
+        chapter === 18 &&
+        currentRule?.number === "116" &&
+        /^117\.\S/.test(text);
+
+      if (ruleMatch || special117) {
 
         saveCurrent();
 
         currentRule = {
-          number: normalizeNumber(ruleMatch[1]),
-          parts: [text]
+          number: special117
+            ? "117"
+            : normalizeNumber(ruleMatch[1]),
+
+          parts: [
+            special117
+              ? text.replace(/^117\.\s*/, "117. ")
+              : text
+          ]
         };
 
       } else if (currentRule) {
@@ -192,62 +200,90 @@ module.exports = async function(req, res) {
 
     saveCurrent();
 
-    const chapters = [...new Set(
-      rows.map(row => row.chapter_number)
-    )];
-
     const numbers = rows.map(
       row => row.rule_number
     );
+
+    const chapters = [...new Set(
+      rows.map(row => row.chapter_number)
+    )];
 
     const duplicates = numbers.filter(
       (n, i) => numbers.indexOf(n) !== i
     );
 
-    const chapterSummary = chapters.map(n => {
+    const expectedNumbers = Array.from(
+      {length: 186},
+      (_, i) => String(i + 1)
+    ).concat([
+      "12.1",
+      "12.2",
+      "12.3",
+      "115.1",
+      "115.2"
+    ]);
 
-      const items = rows.filter(
-        row => row.chapter_number === n
-      );
+    const missing = expectedNumbers.filter(
+      n => !numbers.includes(n)
+    );
 
-      return {
-        chapter: n,
-        title: items[0].title_uz,
-        rules: items.length,
-        first_rule: items[0].rule_number,
-        last_rule:
-          items[items.length - 1].rule_number
-      };
+    const unexpected = numbers.filter(
+      n => !expectedNumbers.includes(n)
+    );
 
-    });
+    if (
+      rows.length !== 191 ||
+      chapters.length !== 30 ||
+      duplicates.length ||
+      missing.length ||
+      unexpected.length
+    ) {
 
-    const valid =
-      rows.length >= 100 &&
-      chapters.length >= 20 &&
-      duplicates.length === 0 &&
-      rows[0]?.rule_number === "1";
+      return res.status(422).json({
+        success: false,
+        error: "Bandlar tekshiruvdan o'tmadi",
+        total_rules: rows.length,
+        total_chapters: chapters.length,
+        duplicates,
+        missing,
+        unexpected
+      });
+
+    }
+
+    const saved = await fetch(
+      dbUrl.replace(/\/$/, "") +
+      "/rest/v1/traffic_rules?on_conflict=rule_number",
+      {
+        method: "POST",
+        headers: {
+          "apikey": dbKey,
+          "Content-Type": "application/json",
+          "Prefer":
+            "resolution=merge-duplicates,return=minimal"
+        },
+        body: JSON.stringify(rows),
+        signal: AbortSignal.timeout(20000)
+      }
+    );
+
+    if (!saved.ok) {
+      throw new Error(await saved.text());
+    }
 
     return res.status(200).json({
       success: true,
-      ready_for_import: valid,
-      total_rules: rows.length,
+      imported_rules: rows.length,
       total_chapters: chapters.length,
+      language: "uz",
+      missing,
       duplicates,
-      all_rule_numbers: numbers,
-
-missing_numbers: Array.from(
-  {length:186},
-  (_,i)=>String(i+1)
-).filter(n=>!numbers.includes(n)),
-
-chapter_18_rules: rows.filter(
-  row=>row.chapter_number===18
-),
-      chapters: chapterSummary,
-      first_rules: rows.slice(0, 3),
-      last_rules: rows.slice(-3),
+      rule_117: rows.find(
+        r => r.rule_number === "117"
+      ),
+      source,
       message:
-        "Qoidalar ajratildi. Bazaga hali yozilmadi."
+        "191 ta qoida Supabase bazasiga saqlandi"
     });
 
   } catch (error) {
@@ -258,25 +294,5 @@ chapter_18_rules: rows.filter(
     });
 
   }
-
-};
-
-const originalImport = module.exports;
-
-module.exports = async function(req, res) {
-
-  const originalJson = res.json.bind(res);
-
-  res.json = async function(data) {
-
-    if (!data.success || !data.ready_for_import) {
-      return originalJson(data);
-    }
-
-    return originalJson(data);
-
-  };
-
-  return originalImport(req, res);
 
 };
