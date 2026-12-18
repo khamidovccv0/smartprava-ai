@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+<title>SmartPrava — Auth Test</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#081425;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:20px;
+}
+.card{
+  max-width:420px;
+  margin:30px auto;
+  padding:24px;
+  background:#14243b;
+  border-radius:22px;
+}
+input,button{
+  width:100%;
+  padding:15px;
+  margin:6px 0;
+  border:0;
+  border-radius:12px;
+  font-size:16px;
+}
+input{
+  background:#233650;
+  color:white;
+}
+button{
+  background:#16a878;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.5}
+h1,h2{text-align:center}
+#message{
+  padding:15px;
+  white-space:pre-wrap;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+</style>
+</head>
+<body>
+
+<div class="card">
+
+<h1>🚘 SmartPrava AI</h1>
+
+<h2>Ro'yxatdan o'tish</h2>
+
+<input id="first" placeholder="Ismingiz">
+
+<input id="last" placeholder="Familiyangiz">
+
+<input id="phone" type="tel"
+placeholder="+998901234567">
+
+<input id="password" type="password"
+placeholder="Parol">
+
+<input id="confirm" type="password"
+placeholder="Parolni takrorlang">
+
+<button onclick="register(this)">
+Ro'yxatdan o'tish
+</button>
+
+<hr>
+
+<h2>Kirish</h2>
+
+<input id="loginPhone" type="tel"
+placeholder="Telefon raqami">
+
+<input id="loginPassword" type="password"
+placeholder="Parol">
+
+<button onclick="login(this)">
+Kirish
+</button>
+
+<div id="message"></div>
+
+</div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+function show(text, success = false){
+  $("message").textContent = text;
+  $("message").style.color =
+    success ? "#4ade80" : "#f87171";
+}
+
+async function request(url, body){
+
+  const response = await fetch(url,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify(body)
+  });
+
+  return await response.json();
+}
+
+async function register(button){
+
+  const password = $("password").value;
+
+  if(password !== $("confirm").value){
+    return show("Parollar bir xil emas");
+  }
+
+  button.disabled = true;
+
+  try{
+
+    const data = await request(
+      "/api/register",
+      {
+        first_name:$("first").value,
+        last_name:$("last").value,
+        phone:$("phone").value,
+        password:password
+      }
+    );
+
+    if(data.success){
+
+      $("loginPhone").value =
+        $("phone").value;
+
+      $("password").value = "";
+      $("confirm").value = "";
+
+      show(
+        "Ro'yxatdan o'tdingiz! Endi kirishni sinang.",
+        true
+      );
+
+    }else{
+      show(data.error || "Xatolik");
+    }
+
+  }catch(error){
+    show("Server bilan bog'lanishda xatolik");
+  }finally{
+    button.disabled = false;
+  }
+}
+
+async function login(button){
+
+  button.disabled = true;
+
+  try{
+
+    const data = await request(
+      "/api/login",
+      {
+        phone:$("loginPhone").value,
+        password:$("loginPassword").value
+      }
+    );
+
+    if(data.success){
+
+      show(
+        "Kirish muvaffaqiyatli!\n" +
+        "Ism: " + data.user.first_name + "\n" +
+        "Familiya: " + data.user.last_name,
+        true
+      );
+
+      $("loginPassword").value = "";
+
+    }else{
+      show(data.error || "Kirishda xatolik");
+    }
+
+  }catch(error){
+    show("Server bilan bog'lanishda xatolik");
+  }finally{
+    button.disabled = false;
+  }
+}
+
+</script>
+
+</body>
+</html>
