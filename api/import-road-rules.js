@@ -8,21 +8,17 @@ function cleanText(html) {
     .replace(/&nbsp;/g, " ")
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
+    .replace(/&laquo;/g, "«")
+    .replace(/&raquo;/g, "»")
+    .replace(/&mdash;/g, "—")
+    .replace(/&ndash;/g, "–")
     .replace(/&amp;/g, "&")
-    .replace(/&#(\d+);/g, (_, n) => {
-      const code = Number(n);
-      return code <= 0x10ffff
-        ? String.fromCodePoint(code)
-        : "";
-    })
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => {
-      const code = parseInt(n, 16);
-      return code <= 0x10ffff
-        ? String.fromCodePoint(code)
-        : "";
-    })
+    .replace(/&#(\d+);/g, (_, n) =>
+      String.fromCodePoint(Number(n))
+    )
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) =>
+      String.fromCodePoint(parseInt(n, 16))
+    )
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -79,7 +75,7 @@ module.exports = async function(req, res) {
   try {
 
     const source =
-      "https://lex.uz/docs/-5953883";
+      "https://lex.uz/docs/5953887";
 
     const response = await fetch(source, {
       signal: AbortSignal.timeout(20000)
@@ -107,16 +103,15 @@ module.exports = async function(req, res) {
       rows.push({
         chapter_number: chapter,
         rule_number: currentRule.number,
-        title_uz: chapterTitle,
-        content_uz: currentRule.parts.join("\n\n"),
-        active: true
+        title_ru: chapterTitle,
+        content_ru: currentRule.parts.join("\n\n")
       });
 
       currentRule = null;
     }
 
     const matches = html.matchAll(
-      /<div\b[^>]*\bname\s*=\s*["'](-\d+)["'][^>]*>([\s\S]*?)<\/div>/gi
+      /<div\b[^>]*\bname\s*=\s*["'](-?\d+)["'][^>]*>([\s\S]*?)<\/div>/gi
     );
 
     for (const match of matches) {
@@ -126,7 +121,7 @@ module.exports = async function(req, res) {
       if (!text) continue;
 
       const chapterMatch = text.match(
-        /^(\d+(?:[.⁰¹²³⁴⁵⁶⁷⁸⁹]\d*)*)\s*[-–—]\s*bob\.\s*(.+)$/i
+        /^Глава\s+(\d+(?:\.\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)\s*\.\s*(.+)$/i
       );
 
       if (chapterMatch) {
@@ -151,43 +146,32 @@ module.exports = async function(req, res) {
       if (!started) continue;
 
       if (
-        /Yo.{0,3}l harakati qoidalariga\s+\d+\s*[-–—]?\s*ilova/i
-          .test(text)
+        /^(ПРИЛОЖЕНИЕ\s*№?\s*1\b|Дорожные знаки$)/i
+          .test(text) &&
+        currentRule?.number === "186"
       ) {
         saveCurrent();
         break;
       }
 
       if (
-        /^(Oldingi tahrirga qarang|LexUZ sharhi|Qarang:)/i
+        /^(См\.\s*предыдущую редакцию|Комментарий LexUZ|См\. также)/i
           .test(text)
       ) {
         continue;
       }
 
       const ruleMatch = text.match(
-        /^(\d+(?:\.\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)\.\s+(.+)$/
+        /^(\d+(?:\.\d+|[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)\.\s*(.+)$/
       );
 
-      const special117 =
-        chapter === 18 &&
-        currentRule?.number === "116" &&
-        /^117\.\S/.test(text);
-
-      if (ruleMatch || special117) {
+      if (ruleMatch) {
 
         saveCurrent();
 
         currentRule = {
-          number: special117
-            ? "117"
-            : normalizeNumber(ruleMatch[1]),
-
-          parts: [
-            special117
-              ? text.replace(/^117\.\s*/, "117. ")
-              : text
-          ]
+          number: normalizeNumber(ruleMatch[1]),
+          parts: [text]
         };
 
       } else if (currentRule) {
@@ -199,6 +183,26 @@ module.exports = async function(req, res) {
     }
 
     saveCurrent();
+
+    const base = dbUrl.replace(/\/$/, "");
+
+    const existingResponse = await fetch(
+      base +
+      "/rest/v1/traffic_rules?select=rule_number,chapter_number,title_uz,content_uz,title_cyr,content_cyr,active&limit=1000",
+      {
+        headers: {
+          apikey: dbKey
+        }
+      }
+    );
+
+    if (!existingResponse.ok) {
+      throw new Error(
+        await existingResponse.text()
+      );
+    }
+
+    const existing = await existingResponse.json();
 
     const numbers = rows.map(
       row => row.rule_number
@@ -212,57 +216,75 @@ module.exports = async function(req, res) {
       (n, i) => numbers.indexOf(n) !== i
     );
 
-    const expectedNumbers = Array.from(
-      {length: 186},
-      (_, i) => String(i + 1)
-    ).concat([
-      "12.1",
-      "12.2",
-      "12.3",
-      "115.1",
-      "115.2"
-    ]);
-
-    const missing = expectedNumbers.filter(
-      n => !numbers.includes(n)
-    );
+    const missing = existing
+      .map(r => r.rule_number)
+      .filter(n => !numbers.includes(n));
 
     const unexpected = numbers.filter(
-      n => !expectedNumbers.includes(n)
+      n => !existing.some(
+        r => r.rule_number === n
+      )
     );
 
+    const chapterMismatch = rows.filter(row => {
+      const old = existing.find(
+        r => r.rule_number === row.rule_number
+      );
+
+      return old &&
+        Number(old.chapter_number) !==
+        Number(row.chapter_number);
+    }).map(r => r.rule_number);
+
     if (
+      existing.length !== 191 ||
       rows.length !== 191 ||
       chapters.length !== 30 ||
       duplicates.length ||
       missing.length ||
-      unexpected.length
+      unexpected.length ||
+      chapterMismatch.length
     ) {
-
       return res.status(422).json({
         success: false,
-        error: "Bandlar tekshiruvdan o'tmadi",
+        error: "Ruscha bandlar mos kelmadi",
         total_rules: rows.length,
         total_chapters: chapters.length,
         duplicates,
         missing,
-        unexpected
+        unexpected,
+        chapterMismatch,
+        first_rules: rows.slice(0, 3),
+        last_rules: rows.slice(-3)
       });
-
     }
 
+    const merged = existing.map(old => {
+
+      const russian = rows.find(
+        r => r.rule_number === old.rule_number
+      );
+
+      return {
+        ...old,
+        title_ru: russian.title_ru,
+        content_ru: russian.content_ru
+      };
+
+    });
+
     const saved = await fetch(
-      dbUrl.replace(/\/$/, "") +
+      base +
       "/rest/v1/traffic_rules?on_conflict=rule_number",
       {
         method: "POST",
         headers: {
-          "apikey": dbKey,
+          apikey: dbKey,
           "Content-Type": "application/json",
-          "Prefer":
+          Prefer:
             "resolution=merge-duplicates,return=minimal"
         },
-        body: JSON.stringify(rows),
+        body: JSON.stringify(merged),
         signal: AbortSignal.timeout(20000)
       }
     );
@@ -275,15 +297,12 @@ module.exports = async function(req, res) {
       success: true,
       imported_rules: rows.length,
       total_chapters: chapters.length,
-      language: "uz",
+      language: "ru",
       missing,
       duplicates,
-      rule_117: rows.find(
-        r => r.rule_number === "117"
-      ),
+      chapterMismatch,
       source,
-      message:
-        "191 ta qoida Supabase bazasiga saqlandi"
+      message: "191 ta ruscha qoida saqlandi"
     });
 
   } catch (error) {
