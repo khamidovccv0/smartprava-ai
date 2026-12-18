@@ -1,4 +1,132 @@
+function shuffle(items) {
+  const arr = [...items];
+
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+
+  return arr;
+}
+
+async function signTest(req, res, base, key, language) {
+
+  const count = [10, 20, 30].includes(Number(req.query.count))
+    ? Number(req.query.count)
+    : 20;
+
+  const category = String(req.query.category || "all");
+
+  const response = await fetch(
+    `${base}/rest/v1/road_signs?select=*&active=eq.true&limit=1000`,
+    {
+      headers: {
+        apikey: key,
+        Accept: "application/json"
+      }
+    }
+  );
+
+  if (!response.ok) {
+    console.error(await response.text());
+    throw new Error("Road signs database error");
+  }
+
+  const rows = await response.json();
+
+  function title(row) {
+    return row[`name_${language}`] || row.name_uz;
+  }
+
+  function description(row) {
+    return row[`description_${language}`] ||
+      row.description_uz;
+  }
+
+  const all = rows.filter(row =>
+    row.image_url && title(row)
+  );
+
+  const categories = [...new Set(
+    all.map(row => row.category)
+  )].sort();
+
+  const pool = all.filter(row =>
+    category === "all" ||
+    row.category === category
+  );
+
+  const questions = [];
+
+  const texts = {
+    uz: "Ushbu yo‘l belgisi nimani bildiradi?",
+    cyr: "Ушбу йўл белгиси нимани билдиради?",
+    ru: "Что означает данный дорожный знак?"
+  };
+
+  for (const row of shuffle(pool)) {
+
+    if (questions.length >= count) break;
+
+    const correct = title(row);
+
+    const alternatives = [
+      ...shuffle(all.filter(x =>
+        x.category === row.category
+      )),
+      ...shuffle(all)
+    ];
+
+    const wrong = [];
+
+    for (const item of alternatives) {
+
+      const name = title(item);
+
+      if (
+        name &&
+        name !== correct &&
+        !wrong.includes(name)
+      ) {
+        wrong.push(name);
+      }
+
+      if (wrong.length === 3) break;
+    }
+
+    if (wrong.length < 3) continue;
+
+    const options = shuffle([
+      correct,
+      ...wrong
+    ]);
+
+    questions.push({
+      id: row.id,
+      number: row.sign_number,
+      category: row.category,
+      q: texts[language],
+      pic: row.image_url,
+      a: options,
+      c: options.indexOf(correct),
+      explanation: description(row)
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    mode: "signs",
+    language,
+    total: questions.length,
+    count: questions.length,
+    categories,
+    questions
+  });
+}
+
+
 module.exports = async function (req, res) {
+
   res.setHeader("Cache-Control", "no-store");
 
   if (req.method !== "GET") {
@@ -18,6 +146,7 @@ module.exports = async function (req, res) {
 
   const language = String(req.query.lang || "uz");
   const ticket = String(req.query.ticket || "random");
+  const mode = String(req.query.mode || "");
 
   const languages = ["uz", "cyr", "ru"];
 
@@ -27,24 +156,43 @@ module.exports = async function (req, res) {
     });
   }
 
-  const specialModes = ["random", "marathon"];
-
-  if (
-    !specialModes.includes(ticket) &&
-    (
-      !Number.isInteger(Number(ticket)) ||
-      Number(ticket) < 1 ||
-      Number(ticket) > 63
-    )
-  ) {
-    return res.status(400).json({
-      error: "Bilet raqami noto'g'ri"
-    });
-  }
+  const base = url.replace(/\/+$/, "");
 
   try {
 
-    const base = url.replace(/\/+$/, "");
+    // YO'L BELGILARI TESTI
+
+    if (mode === "signs" || ticket === "signs") {
+
+      return await signTest(
+        req,
+        res,
+        base,
+        key,
+        language
+      );
+
+    }
+
+    // ODDIY TESTLAR
+
+    const specialModes = [
+      "random",
+      "marathon"
+    ];
+
+    if (
+      !specialModes.includes(ticket) &&
+      (
+        !Number.isInteger(Number(ticket)) ||
+        Number(ticket) < 1 ||
+        Number(ticket) > 63
+      )
+    ) {
+      return res.status(400).json({
+        error: "Bilet raqami noto'g'ri"
+      });
+    }
 
     const params = new URLSearchParams();
 
@@ -102,11 +250,13 @@ module.exports = async function (req, res) {
       );
 
       if (!response.ok) {
+
         console.error(await response.text());
 
         throw new Error(
           `Supabase: ${response.status}`
         );
+
       }
 
       const rows = await response.json();
@@ -171,26 +321,12 @@ module.exports = async function (req, res) {
 
     if (ticket === "random") {
 
-      for (
-        let i = questions.length - 1;
-        i > 0;
-        i--
-      ) {
+      questions = shuffle(questions)
+        .slice(0, 20);
 
-        const j = Math.floor(
-          Math.random() * (i + 1)
-        );
-
-        [questions[i], questions[j]] =
-          [questions[j], questions[i]];
-
-      }
-
-      questions = questions.slice(0, 20);
     }
 
     // MARAFON
-    // Barcha savollar tartib bilan yuboriladi.
 
     if (ticket === "marathon") {
 
@@ -229,4 +365,5 @@ module.exports = async function (req, res) {
     });
 
   }
+
 };
