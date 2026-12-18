@@ -2,92 +2,273 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartPrava AI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#091321">
+<title>SmartPrava AI V3</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 :root{
---bg:#0b1220;
---card:#172337;
---green:#42e8a4;
---red:#ff6666;
---muted:#94a3b8;
+--bg:#091321;
+--card:#142237;
+--line:#293b52;
+--green:#36e6a0;
+--red:#ff626c;
+--gold:#ffd15c;
+--blue:#54a8ff;
+--muted:#94a8bf;
 }
 body{
 margin:0;
 background:var(--bg);
-color:white;
+color:#fff;
 font:15px system-ui,sans-serif;
+padding-bottom:95px;
 }
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+.hidden{display:none!important}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.gold{color:var(--gold)}
+.muted{color:var(--muted)}
 header{
-padding:20px;
-background:#111e32;
-border-bottom:1px solid #263750;
+position:sticky;
+top:0;
+z-index:20;
+background:#0c1929f5;
+backdrop-filter:blur(15px);
+border-bottom:1px solid var(--line);
+padding:14px 16px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
 }
 .brand{
-font-size:26px;
-font-weight:800;
-color:var(--green);
+font-size:22px;
+font-weight:900;
+letter-spacing:-1px;
 }
-small{color:var(--muted)}
+.brand span{color:var(--green)}
+.brand small{
+display:block;
+font-size:10px;
+letter-spacing:2px;
+color:var(--muted);
+}
+.header-actions{
+display:flex;
+gap:8px;
+align-items:center;
+}
+.icon-btn{
+border:1px solid var(--line);
+background:var(--card);
+color:white;
+border-radius:13px;
+padding:10px;
+}
 main{
-max-width:760px;
+max-width:900px;
 margin:auto;
 padding:16px;
 }
+.hero{
+position:relative;
+overflow:hidden;
+min-height:245px;
+border:1px solid #36516b;
+border-radius:26px;
+padding:24px;
+background:
+linear-gradient(110deg,#102238 20%,#10223888),
+repeating-linear-gradient(
+110deg,#26364b 0px,#26364b 45px,
+#f7d875 46px,#f7d875 49px,
+#26364b 50px,#26364b 95px
+);
+margin-bottom:20px;
+}
+.hero:after{
+content:"";
+position:absolute;
+width:240px;
+height:240px;
+border:35px solid #ffffff09;
+border-radius:50%;
+right:-65px;
+bottom:-85px;
+pointer-events:none;
+}
+.hero h1{
+font-size:32px;
+line-height:1.15;
+margin:18px 0 12px;
+max-width:430px;
+}
+.hero p{
+color:#c0cddd;
+line-height:1.6;
+max-width:400px;
+}
+.tag{
+display:inline-block;
+font-size:11px;
+font-weight:800;
+letter-spacing:1px;
+padding:7px 12px;
+border-radius:30px;
+background:#36e6a01c;
+color:var(--green);
+}
+.hero-car{
+font-size:76px;
+position:absolute;
+right:12px;
+bottom:10px;
+opacity:.25;
+}
 .card{
 background:var(--card);
-border:1px solid #263750;
-border-radius:20px;
-padding:20px;
-margin-bottom:15px;
+border:1px solid var(--line);
+border-radius:21px;
+padding:18px;
+margin-bottom:14px;
 }
 h2,h3{margin-top:0}
-.btn{
-width:100%;
-padding:16px;
-border:0;
-border-radius:12px;
-background:var(--green);
-color:#08291d;
-font-size:16px;
-font-weight:750;
-cursor:pointer;
-margin-top:10px;
+.section-title{
+font-size:19px;
+margin:24px 0 13px;
 }
-.btn:disabled{opacity:.5;cursor:default}
+.grid{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+}
+.tile{
+min-height:150px;
+padding:17px;
+background:linear-gradient(145deg,#1b3048,#142237);
+border:1px solid var(--line);
+border-radius:20px;
+text-align:left;
+color:white;
+}
+.tile:active{transform:scale(.98)}
+.tile-icon{
+font-size:32px;
+display:block;
+margin-bottom:13px;
+}
+.tile strong{
+display:block;
+font-size:17px;
+margin-bottom:7px;
+}
+.tile small{
+color:var(--muted);
+line-height:1.4;
+}
+.exam-tile{
+background:linear-gradient(145deg,#125b48,#153b37);
+border-color:#28856a;
+}
+.battle-tile{
+background:linear-gradient(145deg,#542d60,#28243e);
+border-color:#795080;
+}
+.premium-tile{
+background:linear-gradient(145deg,#634b1d,#302a23);
+border-color:#82672f;
+}
+.btn{
+display:block;
+width:100%;
+border:0;
+border-radius:13px;
+padding:15px;
+margin-top:10px;
+font-weight:800;
+background:var(--green);
+color:#082b20;
+}
 .secondary{
-background:#263750;
+background:#263b53;
+color:white;
+}
+.danger{
+background:#702e3a;
 color:white;
 }
 .premium{
-background:linear-gradient(135deg,#facc15,#f59e0b);
-color:#352000;
+background:linear-gradient(135deg,#ffe18a,#e9a92f);
+color:#342300;
 }
-.langs{
-display:flex;
-gap:8px;
-margin:15px 0;
-}
-.langs button{
-flex:1;
-padding:10px;
-border:1px solid #334155;
-background:#172337;
+input,select{
+width:100%;
+background:#0d1b2b;
 color:white;
-border-radius:10px;
-cursor:pointer;
+border:1px solid var(--line);
+border-radius:12px;
+padding:15px;
+margin:6px 0;
+outline:none;
 }
-.langs button.active{
-background:var(--green);
-color:#08291d;
+input:focus{border-color:var(--green)}
+label{
+display:block;
+color:var(--muted);
+font-size:13px;
+margin-top:12px;
 }
-.badge{
-font-size:11px;
-background:#facc1520;
-color:#facc15;
-padding:5px 9px;
-border-radius:20px;
+.nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+z-index:30;
+background:#0c1929f7;
+border-top:1px solid var(--line);
+display:flex;
+justify-content:space-around;
+padding:10px 4px max(12px,env(safe-area-inset-bottom));
+backdrop-filter:blur(15px);
+}
+.nav button{
+background:none;
+border:0;
+color:var(--muted);
+font-size:10px;
+min-width:55px;
+}
+.nav button span{
+display:block;
+font-size:23px;
+margin-bottom:4px;
+}
+.nav button.active{color:var(--green)}
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:9px;
+margin:14px 0;
+}
+.stat{
+text-align:center;
+padding:12px 4px;
+background:var(--card);
+border:1px solid var(--line);
+border-radius:15px;
+}
+.stat small{color:var(--muted)}
+.stat strong{
+display:block;
+font-size:25px;
+margin-top:6px;
 }
 .tickets{
 display:grid;
@@ -95,55 +276,32 @@ grid-template-columns:repeat(4,1fr);
 gap:9px;
 }
 .ticket{
-padding:16px 4px;
-background:#24344d;
-color:white;
-border:1px solid #334155;
-border-radius:12px;
-font-size:15px;
-cursor:pointer;
-}
-.ticket:active{
-background:var(--green);
-color:#08291d;
-}
-.stats{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:8px;
-}
-.stat{
 background:var(--card);
-padding:13px 4px;
+border:1px solid var(--line);
+color:white;
 border-radius:14px;
-text-align:center;
+padding:17px 4px;
+font-weight:700;
 }
-.stat strong{
-display:block;
-font-size:25px;
-margin-top:5px;
-}
-.green{color:var(--green)}
-.red{color:var(--red)}
+.ticket:active{background:var(--green);color:#082b20}
 .progress{
-height:8px;
-background:#263750;
+height:7px;
 border-radius:10px;
+background:#293b52;
 overflow:hidden;
-margin:16px 0;
+margin:15px 0;
 }
 #bar{
 height:100%;
 width:0%;
 background:var(--green);
-transition:.3s;
+transition:.25s;
 }
 #picture{
-margin:15px 0;
-text-align:center;
-background:#0f192b;
-border-radius:12px;
 overflow:hidden;
+border-radius:14px;
+background:#0a1524;
+margin:15px 0;
 }
 #picture img{
 display:block;
@@ -152,80 +310,157 @@ max-height:350px;
 object-fit:contain;
 }
 #question{
-font-size:19px;
+font-size:20px;
 line-height:1.5;
 }
 .answer{
+display:block;
 width:100%;
-padding:16px;
-margin:5px 0;
-border:2px solid transparent;
-border-radius:12px;
-background:#24344d;
-color:white;
 text-align:left;
-font-size:16px;
+background:#22364e;
+color:white;
+border:2px solid transparent;
+border-radius:13px;
+padding:16px;
+margin:8px 0;
 line-height:1.5;
-cursor:pointer;
 }
 .answer.correct{
-background:#145c43;
+background:#16553e;
 border-color:var(--green);
 }
 .answer.wrong{
-background:#702c35;
+background:#672d38;
 border-color:var(--red);
 }
-.answer:disabled{cursor:default}
-#feedback{
-font-weight:bold;
-margin:15px 0;
+.answer:disabled{opacity:1}
+.test-top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
 }
-.hidden{display:none!important}
+.timer{
+font-size:24px;
+font-weight:900;
+color:var(--gold);
+font-variant-numeric:tabular-nums;
+}
+#feedback{
+font-weight:800;
+padding:10px 0;
+}
 .modal{
 position:fixed;
 inset:0;
 background:#000b;
+z-index:100;
 display:flex;
 align-items:center;
 justify-content:center;
-padding:20px;
-z-index:100;
+padding:18px;
 }
 .modal-box{
-background:#172337;
-border:1px solid #334155;
+background:#142237;
+border:1px solid #3a4c63;
 border-radius:24px;
-padding:25px;
+padding:23px;
+max-width:430px;
 width:100%;
-max-width:420px;
-text-align:center;
+max-height:90vh;
+overflow:auto;
 }
+.modal-box h2{text-align:center}
+.center{text-align:center}
+.big{font-size:55px;font-weight:900}
 .price{
-font-size:32px;
-font-weight:800;
-color:#facc15;
-margin:20px 0;
-}
-.feature{
-text-align:left;
-padding:10px 0;
-border-bottom:1px solid #334155;
-}
-.result-number{
-font-size:55px;
-font-weight:800;
+font-size:35px;
+font-weight:900;
+color:var(--gold);
 text-align:center;
 margin:20px 0;
 }
-#result{text-align:center}
-#loading{text-align:center;padding:40px}
-#loadError{color:var(--red);line-height:1.6}
+.row{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+padding:14px 0;
+border-bottom:1px solid var(--line);
+}
+.tabs{
+display:flex;
+gap:6px;
+margin-bottom:16px;
+flex-wrap:wrap;
+}
+.tabs button{
+flex:1;
+padding:10px;
+border:1px solid var(--line);
+background:var(--card);
+color:white;
+border-radius:10px;
+font-size:12px;
+}
+.tabs button.active{
+background:var(--green);
+color:#082b20;
+}
+.avatar{
+width:76px;
+height:76px;
+border-radius:50%;
+background:linear-gradient(135deg,#2b9f79,#164a63);
+display:grid;
+place-items:center;
+font-size:35px;
+margin:0 auto 14px;
+}
+.versus{
+display:grid;
+grid-template-columns:1fr 50px 1fr;
+align-items:center;
+text-align:center;
+gap:8px;
+}
+.score{
+font-size:38px;
+font-weight:900;
+margin:8px 0;
+}
+.spinner{
+width:65px;
+height:65px;
+border:5px solid #30435a;
+border-top-color:var(--green);
+border-radius:50%;
+animation:spin 1s linear infinite;
+margin:25px auto;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{
+position:fixed;
+bottom:100px;
+left:50%;
+transform:translateX(-50%);
+background:#30445c;
+padding:14px 20px;
+border-radius:14px;
+max-width:90%;
+z-index:200;
+text-align:center;
+box-shadow:0 10px 35px #0006;
+}
 footer{
 text-align:center;
+font-size:11px;
+color:var(--muted);
 padding:25px;
-color:#64748b;
-font-size:12px;
+}
+@media(min-width:650px){
+.grid{grid-template-columns:repeat(3,1fr)}
+.tickets{grid-template-columns:repeat(7,1fr)}
 }
 </style>
 </head>
@@ -233,604 +468,1621 @@ font-size:12px;
 <body>
 
 <header>
-<div class="brand">🚘 SmartPrava AI</div>
-<small data-t="subtitle">Haydovchilik imtihoniga tayyorgarlik</small>
+<div class="brand">
+🚘 Smart<span>Prava</span>
+<small>AI DRIVING ACADEMY</small>
+</div>
+<div class="header-actions">
+<button class="icon-btn" onclick="openLanguage()">🌐</button>
+<button class="icon-btn" onclick="openProfile()">👤</button>
+</div>
 </header>
 
 <main>
 
-<section id="home">
+<section id="home" class="page">
 
-<div class="langs">
-<button id="lang-uz" onclick="setLang('uz')">Lotin</button>
-<button id="lang-cyr" onclick="setLang('cyr')">Кирилл</button>
-<button id="lang-ru" onclick="setLang('ru')">Русский</button>
+<div class="hero">
+<span class="tag">SMARTPRAVA AI V3.0</span>
+<h1 id="greeting">Haydovchilik sari birinchi qadam!</h1>
+<p data-t="hero">1260 ta savol orqali bilimingizni oshiring va imtihonga tayyorlaning.</p>
+<div class="hero-car">🏎️</div>
 </div>
-
-<div class="card">
-<h2 data-t="welcome">Imtihonga tayyormisiz?</h2>
-<p style="color:#94a3b8" data-t="description">
-63 ta bilet va 1260 ta savol asosida bilimingizni sinang.
-</p>
-<button class="btn" onclick="start('random')" data-t="random">
-🎲 Tasodifiy test
-</button>
-<button class="btn secondary" onclick="openModal('ai')">
-🤖 AI instruktor
-<span class="badge" data-t="soon">Tez orada</span>
-</button>
-<button class="btn premium" onclick="openModal('premium')" data-t="premium">
-👑 Premium obuna
-</button>
-</div>
-
-<div class="card">
-<h3 data-t="chooseTicket">📚 Biletni tanlang</h3>
-<div class="tickets" id="tickets"></div>
-</div>
-
-</section>
-
-<section id="loading" class="hidden">
-<h2 data-t="loading">⏳ Savollar yuklanmoqda...</h2>
-<p id="loadError"></p>
-<button class="btn secondary" onclick="goHome()" data-t="home">Bosh sahifa</button>
-</section>
-
-<section id="test" class="hidden">
-
-<button class="btn secondary" onclick="goHome()" data-t="home">
-← Bosh sahifa
-</button>
-
-<h3 id="testTitle" style="margin-top:20px"></h3>
 
 <div class="stats">
 <div class="stat">
-<span data-t="correct">To‘g‘ri</span>
-<strong class="green" id="correct">0</strong>
+<small data-t="questions">Savollar</small>
+<strong>1260</strong>
 </div>
 <div class="stat">
-<span data-t="wrong">Xato</span>
-<strong class="red" id="wrong">0</strong>
+<small data-t="tickets">Biletlar</small>
+<strong>63</strong>
 </div>
 <div class="stat">
-<span data-t="result">Natija</span>
+<small data-t="languages">Tillar</small>
+<strong>3</strong>
+</div>
+</div>
+
+<h3 class="section-title" data-t="training">Mashg‘ulotlar</h3>
+
+<div class="grid">
+
+<button class="tile exam-tile" onclick="startExam()">
+<span class="tile-icon">⏱️</span>
+<strong data-t="exam">Real imtihon</strong>
+<small>20 / 25 min</small>
+</button>
+
+<button class="tile battle-tile" onclick="startBattle()">
+<span class="tile-icon">⚔️</span>
+<strong>Battle</strong>
+<small data-t="battleDesc">Onlayn raqib bilan bellashing</small>
+</button>
+
+<button class="tile" onclick="showTickets()">
+<span class="tile-icon">📚</span>
+<strong data-t="tickets">Biletlar</strong>
+<small>63 × 20</small>
+</button>
+
+<button class="tile" onclick="startPractice('random')">
+<span class="tile-icon">🎲</span>
+<strong data-t="random">Tasodifiy test</strong>
+<small>20</small>
+</button>
+
+<button class="tile" onclick="startPractice('marathon')">
+<span class="tile-icon">🏁</span>
+<strong data-t="marathon">Marafon</strong>
+<small>1260</small>
+</button>
+
+<button class="tile" onclick="startSaved('mistakes')">
+<span class="tile-icon">🎯</span>
+<strong data-t="mistakes">Xatolarim</strong>
+<small id="mistakeCount">0</small>
+</button>
+
+<button class="tile" onclick="startSaved('favorites')">
+<span class="tile-icon">⭐</span>
+<strong data-t="favorites">Sevimlilar</strong>
+<small id="favoriteCount">0</small>
+</button>
+
+<button class="tile" onclick="openLibrary('signs')">
+<span class="tile-icon">🚦</span>
+<strong data-t="signs">Yo‘l belgilari</strong>
+<small data-t="study">O‘rganish</small>
+</button>
+
+<button class="tile" onclick="openLibrary('rules')">
+<span class="tile-icon">📖</span>
+<strong data-t="rules">Yo‘l qoidalari</strong>
+<small data-t="study">O‘rganish</small>
+</button>
+
+<button class="tile" onclick="openRanking()">
+<span class="tile-icon">🏆</span>
+<strong data-t="ranking">Reyting</strong>
+<small>TOP 100</small>
+</button>
+
+<button class="tile" onclick="openAI()">
+<span class="tile-icon">🤖</span>
+<strong>AI instruktor</strong>
+<small data-t="soon">Tez orada</small>
+</button>
+
+<button class="tile premium-tile" onclick="openPremium()">
+<span class="tile-icon">👑</span>
+<strong>Premium</strong>
+<small>20 000 UZS</small>
+</button>
+
+</div>
+</section>
+
+<section id="ticketPage" class="page hidden">
+<h2 data-t="tickets">Biletlar</h2>
+<div class="tickets" id="ticketList"></div>
+</section>
+
+<section id="loading" class="page hidden center">
+<div class="spinner"></div>
+<h3 data-t="loading">Yuklanmoqda...</h3>
+<p id="loadError" class="red"></p>
+<button class="btn secondary" onclick="goHome()" data-t="home">Bosh sahifa</button>
+</section>
+
+<section id="test" class="page hidden">
+
+<div class="test-top">
+<button class="icon-btn" onclick="goHome()">←</button>
+<strong id="testTitle"></strong>
+<div id="timer" class="timer hidden">25:00</div>
+</div>
+
+<div id="battleScore" class="card hidden">
+<div class="versus">
+<div>
+<span data-t="you">Siz</span>
+<div class="score green" id="myScore">0</div>
+</div>
+<strong>VS</strong>
+<div>
+<span id="opponentName">Raqib</span>
+<div class="score red" id="opponentScore">0</div>
+</div>
+</div>
+</div>
+
+<div class="stats">
+<div class="stat">
+<small data-t="correct">To‘g‘ri</small>
+<strong id="correct" class="green">0</strong>
+</div>
+<div class="stat">
+<small data-t="wrong">Xato</small>
+<strong id="wrong" class="red">0</strong>
+</div>
+<div class="stat">
+<small data-t="result">Natija</small>
 <strong id="percent">0%</strong>
 </div>
 </div>
 
-<div class="progress">
-<div id="bar"></div>
-</div>
+<div class="progress"><div id="bar"></div></div>
 
 <div class="card">
-<small id="number"></small>
+<div class="test-top">
+<small id="number" class="muted"></small>
+<button id="favoriteBtn" class="icon-btn" onclick="toggleFavorite()">☆</button>
+</div>
+
 <div id="picture"></div>
 <h2 id="question"></h2>
 <div id="answers"></div>
 <div id="feedback"></div>
 
-<button id="explainBtn"
-class="btn premium hidden"
-onclick="openModal('premium')"
-data-t="explain">
-🔒 Izoh
-</button>
+<button id="explainBtn" class="btn premium hidden"
+onclick="openExplanation()" data-t="explain">🔒 Izoh</button>
 
-<button id="next"
-class="btn hidden"
-onclick="nextQuestion()"
-data-t="next">
-Keyingi savol →
-</button>
+<button id="next" class="btn hidden"
+onclick="nextQuestion()" data-t="next">Keyingi savol →</button>
+
 </div>
-
 </section>
 
-<section id="resultCard" class="hidden">
+<section id="battleWaiting" class="page hidden center">
 <div class="card">
-<h2 style="text-align:center" data-t="finished">
-🏆 Test yakunlandi
-</h2>
-
-<div id="result"></div>
-
-<button class="btn" onclick="start(currentTicket)" data-t="restart">
-Qayta boshlash
-</button>
-
-<button class="btn secondary" id="reviewBtn"
-onclick="reviewMistakes()" data-t="review">
-Xatolar ustida ishlash
-</button>
-
-<button class="btn secondary" onclick="goHome()" data-t="home">
-Bosh sahifa
-</button>
+<div class="spinner"></div>
+<h2 id="battleWaitTitle">Raqib qidirilmoqda...</h2>
+<p id="battleWaitText" class="muted"></p>
+<button class="btn danger" onclick="cancelBattle()" data-t="cancel">Bekor qilish</button>
 </div>
+</section>
+
+<section id="resultPage" class="page hidden">
+<div class="card center">
+<div id="resultIcon" class="big">🏆</div>
+<h2 id="resultTitle"></h2>
+<div id="resultValue" class="big"></div>
+<div id="resultDetails"></div>
+
+<button id="restartBtn" class="btn" onclick="restart()" data-t="restart">Qayta boshlash</button>
+<button id="reviewBtn" class="btn secondary" onclick="reviewMistakes()" data-t="mistakes">Xatolarim</button>
+<button class="btn secondary" onclick="goHome()" data-t="home">Bosh sahifa</button>
+</div>
+</section>
+
+<section id="profile" class="page hidden">
+<div class="card center">
+<div class="avatar">👤</div>
+<h2 id="profileName"></h2>
+<p id="personalId" class="muted"></p>
+<p id="profilePhone"></p>
+</div>
+<div id="profileStats"></div>
+<button class="btn premium" onclick="openPremium()">👑 Premium</button>
+<button class="btn danger" onclick="logout()" data-t="logout">Chiqish</button>
+</section>
+
+<section id="ranking" class="page hidden">
+<h2 data-t="ranking">Reyting</h2>
+<div class="tabs">
+<button id="rank-normal" onclick="setRankMode(false)" data-t="training">Mashg‘ulotlar</button>
+<button id="rank-battle" onclick="setRankMode(true)">Battle</button>
+</div>
+<div class="tabs" id="rankPeriods">
+<button onclick="loadRanking('daily',this)" data-t="daily">Kunlik</button>
+<button onclick="loadRanking('weekly',this)" data-t="weekly">Haftalik</button>
+<button onclick="loadRanking('monthly',this)" data-t="monthly">Oylik</button>
+<button onclick="loadRanking('all',this)" data-t="all">Umumiy</button>
+</div>
+<div id="rankingList" class="card"></div>
+</section>
+
+<section id="library" class="page hidden">
+<h2 id="libraryTitle"></h2>
+<div id="libraryList"></div>
 </section>
 
 </main>
 
-<div class="modal hidden" id="modal">
-<div class="modal-box">
+<nav class="nav" id="navigation">
+<button onclick="goHome()"><span>⌂</span><b data-t="home">Bosh sahifa</b></button>
+<button onclick="navigate(showTickets)"><span>📚</span><b data-t="tickets">Biletlar</b></button>
+<button onclick="navigate(startBattle)"><span>⚔️</span><b>Battle</b></button>
+<button onclick="navigate(openRanking)"><span>🏆</span><b data-t="ranking">Reyting</b></button>
+<button onclick="navigate(openProfile)"><span>👤</span><b data-t="profile">Profil</b></button>
+</nav>
 
-<div id="aiContent" class="hidden">
-<div style="font-size:65px">🤖</div>
-<h2>AI instruktor</h2>
-<h3 style="color:#42e8a4" data-t="soon">Tez orada</h3>
-<p data-t="aiText">
-Shaxsiy sun’iy intellekt instruktoringiz tez orada ishga tushadi!
-</p>
+<div id="modal" class="modal hidden">
+<div class="modal-box" id="modalContent"></div>
 </div>
 
-<div id="premiumContent" class="hidden">
-<div style="font-size:55px">👑</div>
-<h2>SmartPrava Premium</h2>
-
-<div class="price">
-20 000 <span data-t="currency">so‘m</span>
-<small data-t="month">/ oy</small>
-</div>
-
-<div class="feature" data-t="feature1">
-✓ Savollarning batafsil izohlari
-</div>
-
-<div class="feature" data-t="feature2">
-✓ Xato javoblar sababini o‘rganish
-</div>
-
-<div class="feature" data-t="feature3">
-✓ Barcha mavjud izohlardan foydalanish
-</div>
-
-<button class="btn premium" onclick="buyPremium()" data-t="buy">
-Obuna sotib olish
-</button>
-
-<p id="paymentStatus" style="color:#facc15"></p>
-</div>
-
-<button class="btn secondary" onclick="closeModal()" data-t="close">
-Yopish
-</button>
-
-</div>
-</div>
+<div id="toast" class="hidden"></div>
 
 <footer>
-SmartPrava AI V2.0<br>
+SmartPrava AI V3.0<br>
 Created by KHAMIDOVCCV
 </footer>
 
 <script>
-const $ = id => document.getElementById(id);
 
-const translations = {
+const $=id=>document.getElementById(id);
+
+const dictionary={
 uz:{
-subtitle:"Haydovchilik imtihoniga tayyorgarlik",
-welcome:"Imtihonga tayyormisiz?",
-description:"63 ta bilet va 1260 ta savol asosida bilimingizni sinang.",
-random:"🎲 Tasodifiy test",
-soon:"Tez orada",
-premium:"👑 Premium obuna",
-chooseTicket:"📚 Biletni tanlang",
-ticket:"Bilet",
-loading:"⏳ Savollar yuklanmoqda...",
-home:"← Bosh sahifa",
-correct:"To‘g‘ri",
-wrong:"Xato",
-result:"Natija",
-explain:"🔒 Izoh",
-next:"Keyingi savol →",
-finished:"🏆 Test yakunlandi",
-restart:"Qayta boshlash",
-review:"Xatolar ustida ishlash",
-aiText:"Shaxsiy sun’iy intellekt instruktoringiz tez orada ishga tushadi!",
-currency:"so‘m",
-month:"/ oy",
-feature1:"✓ Savollarning batafsil izohlari",
-feature2:"✓ Xato javoblar sababini o‘rganish",
-feature3:"✓ Barcha mavjud izohlardan foydalanish",
-buy:"Obuna sotib olish",
-close:"Yopish",
-payment:"To‘lov tizimi tez orada ishga tushadi.",
-question:"Savol",
-good:"✓ To‘g‘ri javob!",
-bad:"✗ Xato javob!",
-reviewTitle:"Xatolar ustida ishlash",
-empty:"Savollar topilmadi",
-imageError:"Rasmni yuklab bo‘lmadi",
-confirm:"Testni tark etasizmi?"
+hero:"1260 ta savol orqali bilimingizni oshiring va imtihonga tayyorlaning.",
+questions:"Savollar",tickets:"Biletlar",languages:"Tillar",
+training:"Mashg‘ulotlar",exam:"Real imtihon",
+battleDesc:"Onlayn raqib bilan bellashing",
+random:"Tasodifiy test",marathon:"Marafon",
+mistakes:"Xatolarim",favorites:"Sevimlilar",
+signs:"Yo‘l belgilari",rules:"Yo‘l qoidalari",
+study:"O‘rganish",ranking:"Reyting",soon:"Tez orada",
+home:"Bosh sahifa",loading:"Yuklanmoqda...",
+you:"Siz",correct:"To‘g‘ri",wrong:"Xato",result:"Natija",
+explain:"🔒 Izoh",next:"Keyingi savol →",
+cancel:"Bekor qilish",restart:"Qayta boshlash",
+profile:"Profil",logout:"Chiqish",daily:"Kunlik",
+weekly:"Haftalik",monthly:"Oylik",all:"Umumiy",
+good:"To‘g‘ri javob!",bad:"Xato javob!",
+close:"Yopish",question:"Savol",ticket:"Bilet",
+passed:"Imtihondan o‘tdingiz!",failed:"Imtihondan o‘tmadingiz",
+finished:"Test yakunlandi",login:"Kirish",
+register:"Ro‘yxatdan o‘tish",phone:"Telefon raqami",
+password:"Parol",first:"Ism",last:"Familiya",
+repeat:"Parolni takrorlang",empty:"Ma’lumot mavjud emas",
+exit:"Testni tark etasizmi?",stay:"Davom ettirish",
+leave:"Tark etish",search:"Raqib qidirilmoqda...",
+win:"Siz g‘olib bo‘ldingiz!",loss:"Mag‘lubiyat",
+draw:"Durrang",waiting:"Raqib yakunlashini kuting",
+timeout:"Vaqt tugadi",welcome:"Haydovchilik sari birinchi qadam!"
 },
 cyr:{
-subtitle:"Ҳайдовчилик имтиҳонига тайёргарлик",
-welcome:"Имтиҳонга тайёрмисиз?",
-description:"63 та билет ва 1260 та савол асосида билимингизни синанг.",
-random:"🎲 Тасодифий тест",
-soon:"Тез орада",
-premium:"👑 Премиум обуна",
-chooseTicket:"📚 Билетни танланг",
-ticket:"Билет",
-loading:"⏳ Саволлар юкланмоқда...",
-home:"← Бош саҳифа",
-correct:"Тўғри",
-wrong:"Хато",
-result:"Натижа",
-explain:"🔒 Изоҳ",
-next:"Кейинги савол →",
-finished:"🏆 Тест якунланди",
-restart:"Қайта бошлаш",
-review:"Хатолар устида ишлаш",
-aiText:"Шахсий сунъий интеллект инструкторингиз тез орада ишга тушади!",
-currency:"сўм",
-month:"/ ой",
-feature1:"✓ Саволларнинг батафсил изоҳлари",
-feature2:"✓ Хато жавоблар сабабини ўрганиш",
-feature3:"✓ Барча мавжуд изоҳлардан фойдаланиш",
-buy:"Обуна сотиб олиш",
-close:"Ёпиш",
-payment:"Тўлов тизими тез орада ишга тушади.",
-question:"Савол",
-good:"✓ Тўғри жавоб!",
-bad:"✗ Хато жавоб!",
-reviewTitle:"Хатолар устида ишлаш",
-empty:"Саволлар топилмади",
-imageError:"Расмни юклаб бўлмади",
-confirm:"Тестни тарк этасизми?"
+hero:"1260 та савол орқали билимингизни оширинг ва имтиҳонга тайёрланинг.",
+questions:"Саволлар",tickets:"Билетлар",languages:"Тиллар",
+training:"Машғулотлар",exam:"Реал имтиҳон",
+battleDesc:"Онлайн рақиб билан беллашинг",
+random:"Тасодифий тест",marathon:"Марафон",
+mistakes:"Хатоларим",favorites:"Севимлилар",
+signs:"Йўл белгилари",rules:"Йўл қоидалари",
+study:"Ўрганиш",ranking:"Рейтинг",soon:"Тез орада",
+home:"Бош саҳифа",loading:"Юкланмоқда...",
+you:"Сиз",correct:"Тўғри",wrong:"Хато",result:"Натижа",
+explain:"🔒 Изоҳ",next:"Кейинги савол →",
+cancel:"Бекор қилиш",restart:"Қайта бошлаш",
+profile:"Профил",logout:"Чиқиш",daily:"Кунлик",
+weekly:"Ҳафталик",monthly:"Ойлик",all:"Умумий",
+good:"Тўғри жавоб!",bad:"Хато жавоб!",
+close:"Ёпиш",question:"Савол",ticket:"Билет",
+passed:"Имтиҳондан ўтдингиз!",failed:"Имтиҳондан ўтмадингиз",
+finished:"Тест якунланди",login:"Кириш",
+register:"Рўйхатдан ўтиш",phone:"Телефон рақами",
+password:"Парол",first:"Исм",last:"Фамилия",
+repeat:"Паролни такрорланг",empty:"Маълумот мавжуд эмас",
+exit:"Тестни тарк этасизми?",stay:"Давом эттириш",
+leave:"Тарк этиш",search:"Рақиб қидирилмоқда...",
+win:"Сиз ғолиб бўлдингиз!",loss:"Мағлубият",
+draw:"Дурранг",waiting:"Рақиб якунлашини кутинг",
+timeout:"Вақт тугади",welcome:"Ҳайдовчилик сари биринчи қадам!"
 },
 ru:{
-subtitle:"Подготовка к экзамену по ПДД",
-welcome:"Готовы к экзамену?",
-description:"63 билета и 1260 вопросов для подготовки.",
-random:"🎲 Случайный тест",
-soon:"Скоро",
-premium:"👑 Премиум подписка",
-chooseTicket:"📚 Выберите билет",
-ticket:"Билет",
-loading:"⏳ Загрузка вопросов...",
-home:"← Главная",
-correct:"Верно",
-wrong:"Ошибки",
-result:"Результат",
-explain:"🔒 Объяснение",
-next:"Следующий вопрос →",
-finished:"🏆 Тест завершён",
-restart:"Начать заново",
-review:"Работа над ошибками",
-aiText:"Ваш персональный AI-инструктор скоро будет доступен!",
-currency:"сум",
-month:"/ месяц",
-feature1:"✓ Подробные объяснения вопросов",
-feature2:"✓ Разбор неправильных ответов",
-feature3:"✓ Доступ ко всем имеющимся объяснениям",
-buy:"Купить подписку",
-close:"Закрыть",
-payment:"Система оплаты скоро будет доступна.",
-question:"Вопрос",
-good:"✓ Правильный ответ!",
-bad:"✗ Неправильный ответ!",
-reviewTitle:"Работа над ошибками",
-empty:"Вопросы не найдены",
-imageError:"Не удалось загрузить изображение",
-confirm:"Выйти из теста?"
+hero:"1260 вопросов для подготовки к экзамену по ПДД.",
+questions:"Вопросы",tickets:"Билеты",languages:"Языки",
+training:"Тренировки",exam:"Реальный экзамен",
+battleDesc:"Соревнуйтесь онлайн",
+random:"Случайный тест",marathon:"Марафон",
+mistakes:"Мои ошибки",favorites:"Избранное",
+signs:"Дорожные знаки",rules:"Правила ПДД",
+study:"Изучение",ranking:"Рейтинг",soon:"Скоро",
+home:"Главная",loading:"Загрузка...",
+you:"Вы",correct:"Верно",wrong:"Ошибки",result:"Результат",
+explain:"🔒 Объяснение",next:"Следующий вопрос →",
+cancel:"Отмена",restart:"Начать заново",
+profile:"Профиль",logout:"Выйти",daily:"День",
+weekly:"Неделя",monthly:"Месяц",all:"Общий",
+good:"Правильный ответ!",bad:"Неправильный ответ!",
+close:"Закрыть",question:"Вопрос",ticket:"Билет",
+passed:"Экзамен сдан!",failed:"Экзамен не сдан",
+finished:"Тест завершён",login:"Войти",
+register:"Регистрация",phone:"Номер телефона",
+password:"Пароль",first:"Имя",last:"Фамилия",
+repeat:"Повторите пароль",empty:"Нет данных",
+exit:"Выйти из теста?",stay:"Продолжить",
+leave:"Выйти",search:"Поиск соперника...",
+win:"Вы победили!",loss:"Поражение",
+draw:"Ничья",waiting:"Ожидание соперника",
+timeout:"Время истекло",welcome:"Первый шаг к водительским правам!"
 }
 };
 
-let lang = localStorage.getItem("smartpravaLang") || "uz";
+let lang=localStorage.getItem("smartpravaLang")||"uz";
+if(!dictionary[lang])lang="uz";
 
-if(!translations[lang]) lang="uz";
-
+let db=null;
+let session=null;
+let profile=null;
 let list=[];
 let mistakes=[];
 let index=0;
 let correct=0;
 let wrong=0;
 let answered=false;
+let busy=false;
+let mode="practice";
 let currentTicket="random";
-let loadingId=0;
+let active=false;
+let currentQuestion=null;
+let examId=null;
+let examState=null;
+let battleId=null;
+let battleState=null;
+let pollTimer=null;
+let clockTimer=null;
+let deadline=0;
+let rankBattle=false;
+let requestId=0;
+let pendingAction=null;
+let toastTimer=null;
 
-function t(key){
-return translations[lang][key] || key;
+function t(k){
+return dictionary[lang][k]||k;
+}
+
+function escapeHtml(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function localGet(key,fallback){
+try{
+return JSON.parse(localStorage.getItem(key))??fallback;
+}catch{return fallback}
+}
+
+function localSet(key,value){
+try{
+localStorage.setItem(key,JSON.stringify(value));
+}catch{}
+}
+
+function storageKey(key){
+return "smartprava_"+(session?.user?.id||"guest")+"_"+key;
+}
+
+function toast(text){
+$("toast").textContent=text;
+$("toast").classList.remove("hidden");
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>$("toast").classList.add("hidden"),3500);
+}
+
+function screen(id){
+document.querySelectorAll(".page").forEach(el=>{
+el.classList.toggle("hidden",el.id!==id);
+});
+$("navigation").classList.toggle(
+"hidden",["test","battleWaiting"].includes(id)
+);
+window.scrollTo(0,0);
+}
+
+function modal(html){
+$("modalContent").innerHTML=html;
+$("modal").classList.remove("hidden");
+}
+
+function closeModal(){
+$("modal").classList.add("hidden");
 }
 
 function setLang(value){
 lang=value;
 localStorage.setItem("smartpravaLang",lang);
-document.documentElement.lang =
-lang==="cyr"?"uz-Cyrl":lang;
-
+document.documentElement.lang=lang==="cyr"?"uz-Cyrl":lang;
 document.querySelectorAll("[data-t]").forEach(el=>{
 el.textContent=t(el.dataset.t);
 });
-
-document.querySelectorAll(".langs button").forEach(el=>{
-el.classList.remove("active");
-});
-
-$("lang-"+lang).classList.add("active");
-
+$("greeting").textContent=profile?.first_name
+?profile.first_name+"!"
+:t("welcome");
 renderTickets();
+closeModal();
 }
 
-function renderTickets(){
-$("tickets").innerHTML="";
-
-for(let i=1;i<=63;i++){
-const btn=document.createElement("button");
-btn.className="ticket";
-btn.textContent=t("ticket")+" "+i;
-btn.onclick=()=>start(i);
-$("tickets").appendChild(btn);
-}
+function openLanguage(){
+modal(`
+<h2>🌐 Til / Язык</h2>
+<button class="btn secondary" onclick="setLang('uz')">O‘zbekcha</button>
+<button class="btn secondary" onclick="setLang('cyr')">Ўзбекча</button>
+<button class="btn secondary" onclick="setLang('ru')">Русский</button>
+<button class="btn secondary" onclick="closeModal()">${t("close")}</button>
+`);
 }
 
-function screen(id){
-["home","loading","test","resultCard"].forEach(name=>{
-$(name).classList.toggle("hidden",name!==id);
+async function init(){
+try{
+const response=await fetch("/api/config");
+const config=await response.json();
+
+if(!config.supabaseUrl||!config.supabaseKey)
+throw new Error("Supabase config");
+
+db=supabase.createClient(
+config.supabaseUrl,
+config.supabaseKey,
+{
+auth:{
+persistSession:true,
+autoRefreshToken:true,
+detectSessionInUrl:false
+}
+}
+);
+
+const result=await db.auth.getSession();
+session=result.data.session;
+
+db.auth.onAuthStateChange((event,newSession)=>{
+session=newSession;
+setTimeout(refreshProfile,0);
 });
 
-window.scrollTo(0,0);
+await refreshProfile();
+
+}catch(e){
+console.error(e);
+toast("Akkaunt serveriga ulanishda xatolik");
 }
 
-function goHome(){
-if(
-!$("test").classList.contains("hidden") &&
-!confirm(t("confirm"))
-)return;
-
-loadingId++;
-screen("home");
+updateSavedCounts();
 }
 
-async function start(ticket){
+async function refreshProfile(){
+if(!db||!session){
+profile=null;
+setLang(lang);
+updateSavedCounts();
+return;
+}
 
-const request=++loadingId;
-currentTicket=ticket;
+const {data}=await db.from("profiles")
+.select("*")
+.eq("id",session.user.id)
+.maybeSingle();
 
-$("loadError").textContent="";
-screen("loading");
+profile=data;
+setLang(lang);
+updateSavedCounts();
+}
+
+function requireLogin(action){
+if(session&&db)return true;
+pendingAction=action;
+openAuth(false);
+return false;
+}
+
+function openAuth(register=false){
+modal(`
+<h2>🚘 SmartPrava</h2>
+<h3 class="center">${t(register?"register":"login")}</h3>
+<form onsubmit="submitAuth(event,${register})">
+${register?`
+<label>${t("first")}</label>
+<input id="authFirst" required maxlength="50">
+<label>${t("last")}</label>
+<input id="authLast" required maxlength="50">
+`:""}
+<label>${t("phone")}</label>
+<input id="authPhone" type="tel" placeholder="+998901234567" required>
+<label>${t("password")}</label>
+<input id="authPassword" type="password" required minlength="8">
+${register?`
+<label>${t("repeat")}</label>
+<input id="authRepeat" type="password" required minlength="8">
+`:""}
+<p id="authError" class="red"></p>
+<button id="authSubmit" class="btn" type="submit">${t(register?"register":"login")}</button>
+</form>
+<button class="btn secondary" onclick="openAuth(${!register})">${t(register?"login":"register")}</button>
+<button class="btn secondary" onclick="closeModal()">${t("close")}</button>
+`);
+}
+
+async function submitAuth(event,register){
+event.preventDefault();
+
+if(!db){
+$("authError").textContent="Serverga ulanmagan";
+return;
+}
+
+const phone=$("authPhone").value.trim();
+const password=$("authPassword").value;
+
+const body={phone,password};
+
+if(register){
+body.first_name=$("authFirst").value.trim();
+body.last_name=$("authLast").value.trim();
+
+if(password!==$("authRepeat").value){
+$("authError").textContent="Parollar bir xil emas";
+return;
+}
+}
+
+$("authSubmit").disabled=true;
 
 try{
 
-const params=new URLSearchParams({
-ticket:String(ticket),
-lang
+if(register){
+await post("/api/register",body,false);
+}
+
+const data=await post("/api/login",{phone,password},false);
+
+const result=await db.auth.setSession({
+access_token:data.access_token,
+refresh_token:data.refresh_token
 });
 
-const response=await fetch(
-"/api/questions?"+params,
-{cache:"no-store"}
-);
+if(result.error)throw result.error;
+
+session=result.data.session;
+
+await refreshProfile();
+closeModal();
+
+const action=pendingAction;
+pendingAction=null;
+
+if(action)await action();
+else openProfile();
+
+}catch(e){
+if($("authError"))$("authError").textContent=e.message;
+}finally{
+if($("authSubmit"))$("authSubmit").disabled=false;
+}
+}
+
+async function post(url,body,auth=true){
+
+const headers={"Content-Type":"application/json"};
+
+if(auth){
+if(!db)throw new Error("Server mavjud emas");
+
+const result=await db.auth.getSession();
+session=result.data.session;
+
+if(!session)throw new Error("Avval tizimga kiring");
+
+headers.Authorization="Bearer "+session.access_token;
+}
+
+const response=await fetch(url,{
+method:"POST",
+headers,
+body:JSON.stringify(body)
+});
 
 const data=await response.json();
 
-if(!response.ok || !data.success){
-throw new Error(data.error || "HTTP "+response.status);
+if(response.status===409&&data.exam_id)return data;
+
+if(!response.ok||data.success===false){
+throw new Error(data.error||"HTTP "+response.status);
 }
 
-if(!Array.isArray(data.questions) || !data.questions.length){
+return data;
+}
+
+function renderTickets(){
+$("ticketList").innerHTML="";
+for(let i=1;i<=63;i++){
+const button=document.createElement("button");
+button.className="ticket";
+button.textContent=t("ticket")+" "+i;
+button.onclick=()=>startPractice(i);
+$("ticketList").appendChild(button);
+}
+}
+
+function showTickets(){
+screen("ticketPage");
+}
+
+function navigate(action){
+if(active){
+confirmExit(action);
+}else{
+action();
+}
+}
+
+function goHome(){
+navigate(()=>{
+requestId++;
+stopTimers();
+updateSavedCounts();
+screen("home");
+});
+}
+
+function confirmExit(action){
+pendingAction=action;
+modal(`
+<h2>⚠️ ${t("exit")}</h2>
+<button class="btn" onclick="closeModal()">${t("stay")}</button>
+<button class="btn danger" onclick="leaveTest()">${t("leave")}</button>
+`);
+}
+
+async function leaveTest(){
+try{
+if(mode==="exam"&&examId){
+await post("/api/exam",{action:"cancel",exam_id:examId});
+}
+if(mode==="battle"){
+await post("/api/battle",battleId
+?{action:"quit",battle_id:battleId}
+:{action:"cancel_search"});
+}
+}catch(e){
+toast(e.message);
+return;
+}
+
+active=false;
+stopTimers();
+closeModal();
+
+const action=pendingAction;
+pendingAction=null;
+
+if(action)action();
+else screen("home");
+}
+
+async function fetchQuestions(ticket){
+const params=new URLSearchParams({
+ticket:String(ticket),lang
+});
+
+const response=await fetch("/api/questions?"+params,{
+cache:"no-store"
+});
+
+const data=await response.json();
+
+if(!response.ok||!data.success)
+throw new Error(data.error||"Savollar yuklanmadi");
+
+if(!Array.isArray(data.questions)||!data.questions.length)
 throw new Error(t("empty"));
+
+return data.questions;
 }
 
-if(request!==loadingId)return;
+function loading(){
+$("loadError").textContent="";
+screen("loading");
+}
 
-begin(
-data.questions,
-ticket==="random"
-?t("random")
-:t("ticket")+" "+ticket
+async function startPractice(ticket){
+const req=++requestId;
+
+stopTimers();
+loading();
+
+try{
+const questions=await fetchQuestions(ticket);
+if(req!==requestId)return;
+
+currentTicket=ticket;
+mode=ticket==="marathon"?"marathon":"practice";
+
+beginPractice(
+questions,
+ticket==="marathon"?t("marathon"):
+ticket==="random"?t("random"):
+t("ticket")+" "+ticket
 );
 
-}catch(error){
+if(mode==="marathon")await restoreMarathon();
 
-if(request!==loadingId)return;
-
-$("loadError").textContent=error.message;
-
+}catch(e){
+if(req===requestId)$("loadError").textContent=e.message;
+}
 }
 
-}
-
-function begin(questions,title){
-
+function beginPractice(questions,title){
 list=[...questions];
-mistakes=[];
 index=0;
 correct=0;
 wrong=0;
+mistakes=[];
 answered=false;
+active=true;
+busy=false;
 
 $("testTitle").textContent=title;
+$("timer").classList.add("hidden");
+$("battleScore").classList.add("hidden");
+$("favoriteBtn").classList.remove("hidden");
 
 screen("test");
-updateStats();
-showQuestion();
-
+renderQuestion(list[index],index+1,list.length);
+updateStats(list.length);
 }
 
-function updateStats(){
+function renderQuestion(item,position,total){
 
-$("correct").textContent=correct;
-$("wrong").textContent=wrong;
-
-const total=correct+wrong;
-
-$("percent").textContent=
-total?Math.round(correct/total*100)+"%":"0%";
-
-$("bar").style.width=
-(list.length?total/list.length*100:0)+"%";
-
-}
-
-function showQuestion(){
-
-const item=list[index];
-
+currentQuestion=item;
 answered=false;
 
-$("number").textContent=
-t("question")+" "+(index+1)+" / "+list.length;
-
-$("question").textContent=item.q;
+$("number").textContent=t("question")+" "+position+" / "+total;
+$("question").textContent=item?.q||"";
 $("answers").innerHTML="";
-$("feedback").textContent="";
 $("picture").innerHTML="";
-
+$("feedback").textContent="";
 $("next").classList.add("hidden");
 $("explainBtn").classList.add("hidden");
 
-$("picture").classList.toggle("hidden",!item.pic);
+$("picture").classList.toggle("hidden",!item?.pic);
 
-if(item.pic){
-
+if(item?.pic){
 const img=document.createElement("img");
 img.src=item.pic;
 img.alt=t("question");
-
 img.onerror=()=>{
-$("picture").textContent=t("imageError");
+$("picture").textContent="Rasm yuklanmadi";
 };
-
 $("picture").appendChild(img);
-
 }
 
-item.a.forEach((answer,i)=>{
-
+(item?.a||[]).forEach((text,i)=>{
 const btn=document.createElement("button");
-
 btn.className="answer";
-btn.textContent=String.fromCharCode(65+i)+". "+answer;
-btn.onclick=()=>check(i);
-
+btn.textContent=String.fromCharCode(65+i)+". "+text;
+btn.onclick=()=>checkAnswer(i);
 $("answers").appendChild(btn);
-
 });
 
+refreshFavoriteButton();
 }
 
-function check(choice){
+function updateStats(total){
+$("correct").textContent=correct;
+$("wrong").textContent=wrong;
 
-if(answered)return;
+const n=correct+wrong;
 
-answered=true;
+$("percent").textContent=n
+?Math.round(correct/n*100)+"%":"0%";
 
-const item=list[index];
+$("bar").style.width=Math.min(100,n/Math.max(total,1)*100)+"%";
+}
 
+function showFeedback(choice,ci,isCorrect){
 const buttons=document.querySelectorAll(".answer");
 
-buttons.forEach(btn=>btn.disabled=true);
+buttons.forEach(b=>b.disabled=true);
 
-buttons[item.c].classList.add("correct");
+if(buttons[ci])buttons[ci].classList.add("correct");
 
-if(choice===item.c){
-
-correct++;
-
-$("feedback").textContent=t("good");
-$("feedback").style.color="#42e8a4";
-
-}else{
-
-wrong++;
-mistakes.push(item);
-
+if(!isCorrect&&buttons[choice])
 buttons[choice].classList.add("wrong");
 
-$("feedback").textContent=t("bad");
-$("feedback").style.color="#ff6666";
+$("feedback").textContent=isCorrect?"✓ "+t("good"):"✗ "+t("bad");
+$("feedback").className=isCorrect?"green":"red";
 
+if(!isCorrect&&mode!=="battle"){
 $("explainBtn").classList.remove("hidden");
-
 }
+}
+
+async function checkAnswer(choice){
+
+if(answered||busy||!active)return;
+
+answered=true;
+busy=true;
+
+document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+
+try{
+
+if(mode==="exam"){
+await answerExam(choice);
+}else if(mode==="battle"){
+await answerBattle(choice);
+}else{
+
+const item=list[index];
+const ok=choice===item.c;
+
+if(ok){
+correct++;
+}else{
+wrong++;
+mistakes.push(item);
+saveMistake(item);
+}
+
+showFeedback(choice,item.c,ok);
+updateStats(list.length);
 
 $("next").classList.remove("hidden");
 
-updateStats();
+if(mode==="marathon"){
+saveMarathon(index+1);
+}
 
 }
 
+}catch(e){
+toast(e.message);
+answered=false;
+document.querySelectorAll(".answer").forEach(b=>b.disabled=false);
+}finally{
+busy=false;
+}
+}
+
 function nextQuestion(){
+
+if(mode==="exam"){
+if(examState?.status!=="playing"){
+finishExam(examState);
+}else{
+renderExam(examState);
+}
+return;
+}
 
 if(!answered)return;
 
 index++;
 
 if(index>=list.length){
-
-finish();
-
+finishPractice();
 }else{
-
-showQuestion();
+renderQuestion(list[index],index+1,list.length);
 window.scrollTo(0,0);
-
+}
 }
 
+function finishPractice(){
+active=false;
+stopTimers();
+
+const pct=Math.round(correct/Math.max(list.length,1)*100);
+
+showResult(
+"🏆",t("finished"),pct+"%",
+correct,wrong,pct>=80
+);
+
+$("reviewBtn").disabled=!mistakes.length;
 }
 
-function finish(){
+function showResult(icon,title,value,c,w,passed){
+$("resultIcon").textContent=icon;
+$("resultTitle").textContent=title;
+$("resultValue").textContent=value;
+$("resultValue").className="big "+(passed?"green":"red");
 
-screen("resultCard");
+$("resultDetails").innerHTML=`
+<div class="row"><span>${t("correct")}</span><strong class="green">${c}</strong></div>
+<div class="row"><span>${t("wrong")}</span><strong class="red">${w}</strong></div>
+`;
 
-const percent=Math.round(correct/list.length*100);
+$("reviewBtn").classList.toggle("hidden",mode==="battle");
+$("reviewBtn").disabled=!mistakes.length;
 
-$("result").innerHTML=
-'<div class="result-number '+(percent>=80?"green":"red")+'">'+percent+'%</div>'+
-'<p>'+t("correct")+': '+correct+'</p>'+
-'<p>'+t("wrong")+': '+wrong+'</p>'+
-'<p>'+t("question")+': '+list.length+'</p>';
+screen("resultPage");
+}
 
-$("reviewBtn").disabled=mistakes.length===0;
-
+function restart(){
+if(mode==="exam")startExam();
+else if(mode==="battle")startBattle();
+else startPractice(currentTicket);
 }
 
 function reviewMistakes(){
-
 if(!mistakes.length)return;
-
-begin([...mistakes],t("reviewTitle"));
-
+const saved=[...mistakes];
+mode="practice";
+beginPractice(saved,t("mistakes"));
 }
 
-function openModal(type){
-
-$("modal").classList.remove("hidden");
-
-$("aiContent").classList.toggle("hidden",type!=="ai");
-
-$("premiumContent").classList.toggle("hidden",type!=="premium");
-
-$("paymentStatus").textContent="";
-
+function getSaved(type){
+return localGet(storageKey(type),[]);
 }
 
-function closeModal(){
-
-$("modal").classList.add("hidden");
-
+function updateSavedCounts(){
+$("mistakeCount").textContent=getSaved("mistakes").length;
+$("favoriteCount").textContent=getSaved("favorites").length;
 }
 
-function buyPremium(){
+function saveMistake(item){
+if(!item?.id)return;
 
-$("paymentStatus").textContent=t("payment");
+const items=getSaved("mistakes");
 
+if(!items.some(q=>q.id===item.id)){
+items.push(item);
+localSet(storageKey("mistakes"),items);
 }
 
-$("modal").addEventListener("click",event=>{
+updateSavedCounts();
+}
 
-if(event.target===$("modal"))closeModal();
+function refreshFavoriteButton(){
+const exists=getSaved("favorites").some(q=>q.id===currentQuestion?.id);
+$("favoriteBtn").textContent=exists?"★":"☆";
+$("favoriteBtn").style.color=exists?"#ffd15c":"white";
+}
 
+function toggleFavorite(){
+if(!currentQuestion?.id)return;
+
+const items=getSaved("favorites");
+const found=items.findIndex(q=>q.id===currentQuestion.id);
+
+if(found>=0)items.splice(found,1);
+else items.push(currentQuestion);
+
+localSet(storageKey("favorites"),items);
+refreshFavoriteButton();
+updateSavedCounts();
+}
+
+async function startSaved(type){
+
+const saved=getSaved(type);
+
+if(!saved.length){
+toast(t("empty"));
+return;
+}
+
+loading();
+
+try{
+const all=await fetchQuestions("marathon");
+const ids=new Set(saved.map(q=>q.id));
+const questions=all.filter(q=>ids.has(q.id));
+
+if(!questions.length)throw new Error(t("empty"));
+
+mode="practice";
+currentTicket="random";
+beginPractice(questions,t(type));
+
+}catch(e){
+$("loadError").textContent=e.message;
+}
+}
+
+function saveMarathon(nextIndex){
+localSet(storageKey("marathon"),{
+index:nextIndex,
+correct,
+wrong,
+mistakes
 });
+}
+
+async function restoreMarathon(){
+const saved=localGet(storageKey("marathon"),null);
+
+if(!saved)return;
+
+if(saved.index>=list.length){
+toast("Marafon yakunlangan. Yangi marafon boshlandi.");
+return;
+}
+
+if(saved.index>0){
+index=saved.index;
+correct=saved.correct||0;
+wrong=saved.wrong||0;
+mistakes=saved.mistakes||[];
+renderQuestion(list[index],index+1,list.length);
+updateStats(list.length);
+}
+}
+
+function stopTimers(){
+clearInterval(pollTimer);
+clearInterval(clockTimer);
+pollTimer=null;
+clockTimer=null;
+}
+
+function startClock(expiresAt,serverTime,onExpire){
+clearInterval(clockTimer);
+
+const offset=serverTime
+?new Date(serverTime).getTime()-Date.now():0;
+
+deadline=new Date(expiresAt).getTime();
+
+$("timer").classList.remove("hidden");
+
+function tick(){
+const remaining=Math.max(0,Math.ceil(
+(deadline-Date.now()-offset)/1000
+));
+
+$("timer").textContent=
+String(Math.floor(remaining/60)).padStart(2,"0")+":"+
+String(remaining%60).padStart(2,"0");
+
+$("timer").style.color=remaining<=10?"#ff626c":"#ffd15c";
+
+if(remaining===0){
+clearInterval(clockTimer);
+onExpire();
+}
+}
+
+clockTimer=setInterval(tick,250);
+tick();
+}
+
+async function startExam(){
+
+if(!requireLogin(startExam))return;
+
+stopTimers();
+loading();
+
+try{
+const data=await post("/api/exam",{
+action:"start",lang
+});
+
+mode="exam";
+examId=data.exam_id;
+examState=data;
+mistakes=[];
+active=true;
+busy=false;
+
+$("testTitle").textContent=t("exam");
+$("battleScore").classList.add("hidden");
+$("favoriteBtn").classList.add("hidden");
+
+screen("test");
+
+renderExam(data);
+
+}catch(e){
+$("loadError").textContent=e.message;
+}
+}
+
+function renderExam(data){
+
+examState=data;
+correct=data.correct;
+wrong=data.wrong;
+
+if(data.status!=="playing"){
+finishExam(data);
+return;
+}
+
+renderQuestion(data.question,data.current+1,20);
+updateStats(20);
+
+startClock(data.expires_at,data.server_time,checkExamStatus);
+}
+
+async function answerExam(choice){
+
+const data=await post("/api/exam",{
+action:"answer",
+exam_id:examId,
+position:examState.current,
+choice
+});
+
+examState=data;
+correct=data.correct;
+wrong=data.wrong;
+
+updateStats(20);
+
+const answer=data.answer||data.last_answer;
+
+if(answer&&answer.question_id===currentQuestion?.id){
+
+showFeedback(
+answer.selected_index,
+answer.correct_index,
+answer.is_correct
+);
+
+if(!answer.is_correct){
+mistakes.push(currentQuestion);
+saveMistake(currentQuestion);
+}
+
+}
+
+if(data.status!=="playing"){
+
+clearInterval(clockTimer);
+
+$("next").classList.add("hidden");
+
+setTimeout(()=>{
+if(active&&mode==="exam"&&examState===data){
+finishExam(data);
+}
+},900);
+
+}else{
+
+$("next").classList.remove("hidden");
+
+}
+
+}
+
+async function checkExamStatus(){
+if(!active||mode!=="exam")return;
+
+try{
+const data=await post("/api/exam",{
+action:"status",exam_id:examId
+});
+
+if(data.status!=="playing"){
+finishExam(data);
+}else{
+renderExam(data);
+}
+}catch(e){
+toast(e.message);
+setTimeout(checkExamStatus,2000);
+}
+}
+
+function finishExam(data){
+active=false;
+stopTimers();
+
+const passed=data.status==="passed";
+
+showResult(
+passed?"🏆":"❌",
+passed?t("passed"):
+data.status==="timeout"?t("timeout"):t("failed"),
+data.correct+"/20",
+data.correct,
+data.wrong,
+passed
+);
+}
+
+async function startBattle(){
+
+if(!requireLogin(startBattle))return;
+
+stopTimers();
+
+mode="battle";
+active=true;
+battleId=null;
+battleState=null;
+busy=false;
+mistakes=[];
+
+screen("battleWaiting");
+
+$("battleWaitTitle").textContent=t("search");
+$("battleWaitText").textContent="10 savol · 20 soniya";
+
+try{
+const data=await post("/api/battle",{
+action:"join",lang
+});
+
+handleBattle(data);
+
+if(active){
+pollTimer=setInterval(pollBattle,1000);
+}
+
+}catch(e){
+active=false;
+toast(e.message);
+screen("home");
+}
+}
+
+let polling=false;
+
+async function pollBattle(){
+
+if(!active||mode!=="battle"||polling||busy)return;
+
+polling=true;
+
+try{
+
+const data=await post("/api/battle",
+battleId
+?{action:"status",battle_id:battleId}
+:{action:"search"}
+);
+
+if(active&&mode==="battle")handleBattle(data);
+
+}catch(e){
+console.error(e);
+}finally{
+polling=false;
+}
+}
+
+function handleBattle(data){
+
+if(!active||mode!=="battle")return;
+
+const old=battleState;
+battleState=data;
+
+if(data.battle_id)battleId=data.battle_id;
+
+if(data.status==="searching"){
+$("battleWaitTitle").textContent=t("search");
+return;
+}
+
+if(data.status==="idle"){
+active=false;
+stopTimers();
+toast("Raqib topilmadi");
+screen("home");
+return;
+}
+
+if(data.status==="countdown"){
+$("battleWaitTitle").textContent="VS "+data.opponent_name;
+$("battleWaitText").textContent="3... 2... 1...";
+return;
+}
+
+if(data.status==="finished"){
+finishBattle(data);
+return;
+}
+
+if(data.status!=="playing")return;
+
+correct=data.correct||0;
+wrong=(data.answered||0)-correct;
+
+$("testTitle").textContent="⚔️ Battle";
+$("battleScore").classList.remove("hidden");
+$("favoriteBtn").classList.add("hidden");
+
+$("opponentName").textContent=data.opponent_name||"Raqib";
+$("myScore").textContent=correct;
+$("opponentScore").textContent=data.opponent_correct||0;
+
+if($("test").classList.contains("hidden")){
+screen("test");
+}
+
+updateStats(10);
+
+if(!data.question){
+
+clearInterval(clockTimer);
+
+$("question").textContent=t("waiting");
+$("answers").innerHTML="";
+$("picture").innerHTML="";
+$("feedback").textContent="";
+$("next").classList.add("hidden");
+$("timer").classList.add("hidden");
+
+return;
+}
+
+if(
+!old||
+old.status!=="playing"||
+old.position!==data.position||
+currentQuestion?.id!==data.question.id
+){
+
+renderQuestion(data.question,data.position,10);
+
+startClock(data.deadline,data.server_time,pollBattle);
+
+}
+
+}
+
+async function answerBattle(choice){
+
+const data=await post("/api/battle",{
+action:"answer",
+battle_id:battleId,
+position:battleState.position,
+choice
+});
+
+handleBattle(data);
+
+if(data.last_answer_correct!==undefined){
+toast(data.last_answer_correct?t("good"):t("bad"));
+}
+
+}
+
+function finishBattle(data){
+active=false;
+stopTimers();
+
+const title=data.is_draw?t("draw"):
+data.you_won?t("win"):t("loss");
+
+showResult(
+data.is_draw?"🤝":data.you_won?"🏆":"⚔️",
+title,
+data.correct+" : "+data.opponent_correct,
+data.correct,
+data.answered-data.correct,
+data.you_won||data.is_draw
+);
+}
+
+async function cancelBattle(){
+confirmExit(()=>screen("home"));
+}
+
+async function openProfile(){
+
+if(!requireLogin(openProfile))return;
+
+await refreshProfile();
+
+$("profileName").textContent=[
+profile?.first_name,
+profile?.last_name
+].filter(Boolean).join(" ")||"SmartPrava";
+
+$("personalId").textContent="ID: "+(profile?.personal_id||"—");
+
+$("profilePhone").textContent=
+session.user.user_metadata?.phone||"";
+
+$("profileStats").innerHTML="";
+
+screen("profile");
+
+try{
+const {data,error}=await db.from("battle_stats")
+.select("*")
+.eq("user_id",session.user.id)
+.maybeSingle();
+
+if(error)throw error;
+
+if(data){
+$("profileStats").innerHTML=`
+<div class="card">
+<h3>⚔️ Battle</h3>
+<div class="row"><span>Ball</span><strong>${data.points}</strong></div>
+<div class="row"><span>🏆</span><strong>${data.wins}</strong></div>
+<div class="row"><span>❌</span><strong>${data.losses}</strong></div>
+<div class="row"><span>🤝</span><strong>${data.draws}</strong></div>
+</div>
+`;
+}
+
+}catch(e){
+toast(e.message);
+}
+}
+
+async function logout(){
+if(db)await db.auth.signOut();
+
+session=null;
+profile=null;
+pendingAction=null;
+updateSavedCounts();
+setLang(lang);
+screen("home");
+}
+
+function openRanking(){
+if(!requireLogin(openRanking))return;
+
+screen("ranking");
+setRankMode(false);
+}
+
+function setRankMode(value){
+rankBattle=value;
+
+$("rank-normal").classList.toggle("active",!value);
+$("rank-battle").classList.toggle("active",value);
+
+loadRanking("all");
+}
+
+async function loadRanking(period,button){
+
+document.querySelectorAll("#rankPeriods button").forEach(b=>{
+b.classList.remove("active");
+});
+
+if(button)button.classList.add("active");
+
+$("rankingList").textContent=t("loading");
+
+try{
+
+const {data,error}=await db.rpc(
+rankBattle?"get_battle_leaderboard":"get_leaderboard",
+{period}
+);
+
+if(error)throw error;
+
+if(!data?.length){
+$("rankingList").textContent=t("empty");
+return;
+}
+
+$("rankingList").innerHTML=data.slice(0,100).map((row,i)=>`
+<div class="row">
+<strong>${i===0?"🥇":i===1?"🥈":i===2?"🥉":escapeHtml(row.rank||i+1)}</strong>
+<span style="flex:1">${escapeHtml(
+String(row.player_name||row.full_name||"").split(" ")[0]
+)}</span>
+<strong class="gold">${escapeHtml(row.points)}</strong>
+</div>
+`).join("");
+
+}catch(e){
+$("rankingList").textContent=e.message;
+}
+
+}
+
+async function openLibrary(type){
+
+$("libraryTitle").textContent=t(type);
+$("libraryList").textContent=t("loading");
+screen("library");
+
+if(!db){
+$("libraryList").textContent="Server mavjud emas";
+return;
+}
+
+try{
+const table=type==="signs"?"road_signs":"traffic_rules";
+
+const {data,error}=await db.from(table)
+.select("*")
+.eq("active",true)
+.limit(1000);
+
+if(error)throw error;
+
+if(!data?.length){
+$("libraryList").innerHTML=`
+<div class="card center">
+<div class="big">🚧</div>
+<h3>${t("soon")}</h3>
+<p>${t("empty")}</p>
+</div>`;
+return;
+}
+
+$("libraryList").innerHTML=data.map(row=>{
+
+const title=type==="signs"
+?row["name_"+lang]||row.name_uz
+:row["title_"+lang]||row.title_uz;
+
+const description=type==="signs"
+?row["description_"+lang]||row.description_uz
+:row["content_"+lang]||row.content_uz;
+
+const image=type==="signs"&&row.image_url
+?`<img src="${escapeHtml(row.image_url)}"
+style="width:100%;max-height:150px;object-fit:contain"
+loading="lazy">`:"";
+
+return `
+<div class="card">
+${image}
+<h3>${escapeHtml(row.sign_number||row.rule_number||"")} ${escapeHtml(title)}</h3>
+<p style="white-space:pre-wrap;line-height:1.6">${escapeHtml(description)}</p>
+${type==="signs"&&row.exceptions_uz
+?`<p class="gold">${escapeHtml(row.exceptions_uz)}</p>`:""}
+</div>`;
+}).join("");
+
+}catch(e){
+$("libraryList").textContent=e.message;
+}
+
+}
+
+function openAI(){
+modal(`
+<div class="center big">🤖</div>
+<h2>AI instruktor</h2>
+<p class="center green">${t("soon")}</p>
+<button class="btn secondary" onclick="closeModal()">${t("close")}</button>
+`);
+}
+
+function openPremium(){
+modal(`
+<div class="center big">👑</div>
+<h2>SmartPrava Premium</h2>
+<div class="price">20 000 UZS</div>
+<div class="row">✓ Savollarning batafsil izohlari</div>
+<div class="row">✓ Xatolar sababini o‘rganish</div>
+<p class="muted">Oylik obuna. To‘lov tizimi hali ishga tushmagan.</p>
+<button class="btn premium" disabled>${t("soon")}</button>
+<button class="btn secondary" onclick="closeModal()">${t("close")}</button>
+`);
+}
+
+function openExplanation(){
+openPremium();
+}
 
 setLang(lang);
 screen("home");
+init();
 
 </script>
-
 </body>
 </html>
