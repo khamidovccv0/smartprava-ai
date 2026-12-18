@@ -198,3 +198,28 @@ module.exports = async function (req, res) {
     });
   }
 };
+
+
+
+const originalHandler = module.exports;
+
+module.exports = async function (req, res) {
+  const required = [
+    "SUPABASE_URL",
+    "SUPABASE_SECRET_KEY",
+    "IMPORT_ADMIN_KEY"
+  ];
+
+  const missing = required.filter(
+    key => !process.env[key]?.trim()
+  );
+
+  if (missing.length > 0) {
+    return res.status(503).json({
+      success: false,
+      error: "Yetishmayotgan sozlama: " + missing.join(", ")
+    });
+  }
+
+  return originalHandler(req, res);
+};
