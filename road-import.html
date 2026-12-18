@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartPrava — Import</title>
+<style>
+body {
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+input, button {
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  box-sizing: border-box;
+  border-radius: 10px;
+  font-size: 16px;
+}
+button {
+  background: #16a34a;
+  color: white;
+  border: 0;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #1e293b;
+  padding: 15px;
+  border-radius: 10px;
+}
+</style>
+</head>
+<body>
+
+<h2>🚦 Yo‘l belgilari importi</h2>
+
+<input id="key" type="password"
+placeholder="IMPORT_ADMIN_KEY">
+
+<button id="btn" onclick="runImport()">
+  Tekshirish
+</button>
+
+<pre id="result">Natija shu yerda chiqadi.</pre>
+
+<script>
+async function runImport() {
+  const btn = document.getElementById("btn");
+  const result = document.getElementById("result");
+  const key = document.getElementById("key").value;
+
+  btn.disabled = true;
+  result.textContent = "Tekshirilmoqda...";
+
+  try {
+    const response = await fetch(
+      "/api/import-road-rules",
+      {
+        method: "POST",
+        headers: {
+          "x-admin-key": key
+        }
+      }
+    );
+
+    const data = await response.json();
+    result.textContent = JSON.stringify(data, null, 2);
+
+  } catch (error) {
+    result.textContent = error.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
+
+</body>
+</html>
