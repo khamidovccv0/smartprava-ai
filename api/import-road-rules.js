@@ -233,6 +233,16 @@ module.exports = async function(req, res) {
       total_rules: rows.length,
       total_chapters: chapters.length,
       duplicates,
+      all_rule_numbers: numbers,
+
+missing_numbers: Array.from(
+  {length:186},
+  (_,i)=>String(i+1)
+).filter(n=>!numbers.includes(n)),
+
+chapter_18_rules: rows.filter(
+  row=>row.chapter_number===18
+),
       chapters: chapterSummary,
       first_rules: rows.slice(0, 3),
       last_rules: rows.slice(-3),
