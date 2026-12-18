@@ -1,0 +1,9 @@
+{
+  "name": "smartprava-ai",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "sharp": "^0.34.5",
+    "cheerio": "^1.1.2"
+  }
+}
