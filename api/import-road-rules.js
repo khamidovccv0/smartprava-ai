@@ -1,23 +1,22 @@
 const crypto = require("crypto");
 
-module.exports = async function (req, res) {
+module.exports = async function(req, res) {
+
   res.setHeader("Cache-Control", "no-store");
 
-  if (req.method !== "POST") {
+  if(req.method !== "POST"){
     return res.status(405).json({
-      success: false,
-      error: "POST required"
+      success:false,
+      error:"POST required"
     });
   }
 
   const key = process.env.IMPORT_ADMIN_KEY;
-  const dbUrl = process.env.SUPABASE_URL;
-  const dbKey = process.env.SUPABASE_SECRET_KEY;
 
-  if (!key || !dbUrl || !dbKey) {
+  if(!key){
     return res.status(503).json({
-      success: false,
-      error: "Sozlamalar yetishmayapti"
+      success:false,
+      error:"Admin key missing"
     });
   }
 
@@ -27,85 +26,80 @@ module.exports = async function (req, res) {
 
   const b = Buffer.from(key);
 
-  if (
+  if(
     a.length !== b.length ||
-    !crypto.timingSafeEqual(a, b)
-  ) {
+    !crypto.timingSafeEqual(a,b)
+  ){
     return res.status(403).json({
-      success: false,
-      error: "Ruxsat yo'q"
+      success:false,
+      error:"Ruxsat yo'q"
     });
   }
 
-  try {
-    const source = "https://lex.uz/docs/-5953883";
+  try{
 
-    const response = await fetch(source, {
-      signal: AbortSignal.timeout(20000)
+    const source =
+      "https://lex.uz/docs/-5953883";
+
+    const response = await fetch(source,{
+      signal:AbortSignal.timeout(20000)
     });
 
-    if (!response.ok) {
-      throw new Error("Lex.uz HTTP " + response.status);
+    if(!response.ok){
+      throw new Error(
+        "Lex.uz HTTP "+response.status
+      );
     }
 
     const html = await response.text();
 
-    const images = [...new Set(
-      [...html.matchAll(
-        /<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi
-      )].map(item => {
-        try {
-          return new URL(
-            item[1].replace(/&amp;/g, "&"),
-            source
-          ).href;
-        } catch {
-          return null;
-        }
-      }).filter(url =>
-        url && url.startsWith("https://lex.uz/files/")
-      )
-    )];
+    const classes = {};
 
-    const rows = images.map((url, index) => ({
-      source_url: url,
-      document_url: source,
-      page_number: index + 1
-    }));
-
-    if (!rows.length) {
-      throw new Error("Rasmlar topilmadi");
-    }
-
-    const saved = await fetch(
-      dbUrl.replace(/\/$/, "") +
-      "/rest/v1/road_source_images?on_conflict=source_url",
-      {
-        method: "POST",
-        headers: {
-          "apikey": dbKey,
-          "Content-Type": "application/json",
-          "Prefer": "resolution=merge-duplicates,return=minimal"
-        },
-        body: JSON.stringify(rows)
+    for(const match of html.matchAll(
+      /class\s*=\s*["']([^"']+)["']/gi
+    )){
+      for(const name of match[1].split(/\s+/)){
+        classes[name]=(classes[name]||0)+1;
       }
-    );
-
-    if (!saved.ok) {
-      throw new Error(await saved.text());
     }
+
+    const samples = [];
+
+    for(const match of html.matchAll(
+      /<div\b[^>]*>[^<>]{10,1500}<\/div>/gi
+    )){
+
+      if(
+        /Umumiy qoidalar|Ushbu Yo|Haydovchilarning|Harakatlanish tezligi/i
+        .test(match[0])
+      ){
+        samples.push(match[0]);
+      }
+
+      if(samples.length>=20)break;
+    }
+
+    const languages = [
+      ...html.matchAll(
+        /<a\b[^>]*>[^<]*(?:Рус|Ўзб|O. zb|O.zb)[^<]*<\/a>/gi
+      )
+    ].map(x=>x[0]).slice(0,20);
 
     return res.status(200).json({
-      success: true,
-      imported_images: rows.length,
-      image_samples: images,
-      message: "Rasmiy rasm manzillari bazaga saqlandi"
+      success:true,
+      html_length:html.length,
+      classes,
+      samples,
+      languages
     });
 
-  } catch (error) {
+  }catch(error){
+
     return res.status(500).json({
-      success: false,
-      error: error.message
+      success:false,
+      error:error.message
     });
+
   }
+
 };
