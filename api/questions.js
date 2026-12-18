@@ -16,19 +16,21 @@ module.exports = async function (req, res) {
     });
   }
 
-  const language = req.query.lang || "uz";
-  const ticket = req.query.ticket || "random";
+  const language = String(req.query.lang || "uz");
+  const ticket = String(req.query.ticket || "random");
 
   const languages = ["uz", "cyr", "ru"];
 
   if (!languages.includes(language)) {
     return res.status(400).json({
-      error: "Til noto‘g‘ri"
+      error: "Til noto'g'ri"
     });
   }
 
+  const specialModes = ["random", "marathon"];
+
   if (
-    ticket !== "random" &&
+    !specialModes.includes(ticket) &&
     (
       !Number.isInteger(Number(ticket)) ||
       Number(ticket) < 1 ||
@@ -36,11 +38,12 @@ module.exports = async function (req, res) {
     )
   ) {
     return res.status(400).json({
-      error: "Bilet raqami noto‘g‘ri"
+      error: "Bilet raqami noto'g'ri"
     });
   }
 
   try {
+
     const base = url.replace(/\/+$/, "");
 
     const params = new URLSearchParams();
@@ -69,7 +72,7 @@ module.exports = async function (req, res) {
       "ticket_number.asc,question_number.asc,external_id.asc"
     );
 
-    if (ticket !== "random") {
+    if (!specialModes.includes(ticket)) {
       params.set(
         "ticket_number",
         `eq.${Number(ticket)}`
@@ -79,7 +82,12 @@ module.exports = async function (req, res) {
     const all = [];
     const pageSize = 500;
 
-    for (let offset = 0; ; offset += pageSize) {
+    for (
+      let offset = 0;
+      ;
+      offset += pageSize
+    ) {
+
       params.set("limit", String(pageSize));
       params.set("offset", String(offset));
 
@@ -113,6 +121,7 @@ module.exports = async function (req, res) {
     }
 
     let questions = all.map(item => {
+
       const translatedQuestion =
         item[`question_${language}`];
 
@@ -126,8 +135,11 @@ module.exports = async function (req, res) {
           item.options_uz?.length;
 
       return {
+
         id: item.external_id,
+
         ticket: item.ticket_number,
+
         number: item.question_number,
 
         q: hasTranslation
@@ -141,7 +153,9 @@ module.exports = async function (req, res) {
         c: item.correct_index,
 
         pic: item.image_url || null
+
       };
+
     });
 
     questions = questions.filter(q =>
@@ -153,38 +167,66 @@ module.exports = async function (req, res) {
       q.c < q.a.length
     );
 
+    // TASODIFIY TEST
+
     if (ticket === "random") {
+
       for (
         let i = questions.length - 1;
         i > 0;
         i--
       ) {
+
         const j = Math.floor(
           Math.random() * (i + 1)
         );
 
         [questions[i], questions[j]] =
           [questions[j], questions[i]];
+
       }
 
       questions = questions.slice(0, 20);
     }
 
+    // MARAFON
+    // Barcha savollar tartib bilan yuboriladi.
+
+    if (ticket === "marathon") {
+
+      questions.sort((a, b) =>
+        a.ticket - b.ticket ||
+        a.number - b.number ||
+        String(a.id).localeCompare(String(b.id))
+      );
+
+    }
+
     return res.status(200).json({
+
       success: true,
+
       ticket,
+
       language,
+
       count: questions.length,
+
       questions
+
     });
 
   } catch (error) {
+
     console.error(error.message);
 
     return res.status(500).json({
+
       success: false,
+
       error: "Savollarni olishda xatolik"
+
     });
+
   }
 };
-
