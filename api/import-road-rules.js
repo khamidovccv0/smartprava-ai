@@ -260,3 +260,23 @@ chapter_18_rules: rows.filter(
   }
 
 };
+
+const originalImport = module.exports;
+
+module.exports = async function(req, res) {
+
+  const originalJson = res.json.bind(res);
+
+  res.json = async function(data) {
+
+    if (!data.success || !data.ready_for_import) {
+      return originalJson(data);
+    }
+
+    return originalJson(data);
+
+  };
+
+  return originalImport(req, res);
+
+};
