@@ -79,3 +79,50 @@ async function runImport() {
 
 </body>
 </html>
+<script>
+const oldRunImport = runImport;
+
+runImport = async function () {
+  await oldRunImport();
+
+  document.getElementById("gallery")?.remove();
+
+  try {
+    const data = JSON.parse(
+      document.getElementById("result").textContent
+    );
+
+    if (!data.success) return;
+
+    const gallery = document.createElement("div");
+    gallery.id = "gallery";
+
+    const images = data.image_samples.filter(url =>
+      url.startsWith("https://lex.uz/files/")
+    );
+
+    images.forEach((url, index) => {
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "background:white;color:black;padding:12px;" +
+        "margin:15px 0;border-radius:12px";
+
+      const title = document.createElement("h3");
+      title.textContent = "Rasm № " + (index + 1);
+
+      const img = document.createElement("img");
+      img.src = url;
+      img.style.width = "100%";
+
+      card.append(title, img);
+      gallery.appendChild(card);
+    });
+
+    document.body.appendChild(gallery);
+
+  } catch (error) {
+    alert(error.message);
+  }
+};
+</script>
