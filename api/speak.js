@@ -227,6 +227,7 @@ async function generate(type, key) {
   const model = await getModel(key);
 
   console.log("Generating voice:", type);
+  console.log("Selected model:", model);
 
   const response = await fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}?output_format=mp3_44100_128`,
@@ -248,14 +249,34 @@ async function generate(type, key) {
 
   if (!response.ok) {
 
+    const raw = await response.text();
+
+    let body = {};
+
+    try {
+      body = JSON.parse(raw);
+    } catch {}
+
+    const detail = body.detail;
+
+    const message =
+      typeof detail === "string"
+        ? detail
+        : detail?.message ||
+          body.message ||
+          "Unknown error";
+
     console.error(
       "ElevenLabs generation:",
       response.status,
-      await response.text()
+      raw
     );
 
     throw new Error(
-      "ElevenLabs error: " + response.status
+      "ElevenLabs " +
+      response.status +
+      ": " +
+      message
     );
   }
 
@@ -266,6 +287,8 @@ async function generate(type, key) {
   if (!audio.length) {
     throw new Error("Audio empty");
   }
+
+  console.log("Audio generated:", audio.length);
 
   return audio;
 }
@@ -326,7 +349,7 @@ module.exports = async function(req, res) {
   if (req.method === "GET") {
 
     return res.status(200).send(
-      "SmartPrava Instructor Voice V4 is running"
+      "SmartPrava Instructor Voice V5 is running"
     );
   }
 
@@ -377,9 +400,11 @@ module.exports = async function(req, res) {
     });
   }
 
+  let premium = false;
+
   try {
 
-    const premium = await checkPremium(
+    premium = await checkPremium(
       req,
       base,
       dbKey
@@ -424,8 +449,12 @@ module.exports = async function(req, res) {
       error.message
     );
 
+    const message = String(error.message || "");
+
     return res.status(502).json({
-error: error.message
+      error: premium && message.startsWith("ElevenLabs ")
+        ? message.slice(0, 300)
+        : "Ovoz olishda xatolik"
     });
   }
 };
