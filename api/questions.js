@@ -5,7 +5,6 @@ function shuffle(items) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  
 
   return arr;
 }
@@ -110,7 +109,7 @@ async function signTest(req, res, base, key, language) {
       pic: row.image_url,
       a: options,
       c: options.indexOf(correct),
-      explanation: description(row)
+      explanation: description(row) || ""
     });
   }
 
@@ -210,7 +209,11 @@ module.exports = async function (req, res) {
         "options_cyr",
         "options_ru",
         "correct_index",
-        "image_url"
+        "image_url",
+        "explanation_uz",
+        "explanation_cyr",
+        "explanation_ru",
+        "category"
       ].join(",")
     );
 
@@ -285,6 +288,11 @@ module.exports = async function (req, res) {
         translatedOptions.length ===
           item.options_uz?.length;
 
+      const explanation =
+        item[`explanation_${language}`] ||
+        item.explanation_uz ||
+        "";
+
       return {
 
         id: item.external_id,
@@ -303,7 +311,11 @@ module.exports = async function (req, res) {
 
         c: item.correct_index,
 
-        pic: item.image_url || null
+        pic: item.image_url || null,
+
+        category: item.category || "",
+
+        explanation: explanation
 
       };
 
