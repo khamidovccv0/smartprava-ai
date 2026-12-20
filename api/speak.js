@@ -20,6 +20,71 @@ function storageHeaders(key) {
   };
 }
 
+async function checkPremium(req, base, key) {
+
+  const auth = req.headers.authorization || "";
+
+  if (!auth.startsWith("Bearer ")) {
+    return false;
+  }
+
+  const userResponse = await fetch(
+    `${base}/auth/v1/user`,
+    {
+      headers: {
+        apikey: key,
+        Authorization: auth
+      }
+    }
+  );
+
+  if (
+    userResponse.status === 401 ||
+    userResponse.status === 403
+  ) {
+    return false;
+  }
+
+  if (!userResponse.ok) {
+    throw new Error(
+      "Auth error: " + userResponse.status
+    );
+  }
+
+  const user = await userResponse.json();
+
+  if (!user.id) return false;
+
+  const now = new Date().toISOString();
+
+  const params = new URLSearchParams({
+    select: "id",
+    user_id: "eq." + user.id,
+    plan: "eq.premium",
+    status: "eq.active",
+    starts_at: "lte." + now,
+    expires_at: "gt." + now,
+    limit: "1"
+  });
+
+  const response = await fetch(
+    `${base}/rest/v1/subscriptions?${params}`,
+    {
+      headers: storageHeaders(key)
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      "Premium check error: " + response.status
+    );
+  }
+
+  const data = await response.json();
+
+  return Array.isArray(data) && data.length > 0;
+}
+
 async function getModel(key) {
 
   if (modelId) return modelId;
@@ -34,6 +99,13 @@ async function getModel(key) {
   );
 
   if (!response.ok) {
+
+    console.error(
+      "ElevenLabs models:",
+      response.status,
+      await response.text()
+    );
+
     throw new Error(
       "ElevenLabs model error: " + response.status
     );
@@ -52,6 +124,8 @@ async function getModel(key) {
 
   modelId = model.model_id;
 
+  console.log("Voice model:", modelId);
+
   return modelId;
 }
 
@@ -64,18 +138,54 @@ async function getSavedAudio(base, key, filename) {
     }
   );
 
-  if (response.status === 404) {
-    return null;
-  }
+  if (response.ok) {
 
-  if (!response.ok) {
-    throw new Error(
-      "Storage read error: " + response.status
+    console.log("Saved audio found:", filename);
+
+    return Buffer.from(
+      await response.arrayBuffer()
     );
   }
 
-  return Buffer.from(
-    await response.arrayBuffer()
+  const body = await response.text();
+
+  let details = {};
+
+  try {
+    details = JSON.parse(body);
+  } catch {}
+
+  const message = String(
+    details.message || details.error || ""
+  ).toLowerCase();
+
+  const missing =
+    response.status === 404 ||
+    (
+      response.status === 400 &&
+      (
+        String(details.statusCode) === "404" ||
+        details.code === "NoSuchKey" ||
+        message.includes("object not found") ||
+        message.includes("no such key")
+      )
+    );
+
+  if (missing) {
+
+    console.log("Audio not created yet:", filename);
+
+    return null;
+  }
+
+  console.error(
+    "Storage read:",
+    response.status,
+    body
+  );
+
+  throw new Error(
+    "Storage read error: " + response.status
   );
 }
 
@@ -97,15 +207,26 @@ async function saveAudio(base, key, filename, audio) {
   );
 
   if (!response.ok) {
+
+    console.error(
+      "Storage save:",
+      response.status,
+      await response.text()
+    );
+
     throw new Error(
       "Storage save error: " + response.status
     );
   }
+
+  console.log("Audio saved:", filename);
 }
 
 async function generate(type, key) {
 
   const model = await getModel(key);
+
+  console.log("Generating voice:", type);
 
   const response = await fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}?output_format=mp3_44100_128`,
@@ -127,21 +248,34 @@ async function generate(type, key) {
 
   if (!response.ok) {
 
-    console.error(await response.text());
+    console.error(
+      "ElevenLabs generation:",
+      response.status,
+      await response.text()
+    );
 
     throw new Error(
       "ElevenLabs error: " + response.status
     );
   }
 
-  return Buffer.from(
+  const audio = Buffer.from(
     await response.arrayBuffer()
   );
+
+  if (!audio.length) {
+    throw new Error("Audio empty");
+  }
+
+  return audio;
 }
 
 async function getAudio(type, base, dbKey) {
 
   if (cache.has(type)) {
+
+    console.log("Memory cache:", type);
+
     return cache.get(type);
   }
 
@@ -165,7 +299,9 @@ async function getAudio(type, base, dbKey) {
     process.env.ELEVENLABS_API_KEY;
 
   if (!elevenKey) {
-    throw new Error("ElevenLabs API key topilmadi");
+    throw new Error(
+      "ELEVENLABS_API_KEY missing"
+    );
   }
 
   audio = await generate(
@@ -190,7 +326,7 @@ module.exports = async function(req, res) {
   if (req.method === "GET") {
 
     return res.status(200).send(
-      "SmartPrava Instructor Voice V3 is running"
+      "SmartPrava Instructor Voice V4 is running"
     );
   }
 
@@ -215,7 +351,21 @@ module.exports = async function(req, res) {
 
   const base = url.replace(/\/+$/, "");
 
-  const type = req.body?.type;
+  let body = req.body;
+
+  if (typeof body === "string") {
+
+    try {
+      body = JSON.parse(body);
+    } catch {
+
+      return res.status(400).json({
+        error: "Invalid JSON"
+      });
+    }
+  }
+
+  const type = body?.type;
 
   if (
     typeof type !== "string" ||
@@ -228,6 +378,19 @@ module.exports = async function(req, res) {
   }
 
   try {
+
+    const premium = await checkPremium(
+      req,
+      base,
+      dbKey
+    );
+
+    if (!premium) {
+
+      return res.status(403).json({
+        error: "Premium obuna talab qilinadi"
+      });
+    }
 
     if (!pending.has(type)) {
 
@@ -249,14 +412,17 @@ module.exports = async function(req, res) {
 
     res.setHeader(
       "Cache-Control",
-      "private, max-age=86400"
+      "private, no-store"
     );
 
     return res.status(200).send(audio);
 
   } catch (error) {
 
-    console.error(error);
+    console.error(
+      "INSTRUCTOR ERROR:",
+      error.message
+    );
 
     return res.status(502).json({
       error: "Ovoz olishda xatolik"
