@@ -3738,6 +3738,435 @@ window.openExtraSign=function(i){
 })();
 </script>
 
+<script>
+(function(){
 
+let premiumSubscription = null;
+let voiceEnabled = localStorage.getItem("instructorVoice") !== "off";
+let audio = new Audio();
+let audioRequest = 0;
+let audioUrl = null;
+
+function isPremium(){
+  return Boolean(
+    session &&
+    premiumSubscription &&
+    premiumSubscription.user_id === session.user.id &&
+    new Date(premiumSubscription.expires_at).getTime() > Date.now()
+  );
+}
+
+async function loadPremium(){
+
+  premiumSubscription = null;
+
+  if(!db || !session)return;
+
+  const userId = session.user.id;
+  const now = new Date().toISOString();
+
+  const {data,error} = await db
+    .from("subscriptions")
+    .select("*")
+    .eq("user_id",userId)
+    .eq("plan","premium")
+    .eq("status","active")
+    .lte("starts_at",now)
+    .gt("expires_at",now)
+    .order("expires_at",{ascending:false})
+    .limit(1)
+    .maybeSingle();
+
+  if(error){
+    console.error("Premium:",error);
+    return;
+  }
+
+  if(session?.user?.id === userId){
+    premiumSubscription = data;
+  }
+
+}
+
+function updatePremiumUI(){
+
+  const premium = isPremium();
+
+  const profileButton = document.querySelector(
+    '#profile button[onclick="openPremium()"]'
+  );
+
+  if(profileButton){
+    profileButton.textContent = premium
+      ? "👑 Premium faol"
+      : "👑 Premium";
+  }
+
+  const aiTile = document.querySelector(
+    'button[onclick="openAI()"] small'
+  );
+
+  if(aiTile){
+    aiTile.removeAttribute("data-t");
+
+    aiTile.textContent = premium
+      ? "Ovozli instruktor"
+      : "👑 Premium";
+  }
+
+  $("explainBtn").textContent = premium
+    ? "📖 Izohni ko‘rish"
+    : "🔒 Izoh";
+}
+
+const oldRefreshProfile = window.refreshProfile;
+
+window.refreshProfile = async function(){
+
+  await oldRefreshProfile();
+  await loadPremium();
+  updatePremiumUI();
+
+};
+
+function stopVoice(){
+
+  audioRequest++;
+  audio.pause();
+  audio.removeAttribute("src");
+  audio.load();
+
+  if(audioUrl){
+    URL.revokeObjectURL(audioUrl);
+    audioUrl = null;
+  }
+
+}
+
+window.toggleInstructorVoice = function(){
+
+  voiceEnabled = !voiceEnabled;
+
+  localStorage.setItem(
+    "instructorVoice",
+    voiceEnabled ? "on" : "off"
+  );
+
+  if(!voiceEnabled)stopVoice();
+
+  openAI();
+
+};
+
+async function speak(type){
+
+  if(!isPremium() || !voiceEnabled)return;
+
+  stopVoice();
+
+  const req = audioRequest;
+
+  try{
+
+    const response = await fetch("/api/speak",{
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+session.access_token
+      },
+
+      body:JSON.stringify({type})
+
+    });
+
+    if(!response.ok){
+      throw new Error("Ovoz serveri: "+response.status);
+    }
+
+    const blob = await response.blob();
+
+    if(req !== audioRequest || !isPremium())return;
+
+    audioUrl = URL.createObjectURL(blob);
+    audio.src = audioUrl;
+
+    await audio.play();
+
+  }catch(e){
+
+    if(req === audioRequest){
+      console.error("Instruktor:",e);
+      toast("🔊 "+e.message);
+    }
+
+  }
+
+}
+
+window.testInstructorVoice = function(){
+
+  speak("correct");
+
+};
+
+const oldFeedback = window.showFeedback;
+
+window.showFeedback = function(choice,ci,ok){
+
+  oldFeedback(choice,ci,ok);
+
+  updatePremiumUI();
+
+  if(isPremium() &&
+     mode !== "battle" &&
+     mode !== "exam"){
+
+    speak(ok ? "correct" : "wrong");
+
+  }
+
+};
+
+const oldRender = window.renderQuestion;
+
+window.renderQuestion = function(){
+
+  stopVoice();
+
+  return oldRender.apply(this,arguments);
+
+};
+
+const oldScreen = window.screen;
+
+window.screen = function(id){
+
+  if(id !== "test")stopVoice();
+
+  return oldScreen(id);
+
+};
+
+window.openAI = function(){
+
+  if(!requireLogin(openAI))return;
+
+  if(!isPremium()){
+    return openPremium();
+  }
+
+  modal(`
+
+    <div class="center big">🤖</div>
+
+    <h2>AI instruktor</h2>
+
+    <p class="center green">
+      👑 Premium faol
+    </p>
+
+    <div class="card">
+
+      <div class="row">
+        <span>Ovozli instruktor</span>
+        <strong class="${voiceEnabled?"green":"red"}">
+          ${voiceEnabled?"YOQILGAN":"O‘CHIRILGAN"}
+        </strong>
+      </div>
+
+      <div class="row">
+        <span>Savollar izohi</span>
+        <strong class="green">Cheklovsiz</strong>
+      </div>
+
+    </div>
+
+    <button class="btn"
+      onclick="toggleInstructorVoice()">
+      ${voiceEnabled
+        ?"🔇 Ovozni o‘chirish"
+        :"🔊 Ovozni yoqish"}
+    </button>
+
+    <button class="btn premium"
+      onclick="testInstructorVoice()">
+      🔊 Ovozni sinash
+    </button>
+
+    <button class="btn secondary"
+      onclick="closeModal()">
+      ${t("close")}
+    </button>
+
+  `);
+
+};
+
+const oldPremium = window.openPremium;
+
+window.openPremium = async function(){
+
+  await loadPremium();
+
+  updatePremiumUI();
+
+  if(!isPremium()){
+    return oldPremium();
+  }
+
+  const expires = new Date(
+    premiumSubscription.expires_at
+  ).toLocaleDateString("uz-UZ");
+
+  modal(`
+
+    <div class="center big">👑</div>
+
+    <h2>SmartPrava Premium</h2>
+
+    <h3 class="center green">
+      ✓ OBUNA FAOL
+    </h3>
+
+    <div class="row">
+      <span>Tarif</span>
+      <strong class="gold">Premium</strong>
+    </div>
+
+    <div class="row">
+      <span>Amal qilish muddati</span>
+      <strong>${escapeHtml(expires)}</strong>
+    </div>
+
+    <div class="row">
+      <span>AI instruktor</span>
+      <strong class="green">Faol</strong>
+    </div>
+
+    <div class="row">
+      <span>Savollar izohi</span>
+      <strong class="green">Cheklovsiz</strong>
+    </div>
+
+    <button class="btn"
+      onclick="openAI()">
+      🤖 AI instruktor
+    </button>
+
+    <button class="btn secondary"
+      onclick="closeModal()">
+      ${t("close")}
+    </button>
+
+  `);
+
+};
+
+window.openExplanation = function(){
+
+  if(!isPremium()){
+    return openPremium();
+  }
+
+  const item = currentQuestion;
+
+  if(!item)return;
+
+  const explanation = item.explanation ||
+    item["explanation_"+lang] ||
+    item.explanation_uz ||
+    "Bu savol uchun izoh mavjud emas.";
+
+  const answer = item.a?.[item.c] || "";
+
+  modal(`
+
+    <div class="center big">🤖</div>
+
+    <h2>Instruktor tushuntirishi</h2>
+
+    <div class="card">
+
+      <strong class="green">
+        ✓ ${t("correct")}
+      </strong>
+
+      <p style="line-height:1.7">
+        ${escapeHtml(answer)}
+      </p>
+
+    </div>
+
+    <div class="card">
+
+      <strong class="gold">📖 Izoh</strong>
+
+      <p style="white-space:pre-wrap;line-height:1.8">
+        ${escapeHtml(explanation)}
+      </p>
+
+    </div>
+
+    <button class="btn secondary"
+      onclick="closeModal()">
+      ${t("close")}
+    </button>
+
+  `);
+
+};
+
+const oldLogout = window.logout;
+
+window.logout = async function(){
+
+  stopVoice();
+  premiumSubscription = null;
+
+  await oldLogout();
+
+  updatePremiumUI();
+
+};
+
+const oldSetLang = window.setLang;
+
+window.setLang = function(){
+
+  const result = oldSetLang.apply(this,arguments);
+
+  updatePremiumUI();
+
+  return result;
+
+};
+
+let startup = setInterval(async ()=>{
+
+  if(!db)return;
+
+  clearInterval(startup);
+
+  await loadPremium();
+
+  updatePremiumUI();
+
+},300);
+
+setInterval(async ()=>{
+
+  if(!session)return;
+
+  await loadPremium();
+  updatePremiumUI();
+
+  if(!isPremium())stopVoice();
+
+},60000);
+
+})();
+</script>
 
 
