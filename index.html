@@ -3882,7 +3882,8 @@ async function speak(type){
     });
 
     if(!response.ok){
-      throw new Error("Ovoz serveri: "+response.status);
+      const err = await response.json().catch(()=>({}));
+throw new Error(err.error || "Ovoz serveri: "+response.status);
     }
 
     const blob = await response.blob();
