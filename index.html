@@ -4500,3 +4500,32 @@ setTimeout(function () {
   document.body.appendChild(btn);
 }, 3000);
 </script>
+
+
+<script>
+(function () {
+  function removeDebugButtons() {
+    document.querySelectorAll("button").forEach(btn => {
+      const text = btn.textContent.trim();
+
+      if (
+        text === "XATONI TEKSHIRISH" ||
+        text === "XATONI ANIQLASH" ||
+        text === "Tekshirilmoqda..."
+      ) {
+        btn.remove();
+      }
+    });
+  }
+
+  removeDebugButtons();
+
+  new MutationObserver(removeDebugButtons).observe(
+    document.body,
+    {
+      childList: true,
+      subtree: true
+    }
+  );
+})();
+</script>
