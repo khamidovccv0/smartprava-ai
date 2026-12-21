@@ -4529,3 +4529,51 @@ setTimeout(function () {
   );
 })();
 </script>
+
+
+<script>
+(function () {
+  function updateTelegramAvatar() {
+    if (typeof profile === "undefined" || !profile?.avatar_url) {
+      return;
+    }
+
+    const header = document.querySelector("header");
+
+    if (!header) return;
+
+    const buttons = header.querySelectorAll("button");
+
+    buttons.forEach(btn => {
+      if (
+        btn.textContent.trim() === "👤" &&
+        !btn.querySelector("img")
+      ) {
+        const img = document.createElement("img");
+
+        img.src = profile.avatar_url;
+        img.alt = "Profil";
+        img.referrerPolicy = "no-referrer";
+
+        img.style.cssText = `
+          width:38px;
+          height:38px;
+          border-radius:50%;
+          object-fit:cover;
+          display:block;
+          margin:auto;
+        `;
+
+        img.onerror = function () {
+          btn.textContent = "👤";
+        };
+
+        btn.textContent = "";
+        btn.appendChild(img);
+      }
+    });
+  }
+
+  setInterval(updateTelegramAvatar, 1500);
+})();
+</script>
