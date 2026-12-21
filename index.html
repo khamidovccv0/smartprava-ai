@@ -2084,8 +2084,7 @@ screen("home");
 init();
 
 </script>
-</body>
-</html>
+
 <style>
 .sign-category{
   display:flex;
@@ -4843,7 +4842,17 @@ let drRankRequest=0;
 let drRequest=0;
 let drExpires=0;
 let drFeedbackPending=false;
-let drClockOffset=0;
+let drServerBase=null;
+let drMonoBase=0;
+function drNow(){
+ return drServerBase===null?Date.now():drServerBase+performance.now()-drMonoBase;
+}
+function syncDailyClock(data){
+ const value=Date.parse(data.server_now);
+ if(!Number.isFinite(value))throw new Error(w("error"));
+ drServerBase=value;
+ drMonoBase=performance.now();
+}
 let drOwner=null;
 
 function visible(id){
@@ -4917,7 +4926,7 @@ $("home").parentElement.appendChild(resultPage);
 
 function nextMidnight(){
 
- const now=Date.now()+drClockOffset;
+ const now=drNow();
 
  const tashkent=new Date(
   now+5*60*60*1000
@@ -4946,7 +4955,7 @@ function formatTime(seconds,hours=false){
 function updateCountdown(){
 
  const remaining=(
-  nextMidnight()-Date.now()-drClockOffset
+  nextMidnight()-drNow()
  )/1000;
 
  document.querySelectorAll(".dr-countdown")
@@ -5083,12 +5092,15 @@ window.startDailyRating=async function(){
 
  try{
 
-  const data=await rpc("start_daily_rating_test");
+  const initial=await rpc("start_daily_rating_test");
+  const status=await rpc("get_daily_rating_status",{p_attempt_id:initial.attempt_id});
+  const data={...initial,...status};
 
   if(req!==drRequest||
      session?.user?.id!==owner||
      !visible("loading"))return;
 
+  syncDailyClock(data);
   drOwner=owner;
   drState=data;
   drFeedbackPending=false;
@@ -5108,24 +5120,7 @@ window.startDailyRating=async function(){
    (data.answers||[]).map(a=>String(a.question_id))
   );
 
-  drXP=drAnswers.size===0?0:null;
-
-  if(drAnswers.size){
-
-   try{
-
-    const score=await rpc(
-     "get_daily_rating_leaderboard",
-     {p_period:"daily"}
-    );
-
-    drXP=Number(score.my_xp||0);
-
-   }catch(e){
-    console.error(e);
-   }
-
-  }
+  drXP=Number(data.xp||0);
 
   if(req!==drRequest||
      session?.user?.id!==owner||
@@ -5307,7 +5302,7 @@ function startDailyClock(){
   const remaining=Math.max(
    0,
    Math.ceil(
-    (drExpires-Date.now()-drClockOffset)/1000
+    (drExpires-drNow())/1000
    )
   );
 
@@ -5353,12 +5348,8 @@ async function expireDailyRating(){
   if(drQuestion&&drState?.attempt_id){
 
    const data=await rpc(
-    "answer_daily_rating_test",
-    {
-     p_attempt_id:drState.attempt_id,
-     p_question_id:drQuestion.id,
-     p_selected_index:0
-    }
+    "get_daily_rating_status",
+    {p_attempt_id:drState.attempt_id}
    );
 
    if(req!==drRequest||
@@ -5372,8 +5363,10 @@ async function expireDailyRating(){
 
    }else{
 
-    active=false;
-    openDailyRating();
+    syncDailyClock(data);
+    drExpires=Date.parse(data.expires_at);
+    drState={...drState,...data};
+    startDailyClock();
 
    }
 
@@ -5410,7 +5403,7 @@ window.answerDailyRating=async function(choice){
     mode!=="dailyRating"||
     !drQuestion)return;
 
- if(Date.now()+drClockOffset>=drExpires){
+ if(drNow()>=drExpires){
   toast(t("timeout"));
   return;
  }
@@ -5534,7 +5527,7 @@ window.nextDailyRating=function(){
 
  }
 
- if(Date.now()+drClockOffset>=drExpires){
+ if(drNow()>=drExpires){
 
   expireDailyRating();
   return;
@@ -5983,29 +5976,5 @@ prepareRanking();
 
 })();
 </script>
-<script>
-(function(){
-
-const oldRpc=()=>db.rpc.bind(db);
-
-let installed=false;
-
-const timer=setInterval(()=>{
-
- if(!db||installed)return;
-
- installed=true;
- clearInterval(timer);
-
- const original=oldRpc();
-
- db.rpc=function(name,params,options){
-
-  return original(name,params,options);
-
- };
-
-},300);
-
-})();
-</script>
+</body>
+</html>
