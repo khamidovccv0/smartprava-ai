@@ -4451,3 +4451,52 @@ setInterval(async ()=>{
   document.body.appendChild(button);
 })();
 </script>
+
+<script>
+setTimeout(function () {
+  const tg = window.Telegram?.WebApp;
+
+  if (!tg?.initData) return;
+
+  const btn = document.createElement("button");
+
+  btn.textContent = "XATONI TEKSHIRISH";
+
+  btn.style.cssText =
+    "position:fixed;bottom:80px;left:10%;width:80%;" +
+    "padding:18px;background:red;color:white;" +
+    "border:0;border-radius:15px;font-size:18px;" +
+    "z-index:2147483647";
+
+  btn.onclick = async function () {
+    try {
+      const response = await fetch(
+        "https://wqtbkxvwprvdwboiozgk.supabase.co/functions/v1/telegram-auth",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            initData: tg.initData
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      alert(JSON.stringify({
+        status: response.status,
+        step: data.step,
+        error: data.error,
+        message: data.message
+      }, null, 2));
+
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+
+  document.body.appendChild(btn);
+}, 3000);
+</script>
