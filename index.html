@@ -5983,3 +5983,29 @@ prepareRanking();
 
 })();
 </script>
+<script>
+(function(){
+
+const oldRpc=()=>db.rpc.bind(db);
+
+let installed=false;
+
+const timer=setInterval(()=>{
+
+ if(!db||installed)return;
+
+ installed=true;
+ clearInterval(timer);
+
+ const original=oldRpc();
+
+ db.rpc=function(name,params,options){
+
+  return original(name,params,options);
+
+ };
+
+},300);
+
+})();
+</script>
