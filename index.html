@@ -4170,4 +4170,206 @@ setInterval(async ()=>{
 })();
 </script>
 
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 
+<script>
+(function(){
+
+  const tg = window.Telegram?.WebApp;
+
+  let telegramReady = false;
+
+  function blockAccess(message){
+
+    const box = document.createElement("div");
+
+    box.id = "telegramGate";
+
+    box.style.cssText = `
+      position:fixed;
+      inset:0;
+      z-index:99999;
+      background:#091321;
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:25px;
+      text-align:center;
+    `;
+
+    box.innerHTML = `
+      <div style="width:100%;max-width:380px">
+        <div style="font-size:65px">🚘</div>
+        <h1>SmartPrava AI</h1>
+        <p id="telegramStatus"></p>
+        <a
+          href="https://t.me/SmartPravaAi_Bot"
+          style="
+            display:block;
+            padding:16px;
+            background:#36e6a0;
+            color:#082b20;
+            border-radius:15px;
+            text-decoration:none;
+            font-weight:800;
+            margin-top:20px;
+          ">
+          Telegram orqali kirish
+        </a>
+      </div>
+    `;
+
+    document.getElementById("telegramGate")?.remove();
+
+    document.body.appendChild(box);
+
+    document.getElementById("telegramStatus")
+      .textContent = message;
+
+  }
+
+  window.requireLogin = function(action){
+
+    if(telegramReady && session && db){
+      return true;
+    }
+
+    blockAccess("Telegram orqali tizimga kiring.");
+
+    return false;
+
+  };
+
+  window.openAuth = function(){
+
+    blockAccess("SmartPrava faqat Telegram orqali ishlaydi.");
+
+  };
+
+  async function telegramLogin(){
+
+    if(!tg || !tg.initData){
+
+      blockAccess(
+        "SmartPrava AI ilovasini Telegram bot orqali oching."
+      );
+
+      return;
+
+    }
+
+    tg.ready();
+    tg.expand();
+
+    blockAccess("Telegram akkauntingiz tekshirilmoqda...");
+
+    try{
+
+      for(let i=0; i<100 && !db; i++){
+
+        await new Promise(resolve =>
+          setTimeout(resolve,200)
+        );
+
+      }
+
+      if(!db){
+        throw new Error("Serverga ulanib bo‘lmadi");
+      }
+
+      const {data,error} = await db.functions.invoke(
+        "telegram-auth",
+        {
+          body:{
+            initData:tg.initData
+          }
+        }
+      );
+
+      if(error)throw error;
+
+      if(!data?.hashed_token){
+
+        throw new Error(
+          data?.error || "Kirish tokeni olinmadi"
+        );
+
+      }
+
+      const result = await db.auth.verifyOtp({
+
+        token_hash:data.hashed_token,
+
+        type:"magiclink"
+
+      });
+
+      if(result.error)throw result.error;
+
+      if(!result.data.session){
+        throw new Error("Akkaunt ochilmadi");
+      }
+
+      session = result.data.session;
+
+      await refreshProfile();
+
+      telegramReady = true;
+
+      document.getElementById("telegramGate")?.remove();
+
+      toast(
+        "Xush kelibsiz, "+
+        (profile?.first_name || "haydovchi")+"!"
+      );
+
+    }catch(e){
+
+      telegramReady = false;
+
+      console.error("Telegram login:",e);
+
+      blockAccess("Kirishda xatolik: "+e.message);
+
+    }
+
+  }
+
+  window.logout = function(){
+
+    tg?.close();
+
+  };
+
+  const oldProfile = window.openProfile;
+
+  window.openProfile = async function(){
+
+    if(!telegramReady)return;
+
+    await oldProfile();
+
+    if(profile?.telegram_id){
+
+      $("profilePhone").textContent =
+        profile.telegram_username
+          ? "@"+profile.telegram_username
+          : "Telegram orqali tasdiqlangan";
+
+    }
+
+    const button = document.querySelector(
+      '#profile button[onclick="logout()"]'
+    );
+
+    if(button){
+      button.textContent = "Ilovani yopish";
+    }
+
+  };
+
+  telegramLogin();
+
+})();
+</script>
