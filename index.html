@@ -4373,3 +4373,81 @@ setInterval(async ()=>{
 
 })();
 </script>
+
+<script>
+(async function () {
+  for (let i = 0; i < 100 && !window.db && typeof db === "undefined"; i++) {
+    await new Promise(r => setTimeout(r, 200));
+  }
+
+  const tg = window.Telegram?.WebApp;
+
+  if (!tg?.initData) return;
+
+  const client = typeof db !== "undefined" ? db : null;
+
+  if (!client) return;
+
+  const button = document.createElement("button");
+
+  button.textContent = "XATONI ANIQLASH";
+
+  button.style.cssText = `
+    position:fixed;
+    bottom:30px;
+    left:10%;
+    width:80%;
+    padding:16px;
+    background:#ef4444;
+    color:white;
+    border:0;
+    border-radius:12px;
+    font-size:16px;
+    z-index:2147483647;
+  `;
+
+  button.onclick = async function () {
+    button.textContent = "Tekshirilmoqda...";
+
+    try {
+      const { data, error } =
+        await client.functions.invoke(
+          "telegram-auth",
+          {
+            body: {
+              initData: tg.initData
+            }
+          }
+        );
+
+      if (error) {
+        let details = {};
+
+        try {
+          details = await error.context.json();
+        } catch {
+          details = {
+            message: error.message
+          };
+        }
+
+        alert(JSON.stringify({
+          status: error.context?.status,
+          step: details.step,
+          error: details.error || details.message
+        }, null, 2));
+
+      } else {
+        alert("Server muvaffaqiyatli javob berdi");
+      }
+
+    } catch (e) {
+      alert(e.message);
+    }
+
+    button.textContent = "XATONI ANIQLASH";
+  };
+
+  document.body.appendChild(button);
+})();
+</script>
