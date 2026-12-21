@@ -4624,4 +4624,1362 @@ setTimeout(function () {
 })();
 </script>
 
+<style>
+.dr-banner{
+  padding:22px;
+  border:1px solid #96732e;
+  border-radius:22px;
+  background:linear-gradient(135deg,#59451d,#142237);
+  margin-bottom:16px;
+}
+.dr-banner h2{
+  margin:10px 0;
+  font-size:24px;
+}
+.dr-banner p{
+  color:#d5c9ac;
+  line-height:1.6;
+}
+.dr-xp{
+  color:#ffd15c;
+  font-size:32px;
+  font-weight:900;
+}
+.dr-tile{
+  background:linear-gradient(145deg,#634b1d,#202b3c);
+  border-color:#96732e;
+}
+.dr-row{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 8px;
+  border-bottom:1px solid var(--line);
+}
+.dr-row.dr-me{
+  background:#36e6a015;
+  border-radius:12px;
+}
+.dr-position{
+  width:30px;
+  text-align:center;
+  font-weight:900;
+  flex-shrink:0;
+}
+.dr-avatar{
+  width:43px;
+  height:43px;
+  border-radius:50%;
+  background:#29455b;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  flex-shrink:0;
+  font-size:20px;
+}
+.dr-avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.dr-name{
+  flex:1;
+  min-width:0;
+  overflow-wrap:anywhere;
+  font-weight:700;
+}
+.dr-points{
+  color:var(--gold);
+  font-weight:900;
+  white-space:nowrap;
+}
+.dr-progress{
+  height:8px;
+  background:#293b52;
+  border-radius:10px;
+  overflow:hidden;
+  margin:15px 0;
+}
+#drBar{
+  height:100%;
+  background:var(--green);
+  transition:.25s;
+}
+#drPicture img{
+  width:100%;
+  max-height:350px;
+  object-fit:contain;
+  border-radius:14px;
+  margin-bottom:15px;
+}
+#drQuestion{
+  font-size:20px;
+  line-height:1.6;
+}
+#drFeedback{
+  padding:12px 0;
+  font-weight:800;
+}
+.dr-countdown{
+  text-align:center;
+  font-size:27px;
+  font-weight:900;
+  color:var(--gold);
+  font-variant-numeric:tabular-nums;
+  margin:12px 0;
+}
+</style>
 
+<script>
+(function(){
+
+if(window.smartPravaDailyRatingInstalled)return;
+window.smartPravaDailyRatingInstalled=true;
+
+const words={
+uz:{
+ title:"Kunlik reyting testi",
+ desc:"15 ta savol · 150 XP",
+ info:"Har kuni barcha ishtirokchilarga bir xil 15 ta savol beriladi.",
+ time:"15 daqiqa",
+ attempt:"Kuniga 1 ta urinish",
+ reward:"Har bir to‘g‘ri javobga 10 XP",
+ start:"Testni boshlash",
+ resume:"Testni davom ettirish",
+ confirm:"Test boshlangandan keyin vaqt to‘xtamaydi.",
+ completed:"Bugungi test yakunlandi!",
+ expired:"Test vaqti tugadi!",
+ tomorrow:"Yangi testgacha",
+ myRank:"Mening o‘rnim",
+ participants:"Ishtirokchilar",
+ position:"O‘rin",
+ name:"Ism-familiya",
+ earned:"Yig‘ilgan XP",
+ retry:"Qayta ulanish",
+ leave:"Testdan chiqsangiz ham vaqt davom etadi.",
+ noRank:"Hali reytingga kirmagansiz",
+ imageError:"Rasm yuklanmadi",
+ saved:"Javoblar saqlandi",
+ board:"Reytingni ko‘rish",
+ answered:"Javob berildi",
+ newTest:"Yangi kunlik test tayyor!",
+ error:"Server bilan bog‘lanishda xatolik"
+},
+cyr:{
+ title:"Кунлик рейтинг тести",
+ desc:"15 та савол · 150 XP",
+ info:"Ҳар куни барча иштирокчиларга бир хил 15 та савол берилади.",
+ time:"15 дақиқа",
+ attempt:"Кунига 1 та уриниш",
+ reward:"Ҳар бир тўғри жавобга 10 XP",
+ start:"Тестни бошлаш",
+ resume:"Тестни давом эттириш",
+ confirm:"Тест бошлангандан кейин вақт тўхтамайди.",
+ completed:"Бугунги тест якунланди!",
+ expired:"Тест вақти тугади!",
+ tomorrow:"Янги тестгача",
+ myRank:"Менинг ўрним",
+ participants:"Иштирокчилар",
+ position:"Ўрин",
+ name:"Исм-фамилия",
+ earned:"Йиғилган XP",
+ retry:"Қайта уланиш",
+ leave:"Тестдан чиқсангиз ҳам вақт давом этади.",
+ noRank:"Ҳали рейтингга кирмагансиз",
+ imageError:"Расм юкланмади",
+ saved:"Жавоблар сақланди",
+ board:"Рейтингни кўриш",
+ answered:"Жавоб берилди",
+ newTest:"Янги кунлик тест тайёр!",
+ error:"Сервер билан боғланишда хатолик"
+},
+ru:{
+ title:"Ежедневный рейтинговый тест",
+ desc:"15 вопросов · 150 XP",
+ info:"Каждый день все участники получают одинаковые 15 вопросов.",
+ time:"15 минут",
+ attempt:"1 попытка в день",
+ reward:"10 XP за каждый правильный ответ",
+ start:"Начать тест",
+ resume:"Продолжить тест",
+ confirm:"После начала теста таймер не останавливается.",
+ completed:"Сегодняшний тест завершён!",
+ expired:"Время теста истекло!",
+ tomorrow:"До нового теста",
+ myRank:"Моё место",
+ participants:"Участники",
+ position:"Место",
+ name:"Имя и фамилия",
+ earned:"Получено XP",
+ retry:"Повторить подключение",
+ leave:"При выходе из теста время продолжает идти.",
+ noRank:"Вы пока не вошли в рейтинг",
+ imageError:"Изображение не загрузилось",
+ saved:"Ответы сохранены",
+ board:"Посмотреть рейтинг",
+ answered:"Отвечено",
+ newTest:"Новый ежедневный тест готов!",
+ error:"Ошибка подключения к серверу"
+}
+};
+
+function w(key){
+ return words[lang]?.[key]||words.uz[key]||key;
+}
+
+for(const language of ["uz","cyr","ru"]){
+ dictionary[language].dailyRating=words[language].title;
+ dictionary[language].dailyRatingDesc=words[language].desc;
+}
+
+let drState=null;
+let drQuestion=null;
+let drAnswers=new Set();
+let drXP=null;
+let drBusy=false;
+let drTimer=null;
+let drPeriod="daily";
+let drRankRequest=0;
+let drRequest=0;
+let drExpires=0;
+let drFeedbackPending=false;
+let drClockOffset=0;
+let drOwner=null;
+
+function visible(id){
+ return $(id)&&!$(id).classList.contains("hidden");
+}
+
+function safeUrl(value){
+ if(!value)return "";
+ try{
+  const url=new URL(value,location.origin);
+  return ["https:","http:"].includes(url.protocol)
+   ?url.href:"";
+ }catch{
+  return "";
+ }
+}
+
+function stopDailyTimer(){
+ clearInterval(drTimer);
+ drTimer=null;
+}
+
+async function rpc(name,params={}){
+ if(!db||!session){
+  throw new Error(t("login"));
+ }
+
+ const {data,error}=await db.rpc(name,params);
+
+ if(error)throw error;
+ if(!data)throw new Error(w("error"));
+
+ return data;
+}
+
+const tile=document.createElement("button");
+
+tile.className="tile dr-tile";
+
+tile.innerHTML=`
+ <span class="tile-icon">🏆</span>
+ <strong data-t="dailyRating">${w("title")}</strong>
+ <small data-t="dailyRatingDesc">${w("desc")}</small>
+`;
+
+tile.onclick=()=>navigate(openDailyRating);
+
+const grid=$("home").querySelector(".grid");
+grid.insertBefore(tile,grid.children[2]||null);
+
+const page=document.createElement("section");
+
+page.id="dailyRatingPage";
+page.className="page hidden";
+
+$("home").parentElement.appendChild(page);
+
+const testPage=document.createElement("section");
+
+testPage.id="dailyRatingTest";
+testPage.className="page hidden";
+
+$("home").parentElement.appendChild(testPage);
+
+const resultPage=document.createElement("section");
+
+resultPage.id="dailyRatingResult";
+resultPage.className="page hidden";
+
+$("home").parentElement.appendChild(resultPage);
+
+function nextMidnight(){
+
+ const now=Date.now()+drClockOffset;
+
+ const tashkent=new Date(
+  now+5*60*60*1000
+ );
+
+ tashkent.setUTCHours(24,0,0,0);
+
+ return tashkent.getTime()-5*60*60*1000;
+}
+
+function formatTime(seconds,hours=false){
+
+ seconds=Math.max(0,Math.ceil(seconds));
+
+ const h=Math.floor(seconds/3600);
+ const m=Math.floor((seconds%3600)/60);
+ const s=seconds%60;
+
+ const pad=n=>String(n).padStart(2,"0");
+
+ return hours
+  ?pad(h)+":"+pad(m)+":"+pad(s)
+  :pad(Math.floor(seconds/60))+":"+pad(s);
+}
+
+function updateCountdown(){
+
+ const remaining=(
+  nextMidnight()-Date.now()-drClockOffset
+ )/1000;
+
+ document.querySelectorAll(".dr-countdown")
+ .forEach(el=>{
+  el.textContent=formatTime(remaining,true);
+ });
+}
+
+setInterval(updateCountdown,1000);
+
+function resetLocalState(){
+
+ drState=null;
+ drQuestion=null;
+ drAnswers=new Set();
+ drXP=null;
+ drExpires=0;
+ drFeedbackPending=false;
+}
+
+window.openDailyRating=function(){
+
+ if(!requireLogin(openDailyRating))return;
+
+ if(drOwner!==session.user.id){
+  resetLocalState();
+  drOwner=session.user.id;
+ }
+
+ page.innerHTML=`
+
+  <div class="dr-banner">
+
+   <div class="big">🏆</div>
+
+   <h2>${w("title")}</h2>
+
+   <div class="dr-xp">150 XP</div>
+
+   <p>${w("info")}</p>
+
+  </div>
+
+  <div class="card">
+
+   <div class="row">
+    <span>📝 ${t("questions")}</span>
+    <strong>15</strong>
+   </div>
+
+   <div class="row">
+    <span>⏱️</span>
+    <strong>${w("time")}</strong>
+   </div>
+
+   <div class="row">
+    <span>🔒</span>
+    <strong>${w("attempt")}</strong>
+   </div>
+
+   <div class="row">
+    <span>⭐</span>
+    <strong class="gold">${w("reward")}</strong>
+   </div>
+
+  </div>
+
+  <div class="card center">
+
+   <small class="muted">${w("tomorrow")}</small>
+
+   <div class="dr-countdown">--:--:--</div>
+
+  </div>
+
+  <button class="btn premium"
+   onclick="confirmDailyRating()">
+   🏆 ${w("start")} / ${w("resume")}
+  </button>
+
+  <button class="btn secondary"
+   onclick="openRanking()">
+   📊 ${w("board")}
+  </button>
+
+  <button class="btn secondary"
+   onclick="goHome()">
+   ${t("home")}
+  </button>
+
+ `;
+
+ screen("dailyRatingPage");
+ updateCountdown();
+};
+
+window.confirmDailyRating=function(){
+
+ if(!requireLogin(confirmDailyRating))return;
+
+ modal(`
+
+  <div class="center big">⏱️</div>
+
+  <h2>${w("title")}</h2>
+
+  <p class="center">${w("confirm")}</p>
+
+  <button class="btn premium"
+   onclick="closeModal();startDailyRating()">
+   ${w("start")}
+  </button>
+
+  <button class="btn secondary"
+   onclick="closeModal()">
+   ${t("cancel")}
+  </button>
+
+ `);
+};
+
+window.startDailyRating=async function(){
+
+ if(drBusy)return;
+ if(!requireLogin(startDailyRating))return;
+
+ drBusy=true;
+
+ const req=++drRequest;
+ const owner=session.user.id;
+
+ stopDailyTimer();
+ loading();
+
+ try{
+
+  const data=await rpc("start_daily_rating_test");
+
+  if(req!==drRequest||
+     session?.user?.id!==owner||
+     !visible("loading"))return;
+
+  drOwner=owner;
+  drState=data;
+  drFeedbackPending=false;
+
+  if(data.status==="completed"||
+     data.status==="expired"){
+
+   finishDailyRating(data);
+   return;
+  }
+
+  if(data.status!=="started"){
+   throw new Error(w("error"));
+  }
+
+  drAnswers=new Set(
+   (data.answers||[]).map(a=>String(a.question_id))
+  );
+
+  drXP=drAnswers.size===0?0:null;
+
+  if(drAnswers.size){
+
+   try{
+
+    const score=await rpc(
+     "get_daily_rating_leaderboard",
+     {p_period:"daily"}
+    );
+
+    drXP=Number(score.my_xp||0);
+
+   }catch(e){
+    console.error(e);
+   }
+
+  }
+
+  if(req!==drRequest||
+     session?.user?.id!==owner||
+     !visible("loading"))return;
+
+  drExpires=new Date(data.expires_at).getTime();
+
+  if(!Number.isFinite(drExpires)){
+   throw new Error(w("error"));
+  }
+
+  active=true;
+  mode="dailyRating";
+
+  renderDailyQuestion();
+
+ }catch(e){
+
+  if(req===drRequest&&visible("loading")){
+   $("loadError").textContent=e.message;
+  }
+
+ }finally{
+  drBusy=false;
+ }
+
+};
+
+function renderDailyQuestion(){
+
+ stopDailyTimer();
+
+ drQuestion=(drState.questions||[]).find(
+  q=>!drAnswers.has(String(q.id))
+ );
+
+ if(!drQuestion){
+  active=false;
+  screen("dailyRatingPage");
+  toast(w("saved"));
+  return;
+ }
+
+ drFeedbackPending=false;
+
+ testPage.innerHTML=`
+
+  <div class="test-top">
+
+   <button class="icon-btn"
+    onclick="goHome()">←</button>
+
+   <strong>🏆 ${w("title")}</strong>
+
+   <div id="drTimer" class="timer">15:00</div>
+
+  </div>
+
+  <div class="stats">
+
+   <div class="stat">
+    <small>${w("answered")}</small>
+    <strong id="drAnswered">${drAnswers.size}/15</strong>
+   </div>
+
+   <div class="stat">
+    <small>XP</small>
+    <strong id="drXP" class="gold">${drXP??"—"}</strong>
+   </div>
+
+   <div class="stat">
+    <small>${t("result")}</small>
+    <strong id="drPercent" class="green">${
+     drXP===null?"—":Math.round(drXP/150*100)+"%"
+    }</strong>
+   </div>
+
+  </div>
+
+  <div class="dr-progress">
+   <div id="drBar"
+    style="width:${drAnswers.size/15*100}%">
+   </div>
+  </div>
+
+  <div class="card">
+
+   <small class="muted">
+    ${t("question")} ${drQuestion.position}/15
+   </small>
+
+   <div id="drPicture"></div>
+
+   <h2 id="drQuestion"></h2>
+
+   <div id="drOptions"></div>
+
+   <div id="drFeedback"></div>
+
+   <button id="drNext"
+    class="btn hidden"
+    onclick="nextDailyRating()">
+    ${t("next")}
+   </button>
+
+  </div>
+
+ `;
+
+ $("drQuestion").textContent=
+  drQuestion["question_"+lang]||
+  drQuestion.question_uz||"";
+
+ const picture=safeUrl(drQuestion.image_url);
+
+ if(picture){
+
+  const img=document.createElement("img");
+
+  img.src=picture;
+  img.alt=t("question");
+
+  img.onerror=()=>{
+   $("drPicture").textContent=w("imageError");
+  };
+
+  $("drPicture").appendChild(img);
+
+ }
+
+ let options=drQuestion["options_"+lang]||
+             drQuestion.options_uz||[];
+
+ if(typeof options==="string"){
+  try{options=JSON.parse(options)}
+  catch{options=[]}
+ }
+
+ if(!Array.isArray(options)||!options.length){
+
+  $("drOptions").textContent=w("error");
+
+ }else{
+
+  options.forEach((text,i)=>{
+
+   const button=document.createElement("button");
+
+   button.className="answer";
+
+   button.textContent=
+    String.fromCharCode(65+i)+". "+text;
+
+   button.onclick=()=>answerDailyRating(i);
+
+   $("drOptions").appendChild(button);
+
+  });
+
+ }
+
+ screen("dailyRatingTest");
+ startDailyClock();
+
+}
+
+function startDailyClock(){
+
+ stopDailyTimer();
+
+ function tick(){
+
+  if(!visible("dailyRatingTest")||
+     mode!=="dailyRating"){
+   stopDailyTimer();
+   return;
+  }
+
+  const remaining=Math.max(
+   0,
+   Math.ceil(
+    (drExpires-Date.now()-drClockOffset)/1000
+   )
+  );
+
+  if($("drTimer")){
+
+   $("drTimer").textContent=formatTime(remaining);
+
+   $("drTimer").style.color=
+    remaining<=30?"#ff626c":"#ffd15c";
+
+  }
+
+  if(remaining===0&&!drBusy){
+
+   stopDailyTimer();
+
+   if(drFeedbackPending&&drState?.status==="completed"){
+    finishDailyRating(drState);
+   }else{
+    expireDailyRating();
+   }
+
+  }
+
+ }
+
+ drTimer=setInterval(tick,250);
+ tick();
+
+}
+
+async function expireDailyRating(){
+
+ if(drBusy)return;
+
+ drBusy=true;
+
+ const req=drRequest;
+ const owner=drOwner;
+
+ try{
+
+  if(drQuestion&&drState?.attempt_id){
+
+   const data=await rpc(
+    "answer_daily_rating_test",
+    {
+     p_attempt_id:drState.attempt_id,
+     p_question_id:drQuestion.id,
+     p_selected_index:0
+    }
+   );
+
+   if(req!==drRequest||
+      session?.user?.id!==owner||
+      !visible("dailyRatingTest"))return;
+
+   if(data.status==="expired"||
+      data.status==="completed"){
+
+    finishDailyRating(data);
+
+   }else{
+
+    active=false;
+    openDailyRating();
+
+   }
+
+  }
+
+ }catch(e){
+
+  if(req===drRequest&&visible("dailyRatingTest")){
+
+   $("drFeedback").textContent=e.message;
+
+   $("drOptions").querySelectorAll("button")
+    .forEach(b=>b.disabled=true);
+
+   $("drNext").textContent=w("retry");
+
+   $("drNext").onclick=()=>startDailyRating();
+
+   $("drNext").classList.remove("hidden");
+
+  }
+
+ }finally{
+  drBusy=false;
+ }
+
+}
+
+window.answerDailyRating=async function(choice){
+
+ if(drBusy||
+    drFeedbackPending||
+    !active||
+    mode!=="dailyRating"||
+    !drQuestion)return;
+
+ if(Date.now()+drClockOffset>=drExpires){
+  toast(t("timeout"));
+  return;
+ }
+
+ drBusy=true;
+
+ const req=drRequest;
+ const owner=drOwner;
+ const questionId=drQuestion.id;
+
+ const buttons=[
+  ...$("drOptions").querySelectorAll("button")
+ ];
+
+ buttons.forEach(b=>b.disabled=true);
+
+ try{
+
+  const data=await rpc(
+   "answer_daily_rating_test",
+   {
+    p_attempt_id:drState.attempt_id,
+    p_question_id:questionId,
+    p_selected_index:choice
+   }
+  );
+
+  if(req!==drRequest||
+     session?.user?.id!==owner||
+     !visible("dailyRatingTest"))return;
+
+  if(data.status==="already_answered"){
+
+   drBusy=false;
+   await startDailyRating();
+   return;
+
+  }
+
+  if(data.status==="expired"||
+     (data.status==="completed"&&
+      typeof data.is_correct!=="boolean")){
+
+   finishDailyRating(data);
+   return;
+
+  }
+
+  drAnswers.add(String(questionId));
+
+  drXP=Number(data.xp||0);
+
+  drState={
+   ...drState,
+   ...data
+  };
+
+  drFeedbackPending=true;
+
+  if(buttons[choice]){
+
+   buttons[choice].classList.add(
+    data.is_correct?"correct":"wrong"
+   );
+
+  }
+
+  $("drFeedback").textContent=
+   data.is_correct
+    ?"✓ "+t("good")+" +10 XP"
+    :"✗ "+t("bad")+" +0 XP";
+
+  $("drFeedback").className=
+   data.is_correct?"green":"red";
+
+  $("drAnswered").textContent=drAnswers.size+"/15";
+
+  $("drXP").textContent=drXP;
+
+  $("drPercent").textContent=
+   Math.round(drXP/150*100)+"%";
+
+  $("drBar").style.width=
+   drAnswers.size/15*100+"%";
+
+  $("drNext").textContent=
+   data.status==="completed"
+    ?t("result")+" →"
+    :t("next");
+
+  $("drNext").classList.remove("hidden");
+
+  if(data.status==="completed"){
+   stopDailyTimer();
+  }
+
+ }catch(e){
+
+  if(req===drRequest&&visible("dailyRatingTest")){
+
+   toast(e.message);
+
+   buttons.forEach(b=>b.disabled=false);
+
+  }
+
+ }finally{
+  drBusy=false;
+ }
+
+};
+
+window.nextDailyRating=function(){
+
+ if(drBusy||!drFeedbackPending)return;
+
+ if(drState.status==="completed"){
+
+  finishDailyRating(drState);
+  return;
+
+ }
+
+ if(Date.now()+drClockOffset>=drExpires){
+
+  expireDailyRating();
+  return;
+
+ }
+
+ renderDailyQuestion();
+ window.scrollTo(0,0);
+
+};
+
+function finishDailyRating(data){
+
+ stopDailyTimer();
+
+ active=false;
+ drFeedbackPending=false;
+
+ drXP=Number(data.xp||0);
+
+ const right=Number(
+  data.correct_count??drXP/10
+ );
+
+ const expired=data.status==="expired";
+
+ resultPage.innerHTML=`
+
+  <div class="card center">
+
+   <div class="big">${expired?"⏱️":"🏆"}</div>
+
+   <h2>${expired?w("expired"):w("completed")}</h2>
+
+   <div class="big gold">${drXP} XP</div>
+
+   <div class="row">
+    <span>${t("correct")}</span>
+    <strong class="green">${right}/15</strong>
+   </div>
+
+   <div class="row">
+    <span>${w("earned")}</span>
+    <strong class="gold">${drXP}/150 XP</strong>
+   </div>
+
+   <div class="progress">
+    <div style="
+     width:${Math.min(100,drXP/150*100)}%;
+     height:100%;
+     background:var(--green)">
+    </div>
+   </div>
+
+  </div>
+
+  <div class="card center">
+
+   <p class="muted">${w("tomorrow")}</p>
+
+   <div class="dr-countdown">--:--:--</div>
+
+  </div>
+
+  <button class="btn premium"
+   onclick="openRanking()">
+   🏆 ${w("board")}
+  </button>
+
+  <button class="btn secondary"
+   onclick="goHome()">
+   ${t("home")}
+  </button>
+
+ `;
+
+ screen("dailyRatingResult");
+ updateCountdown();
+
+}
+
+function prepareRanking(){
+
+ $("rank-normal")?.parentElement.remove();
+
+ $("rankPeriods").innerHTML=`
+
+  <button data-period="daily"
+   onclick="loadRanking('daily')">
+   ${t("daily")}
+  </button>
+
+  <button data-period="weekly"
+   onclick="loadRanking('weekly')">
+   ${t("weekly")}
+  </button>
+
+  <button data-period="monthly"
+   onclick="loadRanking('monthly')">
+   ${t("monthly")}
+  </button>
+
+ `;
+
+ if(!$("drRankBanner")){
+
+  const banner=document.createElement("div");
+
+  banner.id="drRankBanner";
+  banner.className="dr-banner";
+
+  $("rankPeriods").before(banner);
+
+ }
+
+ $("drRankBanner").innerHTML=`
+
+  <div class="big">🏆</div>
+
+  <h2>TOP 100</h2>
+
+  <p>${w("info")}</p>
+
+  <button class="btn premium"
+   onclick="openDailyRating()">
+   ${w("title")}
+  </button>
+
+ `;
+
+}
+
+window.openRanking=function(){
+
+ if(!requireLogin(openRanking))return;
+
+ prepareRanking();
+
+ screen("ranking");
+
+ loadRanking("daily");
+
+};
+
+window.setRankMode=function(){
+
+ rankBattle=false;
+
+ prepareRanking();
+
+ loadRanking("daily");
+
+};
+
+window.loadRanking=async function(period){
+
+ if(!["daily","weekly","monthly"].includes(period)){
+  period="daily";
+ }
+
+ drPeriod=period;
+
+ const req=++drRankRequest;
+ const owner=session?.user?.id;
+
+ document.querySelectorAll("#rankPeriods button")
+ .forEach(button=>{
+
+  button.classList.toggle(
+   "active",
+   button.dataset.period===period
+  );
+
+ });
+
+ $("rankingList").textContent=t("loading");
+
+ try{
+
+  const data=await rpc(
+   "get_daily_rating_leaderboard",
+   {p_period:period}
+  );
+
+  if(req!==drRankRequest||
+     session?.user?.id!==owner||
+     !visible("ranking"))return;
+
+  const rows=Array.isArray(data.leaderboard)
+   ?data.leaderboard:[];
+
+  $("rankingList").innerHTML=`
+
+   <div class="row">
+
+    <span>${w("myRank")}</span>
+
+    <strong class="green">
+     ${data.my_rank?"#"+escapeHtml(data.my_rank):"—"}
+    </strong>
+
+   </div>
+
+   <div class="row">
+
+    <span>${w("earned")}</span>
+
+    <strong class="gold">
+     ${escapeHtml(data.my_xp||0)} XP
+    </strong>
+
+   </div>
+
+   <div class="row">
+
+    <span>${w("participants")}</span>
+
+    <strong>${escapeHtml(data.participants||0)}</strong>
+
+   </div>
+
+   <div class="dr-row muted"
+    style="font-size:11px">
+
+    <span class="dr-position">#</span>
+
+    <span style="flex:1">${w("name")}</span>
+
+    <strong>XP</strong>
+
+   </div>
+
+   <div id="drLeaderboard"></div>
+
+  `;
+
+  const target=$("drLeaderboard");
+
+  if(!rows.length){
+
+   target.innerHTML=`
+
+    <div class="center" style="padding:25px 0">
+
+     <div class="big">🏆</div>
+
+     <p class="muted">${t("empty")}</p>
+
+    </div>
+
+   `;
+
+   return;
+
+  }
+
+  rows.forEach(row=>{
+
+   const line=document.createElement("div");
+
+   line.className=
+    "dr-row"+(row.is_me?" dr-me":"");
+
+   const position=document.createElement("strong");
+
+   position.className="dr-position";
+
+   const rank=Number(row.rank);
+
+   position.textContent=
+    rank===1?"🥇":
+    rank===2?"🥈":
+    rank===3?"🥉":
+    String(rank);
+
+   const avatar=document.createElement("div");
+
+   avatar.className="dr-avatar";
+   avatar.textContent="🚘";
+
+   const url=safeUrl(row.avatar_url);
+
+   if(url){
+
+    const img=document.createElement("img");
+
+    img.src=url;
+    img.alt="";
+    img.loading="lazy";
+    img.referrerPolicy="no-referrer";
+
+    img.onerror=()=>{
+     avatar.textContent="🚘";
+    };
+
+    avatar.textContent="";
+    avatar.appendChild(img);
+
+   }
+
+   const name=document.createElement("div");
+
+   name.className="dr-name";
+
+   name.textContent=
+    row.full_name||"SmartPrava";
+
+   if(row.is_me){
+
+    const small=document.createElement("small");
+
+    small.className="green";
+
+    small.textContent=" · "+t("you");
+
+    name.appendChild(small);
+
+   }
+
+   const xp=document.createElement("strong");
+
+   xp.className="dr-points";
+
+   xp.textContent=String(row.xp||0);
+
+   line.append(position,avatar,name,xp);
+
+   target.appendChild(line);
+
+  });
+
+ }catch(e){
+
+  if(req===drRankRequest&&visible("ranking")){
+   $("rankingList").textContent=e.message;
+  }
+
+ }
+
+};
+
+const oldScreen=window.screen;
+
+window.screen=function(id){
+
+ if(id!=="dailyRatingTest"){
+
+  stopDailyTimer();
+
+  if(visible("dailyRatingTest")){
+   drRequest++;
+  }
+
+ }
+
+ const result=oldScreen.apply(this,arguments);
+
+ if(id==="dailyRatingTest"){
+  $("navigation").classList.add("hidden");
+ }
+
+ return result;
+
+};
+
+const oldLeaveTest=window.leaveTest;
+
+window.leaveTest=async function(){
+
+ if(mode!=="dailyRating"){
+  return oldLeaveTest.apply(this,arguments);
+ }
+
+ if(drBusy){
+  toast(t("loading"));
+  return;
+ }
+
+ drRequest++;
+ active=false;
+
+ stopDailyTimer();
+ closeModal();
+
+ const action=pendingAction;
+
+ pendingAction=null;
+
+ if(action)action();
+ else screen("home");
+
+};
+
+const oldConfirmExit=window.confirmExit;
+
+window.confirmExit=function(action){
+
+ if(mode!=="dailyRating"){
+  return oldConfirmExit.apply(this,arguments);
+ }
+
+ pendingAction=action;
+
+ modal(`
+
+  <h2>⚠️ ${t("exit")}</h2>
+
+  <p>${w("leave")}</p>
+
+  <button class="btn"
+   onclick="closeModal()">
+   ${t("stay")}
+  </button>
+
+  <button class="btn danger"
+   onclick="leaveTest()">
+   ${t("leave")}
+  </button>
+
+ `);
+
+};
+
+const oldSetLang=window.setLang;
+
+window.setLang=function(){
+
+ const result=oldSetLang.apply(this,arguments);
+
+ if(visible("ranking")){
+
+  prepareRanking();
+  loadRanking(drPeriod);
+
+ }else if(visible("dailyRatingPage")){
+
+  openDailyRating();
+
+ }
+
+ return result;
+
+};
+
+prepareRanking();
+
+})();
+</script>
