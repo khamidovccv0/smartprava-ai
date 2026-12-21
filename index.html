@@ -4577,3 +4577,51 @@ setTimeout(function () {
   setInterval(updateTelegramAvatar, 1500);
 })();
 </script>
+
+<script>
+(function () {
+  function updateBigAvatar() {
+    if (
+      typeof profile === "undefined" ||
+      !profile?.avatar_url
+    ) return;
+
+    document.querySelectorAll("div, span").forEach(el => {
+      if (el.textContent.trim() !== "👤") return;
+      if (el.children.length > 0) return;
+      if (el.closest("header, nav, button")) return;
+
+      const size = el.getBoundingClientRect();
+
+      if (size.width < 55 || size.height < 55) return;
+
+      const img = document.createElement("img");
+
+      img.src = profile.avatar_url;
+      img.alt = "Profil rasmi";
+      img.referrerPolicy = "no-referrer";
+
+      img.style.cssText = `
+        width:100%;
+        height:100%;
+        border-radius:50%;
+        object-fit:cover;
+        display:block;
+      `;
+
+      img.onerror = function () {
+        el.textContent = "👤";
+      };
+
+      el.textContent = "";
+      el.style.overflow = "hidden";
+      el.style.borderRadius = "50%";
+      el.appendChild(img);
+    });
+  }
+
+  setInterval(updateBigAvatar, 1000);
+})();
+</script>
+
+
