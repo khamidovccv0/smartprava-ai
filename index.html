@@ -5976,5 +5976,472 @@ prepareRanking();
 
 })();
 </script>
+<style>
+#home .hero{
+  min-height:155px;
+  padding:18px;
+  border-radius:20px;
+  margin-bottom:12px;
+}
+
+#home .hero h1{
+  font-size:25px;
+  margin:12px 0 8px;
+  overflow-wrap:anywhere;
+}
+
+#home .hero p{
+  font-size:13px;
+  line-height:1.5;
+  margin:8px 0;
+}
+
+#home .hero-car{
+  font-size:60px;
+}
+
+#home .grid{
+  gap:10px;
+}
+
+#home .tile{
+  min-height:110px;
+  padding:13px;
+  border-radius:17px;
+  transition:transform .15s;
+}
+
+#home .tile-icon{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:36px;
+  height:36px;
+  margin-bottom:9px;
+  color:#8bbcff;
+}
+
+#home .tile-icon svg{
+  width:29px;
+  height:29px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+#home .tile strong{
+  font-size:15px;
+  margin-bottom:5px;
+}
+
+#home .tile small{
+  font-size:12px;
+}
+
+#home .exam-tile .tile-icon{
+  color:#36e6a0;
+}
+
+#home .battle-tile .tile-icon{
+  color:#d8a6ff;
+}
+
+#home .dr-tile .tile-icon,
+#home .premium-tile .tile-icon{
+  color:#ffd15c;
+}
+
+#home .stats{
+  margin:10px 0;
+}
+
+#home .stat{
+  padding:10px 4px;
+}
+
+#home .stat strong{
+  font-size:23px;
+}
+
+.sp4-channel{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  padding:15px;
+  margin-top:15px;
+  border:1px solid #268dcc;
+  border-radius:17px;
+  background:linear-gradient(135deg,#123b58,#142237);
+  color:white;
+  text-align:left;
+}
+
+.sp4-channel strong{
+  display:block;
+  font-size:15px;
+  margin-bottom:4px;
+}
+
+.sp4-channel small{
+  color:#a6cbe4;
+}
+
+.sp4-channel svg{
+  width:34px;
+  height:34px;
+  fill:#54bfff;
+  flex-shrink:0;
+}
+
+.sp4-video{
+  background:linear-gradient(145deg,#243c65,#142237)!important;
+  border-color:#385b8c!important;
+}
+
+.sp4-lesson{
+  padding:18px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:17px;
+  margin-bottom:12px;
+}
+
+.sp4-lesson h3{
+  font-size:16px;
+  margin-bottom:8px;
+}
+
+.sp4-lesson p{
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.sp4-badge{
+  display:inline-block;
+  padding:5px 10px;
+  border-radius:20px;
+  background:#36e6a018;
+  color:var(--green);
+  font-size:11px;
+  font-weight:800;
+}
+
+.sp4-badge.paid{
+  background:#ffd15c18;
+  color:var(--gold);
+}
+</style>
+
+<script>
+(function(){
+
+if(window.smartPravaV4Installed)return;
+window.smartPravaV4Installed=true;
+
+const words={
+uz:{
+ videos:"Video darsliklar",
+ videoDesc:"Bepul va Premium",
+ channel:"Telegram kanalimiz",
+ channelDesc:"Yangiliklar va foydali darslar",
+ videoSoon:"Video darsliklar tez orada joylanadi",
+ free:"Bepul",
+ premium:"Premium",
+ freeLessons:"Bepul video darslar",
+ paidLessons:"Premium video darslar",
+ lessonDesc:"Yo‘l harakati qoidalarini video orqali o‘rganing.",
+ soon:"Tez orada",
+ rankingDesc:"Kunlik · Haftalik · Oylik",
+ aiDesc:"AI instruktor tayyorlanmoqda",
+ close:"Yopish"
+},
+cyr:{
+ videos:"Видео дарсликлар",
+ videoDesc:"Бепул ва Premium",
+ channel:"Telegram каналимиз",
+ channelDesc:"Янгиликлар ва фойдали дарслар",
+ videoSoon:"Видео дарсликлар тез орада жойланади",
+ free:"Бепул",
+ premium:"Premium",
+ freeLessons:"Бепул видео дарслар",
+ paidLessons:"Premium видео дарслар",
+ lessonDesc:"Йўл ҳаракати қоидаларини видео орқали ўрганинг.",
+ soon:"Тез орада",
+ rankingDesc:"Кунлик · Ҳафталик · Ойлик",
+ aiDesc:"AI инструктор тайёрланмоқда",
+ close:"Ёпиш"
+},
+ru:{
+ videos:"Видеоуроки",
+ videoDesc:"Бесплатные и Premium",
+ channel:"Наш Telegram-канал",
+ channelDesc:"Новости и полезные уроки",
+ videoSoon:"Видеоуроки скоро появятся",
+ free:"Бесплатно",
+ premium:"Premium",
+ freeLessons:"Бесплатные видеоуроки",
+ paidLessons:"Premium видеоуроки",
+ lessonDesc:"Изучайте правила дорожного движения по видео.",
+ soon:"Скоро",
+ rankingDesc:"День · Неделя · Месяц",
+ aiDesc:"AI-инструктор в разработке",
+ close:"Закрыть"
+}
+};
+
+function w(key){
+ return words[lang]?.[key]||words.uz[key];
+}
+
+const icons={
+ exam:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/>',
+ battle:'<path d="M3 3l15 15M3 3v5l5-5M21 3L6 18M21 3v5l-5-5M3 16l5 5M16 21l5-5"/>',
+ tickets:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+ random:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1"/><circle cx="16" cy="16" r="1"/><circle cx="12" cy="12" r="1"/>',
+ marathon:'<path d="M5 22V3M5 4c5-5 9 5 15 0v12c-6 5-10-5-15 0"/>',
+ mistakes:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+ favorites:'<path d="M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',
+ signs:'<path d="M12 3L2 21h20zM12 9v5M12 17h.01"/>',
+ rules:'<path d="M12 5v16M3 4c4-1 7 0 9 3 2-3 5-4 9-3v15c-4-1-7 0-9 2-2-2-5-3-9-2z"/>',
+ ranking:'<path d="M8 3h8v7a4 4 0 01-8 0zM8 5H3v3c0 3 2 5 6 5M16 5h5v3c0 3-2 5-6 5M12 14v5M7 21h10"/>',
+ ai:'<rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 3v4M2 11v5M22 11v5M8 16h8"/><circle cx="8" cy="11" r="1"/><circle cx="16" cy="11" r="1"/>',
+ premium:'<path d="M3 6l5 5 4-7 4 7 5-5-3 13H6z"/>',
+ video:'<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 8l6 4-6 4z"/>'
+};
+
+function svg(name){
+ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+
+ (icons[name]||icons.tickets)+'</svg>';
+}
+
+function replaceIcons(){
+
+ const mapping=[
+ ['startExam()','exam'],
+ ['startBattle()','battle'],
+ ['showTickets()','tickets'],
+ ["startPractice('random')",'random'],
+ ["startPractice('marathon')",'marathon'],
+ ["startSaved('mistakes')",'mistakes'],
+ ["startSaved('favorites')",'favorites'],
+ ["openLibrary('signs')",'signs'],
+ ["openLibrary('rules')",'rules'],
+ ['openRanking()','ranking'],
+ ['openAI()','ai'],
+ ['openPremium()','premium']
+ ];
+
+ document.querySelectorAll("#home .tile").forEach(tile=>{
+
+  const action=tile.getAttribute("onclick");
+
+  const match=mapping.find(item=>item[0]===action);
+
+  const icon=tile.querySelector(".tile-icon");
+
+  if(match&&icon){
+   icon.innerHTML=svg(match[1]);
+  }
+
+  if(tile.classList.contains("dr-tile")&&icon){
+   icon.innerHTML=svg("ranking");
+  }
+
+ });
+
+}
+
+const grid=$("home").querySelector(".grid");
+
+const videoTile=document.createElement("button");
+
+videoTile.id="sp4VideoTile";
+videoTile.className="tile sp4-video";
+
+videoTile.onclick=()=>navigate(openVideoLessons);
+
+const premiumTile=grid.querySelector(".premium-tile");
+
+grid.insertBefore(videoTile,premiumTile||null);
+
+const channel=document.createElement("button");
+
+channel.id="sp4Channel";
+channel.className="sp4-channel";
+
+channel.onclick=function(){
+
+ const tg=window.Telegram?.WebApp;
+
+ if(tg?.openTelegramLink){
+  tg.openTelegramLink("https://t.me/SmartPrava");
+ }else{
+  window.open(
+   "https://t.me/SmartPrava",
+   "_blank",
+   "noopener,noreferrer"
+  );
+ }
+
+};
+
+$("home").appendChild(channel);
+
+const videoPage=document.createElement("section");
+
+videoPage.id="videoLessonsPage";
+videoPage.className="page hidden";
+
+$("home").parentElement.appendChild(videoPage);
+
+window.openVideoLessons=function(){
+
+ videoPage.innerHTML=`
+
+  <div class="test-top">
+   <button class="icon-btn"
+    onclick="goHome()">←</button>
+   <h2 style="margin:0">${w("videos")}</h2>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+   <h3>${w("videos")}</h3>
+   <p class="muted">${w("lessonDesc")}</p>
+  </div>
+
+  <div class="sp4-lesson">
+   <span class="sp4-badge">${w("free")}</span>
+   <h3 style="margin-top:12px">
+    ${w("freeLessons")}
+   </h3>
+   <p>${w("videoSoon")}</p>
+  </div>
+
+  <div class="sp4-lesson">
+   <span class="sp4-badge paid">Premium</span>
+   <h3 style="margin-top:12px">
+    ${w("paidLessons")}
+   </h3>
+   <p>${w("videoSoon")}</p>
+  </div>
+
+  <button class="btn secondary"
+   onclick="goHome()">${t("home")}</button>
+
+ `;
+
+ screen("videoLessonsPage");
+
+};
+
+window.openAI=function(){
+
+ modal(`
+
+  <div class="center big">🤖</div>
+
+  <h2>AI instruktor</h2>
+
+  <p class="center green">${w("soon")}</p>
+
+  <p class="center muted">${w("aiDesc")}</p>
+
+  <button class="btn secondary"
+   onclick="closeModal()">
+   ${w("close")}
+  </button>
+
+ `);
+
+};
+
+function refreshV4(){
+
+ document.title="SmartPrava AI V4.0";
+
+ const tag=document.querySelector("#home .tag");
+
+ if(tag)tag.textContent="SMARTPRAVA AI V4.0";
+
+ const footer=document.querySelector("footer");
+
+ if(footer){
+  footer.innerHTML=
+   "SmartPrava AI V4.0<br>"+
+   "Created by KHAMIDOVCCV";
+ }
+
+ videoTile.innerHTML=`
+  <span class="tile-icon">${svg("video")}</span>
+  <strong>${w("videos")}</strong>
+  <small>${w("videoDesc")}</small>
+ `;
+
+ channel.innerHTML=`
+  <svg viewBox="0 0 24 24">
+   <path d="M21.7 3.4L2.8 10.7c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.5c.2.6.1.8.7.8.5 0 .8-.2 1-.4l2.3-2.2 4.9 3.6c.9.5 1.5.2 1.7-.8L23 4.8c.3-1.3-.5-1.8-1.3-1.4z"/>
+  </svg>
+
+  <span style="flex:1">
+   <strong>${w("channel")}</strong>
+   <small>${w("channelDesc")}</small>
+  </span>
+
+  <strong>›</strong>
+ `;
+
+ const ai=document.querySelector(
+  '#home button[onclick="openAI()"] small'
+ );
+
+ if(ai){
+  ai.removeAttribute("data-t");
+  ai.textContent=w("soon");
+ }
+
+ const rank=document.querySelector(
+  '#home button[onclick="openRanking()"] small'
+ );
+
+ if(rank){
+  rank.textContent=w("rankingDesc");
+ }
+
+ document.querySelectorAll("#rankPeriods button")
+ .forEach(button=>{
+  if(button.dataset.period==="all"||
+     button.dataset.t==="all"){
+   button.remove();
+  }
+ });
+
+ replaceIcons();
+
+}
+
+const previousLang=window.setLang;
+
+window.setLang=function(){
+
+ const result=previousLang.apply(this,arguments);
+
+ refreshV4();
+
+ if(!videoPage.classList.contains("hidden")){
+  openVideoLessons();
+ }
+
+ return result;
+
+};
+
+refreshV4();
+
+})();
+</script>
+  
 </body>
 </html>
