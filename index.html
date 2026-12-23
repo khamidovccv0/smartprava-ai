@@ -6445,3 +6445,50 @@ refreshV4();
   
 </body>
 </html>
+
+<!-- SMARTPRAVA AI WELCOME VOICE -->
+<script>
+(function () {
+    if (window.smartPravaWelcomeLoaded) return;
+    window.smartPravaWelcomeLoaded = true;
+
+    const audio = new Audio(
+        "https://wqtbkxvwprvdwboiozgk.supabase.co/storage/v1/object/public/instructor-audio/welcome.mp3"
+    );
+
+    audio.preload = "auto";
+    audio.volume = 1.0;
+
+    let played = false;
+    let playing = false;
+
+    function removeListeners() {
+        document.removeEventListener("click", playWelcome);
+        document.removeEventListener("touchend", playWelcome);
+        document.removeEventListener("keydown", playWelcome);
+    }
+
+    async function playWelcome() {
+        if (played || playing) return;
+
+        playing = true;
+
+        try {
+            await audio.play();
+            played = true;
+            removeListeners();
+        } catch (error) {
+            console.log("SmartPrava: foydalanuvchi harakati kutilmoqda");
+        } finally {
+            playing = false;
+        }
+    }
+
+    document.addEventListener("click", playWelcome);
+    document.addEventListener("touchend", playWelcome);
+    document.addEventListener("keydown", playWelcome);
+
+    playWelcome();
+})();
+</script>
+<!-- SMARTPRAVA AI WELCOME VOICE END -->
