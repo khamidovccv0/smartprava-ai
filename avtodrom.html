@@ -2,12 +2,10 @@
 <html lang="uz">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
-<title>SmartPrava AI — 3D Avtodrom V2.1</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SmartPrava AI — Avtodrom V3.0</title>
 
 <style>
-
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -16,7 +14,7 @@
 body {
   margin: 0;
   overflow: hidden;
-  background: #111827;
+  background: #101827;
   color: white;
   font-family: Arial, sans-serif;
   touch-action: none;
@@ -28,10 +26,10 @@ canvas {
 }
 
 button {
-  color: white;
-  background: #182230ee;
   border: 1px solid #ffffff40;
   border-radius: 12px;
+  background: #142033ee;
+  color: white;
   font-weight: bold;
   touch-action: none;
 }
@@ -40,82 +38,80 @@ button:active {
   background: #0284c7;
 }
 
-.header {
+#brand {
   position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  z-index: 10;
-}
-
-.brand {
+  top: 10px;
+  left: 10px;
   background: #101827ee;
-  padding: 12px;
   border-radius: 12px;
-}
-
-.brand strong {
-  color: #38bdf8;
-  font-size: 17px;
-}
-
-.brand small {
-  display: block;
-  margin-top: 5px;
-  font-size: 10px;
-}
-
-.top-buttons {
-  display: flex;
-  gap: 6px;
-}
-
-.top-buttons button {
-  width: 44px;
-  height: 44px;
-  font-size: 20px;
-}
-
-.dashboard {
-  position: absolute;
-  top: 88px;
-  left: 12px;
   padding: 10px;
-  min-width: 90px;
+}
+
+#brand b {
+  color: #38bdf8;
+  font-size: 15px;
+}
+
+#brand small {
+  display: block;
+  font-size: 9px;
+  margin-top: 4px;
+}
+
+#topButtons {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 5px;
+}
+
+#topButtons button {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+
+#dashboard {
+  position: absolute;
+  top: 75px;
+  left: 10px;
   background: #101827dd;
-  border-radius: 14px;
+  padding: 10px;
+  border-radius: 12px;
   text-align: center;
 }
 
 #speed {
-  font-size: 34px;
+  font-size: 32px;
   font-weight: bold;
 }
 
 #gearDisplay {
   color: #38bdf8;
-  font-size: 20px;
   font-weight: bold;
 }
 
-.controls {
+#penalty {
+  color: #fbbf24;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+#controls {
   position: absolute;
-  bottom: 15px;
+  bottom: 12px;
   left: 12px;
   right: 12px;
   display: flex;
-  justify-content: space-between;
   align-items: flex-end;
+  justify-content: space-between;
 }
 
 #wheel {
   width: 130px;
   height: 130px;
   touch-action: none;
-  filter: drop-shadow(0 4px 5px #0008);
 }
 
 #wheel svg {
@@ -124,119 +120,145 @@ button:active {
   pointer-events: none;
 }
 
-.pedals {
+#pedals {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: flex-end;
 }
 
 .pedal {
-  border: 3px solid #68717c;
   background: linear-gradient(
-    90deg,
-    #20252a,
-    #505861,
-    #20252a
+    90deg,#17191c,#555d66,#17191c
   );
-  border-radius: 10px;
-  color: white;
+  border: 3px solid #737c86;
   font-size: 10px;
-  padding: 3px;
+}
+
+#gas {
+  width: 48px;
+  height: 110px;
 }
 
 #brake {
   width: 65px;
-  height: 88px;
-}
-
-#gas {
-  width: 49px;
-  height: 115px;
-}
-
-.pedal:active {
-  transform: scale(0.94);
-  background: #777;
+  height: 85px;
 }
 
 .grip {
   display: block;
-  margin: 7px;
-  height: 40px;
-  background: repeating-linear-gradient(
-    0deg,
-    #111 0px,
-    #111 4px,
-    #747b83 5px,
-    #747b83 8px
-  );
+  height: 38px;
+  margin: 6px;
   border-radius: 4px;
+  background: repeating-linear-gradient(
+    0deg,#111 0px,#111 4px,
+    #888 5px,#888 8px
+  );
 }
 
-.gears {
+#gears {
   position: absolute;
   right: 12px;
-  bottom: 145px;
+  bottom: 140px;
   display: flex;
   gap: 5px;
-  padding: 6px;
-  background: #101827dd;
+  padding: 5px;
   border-radius: 12px;
+  background: #101827dd;
 }
 
-.gears button {
-  width: 37px;
-  height: 40px;
-  font-size: 17px;
+#gears button {
+  width: 35px;
+  height: 36px;
+  font-size: 16px;
 }
 
-.gears .active {
-  background: #0284c7;
-  border-color: #38bdf8;
+.active {
+  background: #0284c7 !important;
 }
 
 #handbrake {
   position: absolute;
   right: 12px;
-  bottom: 207px;
-  padding: 10px;
+  bottom: 195px;
+  padding: 9px;
   font-size: 11px;
 }
 
 #handbrake.active {
-  background: #b91c1c;
+  background: #b91c1c !important;
 }
 
 #message {
   position: absolute;
-  top: 80px;
   left: 50%;
+  top: 65px;
   transform: translateX(-50%);
-  background: #101827dd;
-  padding: 10px;
+  padding: 9px;
   border-radius: 10px;
+  background: #101827ee;
   font-size: 12px;
   display: none;
-  text-align: center;
   z-index: 20;
+  text-align: center;
+}
+
+#mirrors {
+  display: none;
+  pointer-events: none;
+}
+
+.mirror {
+  position: absolute;
+  overflow: hidden;
+  background: #222;
+  border: 4px solid #252932;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #0008;
+}
+
+.mirror canvas {
+  width: 100%;
+  height: 100%;
+}
+
+#mirrorLeft {
+  top: 37%;
+  left: 8px;
+  width: 95px;
+  height: 55px;
+}
+
+#mirrorRight {
+  top: 37%;
+  right: 8px;
+  width: 95px;
+  height: 55px;
+}
+
+#mirrorCenter {
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 130px;
+  height: 43px;
 }
 
 #loading {
   position: absolute;
   inset: 0;
-  background: #111827;
+  z-index: 100;
+  background: #101827;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
-  z-index: 100;
-  padding: 25px;
   text-align: center;
+  padding: 25px;
 }
 
 .loader {
-  width: 48px;
-  height: 48px;
+  width: 45px;
+  height: 45px;
   border: 4px solid #ffffff22;
   border-top-color: #38bdf8;
   border-radius: 50%;
@@ -245,91 +267,81 @@ button:active {
 }
 
 @keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  to { transform: rotate(360deg); }
 }
 
 #retry {
   display: none;
   margin-top: 20px;
-  padding: 12px 22px;
+  padding: 12px;
+}
+
+#exerciseMenu {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: #101827f5;
+  overflow: auto;
+  padding: 20px;
+}
+
+#exerciseMenu h2 {
+  color: #38bdf8;
+}
+
+#exerciseMenu button {
+  display: block;
+  width: 100%;
+  max-width: 450px;
+  margin: 8px auto;
+  padding: 13px;
 }
 
 @media (orientation: landscape) {
-
-  .brand {
-    padding: 7px 10px;
-  }
-
-  .brand strong {
-    font-size: 14px;
-  }
-
-  .brand small {
-    font-size: 9px;
-  }
-
-  .dashboard {
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    min-width: 75px;
-    padding: 5px;
-  }
-
-  #speed {
-    font-size: 24px;
-  }
-
-  #gearDisplay {
-    font-size: 14px;
-  }
-
-  #wheel {
-    width: 125px;
-    height: 125px;
-  }
-
-  .gears {
-    bottom: 125px;
-  }
-
-  .gears button {
-    height: 32px;
-    width: 33px;
-  }
-
-  #handbrake {
-    bottom: 180px;
-    right: 12px;
+  #brand {
     padding: 7px;
   }
 
-  #gas {
-    height: 100px;
+  #dashboard {
+    top: 10px;
+    left: 35%;
+    padding: 5px 12px;
   }
 
-  #brake {
-    height: 75px;
-  }
-
-}
-
-@media (orientation: landscape) and (max-height: 280px) {
-
-  #handbrake {
-    right: 185px;
-    bottom: 125px;
+  #speed {
+    font-size: 22px;
   }
 
   #wheel {
-    width: 105px;
-    height: 105px;
+    width: 110px;
+    height: 110px;
   }
 
-}
+  #gas {
+    height: 95px;
+  }
 
+  #brake {
+    height: 72px;
+  }
+
+  #gears {
+    bottom: 115px;
+  }
+
+  #handbrake {
+    right: 175px;
+    bottom: 120px;
+  }
+
+  #mirrorLeft,
+  #mirrorRight {
+    top: 36%;
+    width: 110px;
+    height: 60px;
+  }
+}
 </style>
 
 <script type="importmap">
@@ -340,33 +352,32 @@ button:active {
   }
 }
 </script>
-
 </head>
 
 <body>
 
-<div class="header">
-
-  <div class="brand">
-    <strong>SMARTPRAVA AI</strong>
-    <small>3D AVTODROM V2.1 · COBALT LTZ</small>
-  </div>
-
-  <div class="top-buttons">
-    <button id="cameraBtn">📷</button>
-    <button id="resetBtn">↻</button>
-  </div>
-
+<div id="brand">
+  <b>SMARTPRAVA AI</b>
+  <small>3D AVTODROM V3.0 · COBALT LTZ</small>
 </div>
 
-<div class="dashboard">
+<div id="topButtons">
+  <button id="menuBtn">☰</button>
+  <button id="cameraBtn">📷</button>
+  <button id="resetBtn">↻</button>
+</div>
 
+<div id="dashboard">
   <div id="speed">0</div>
-
   <small>km/soat</small>
-
   <div id="gearDisplay">D</div>
+  <div id="penalty">Jarima: 0</div>
+</div>
 
+<div id="mirrors">
+  <div class="mirror" id="mirrorLeft"></div>
+  <div class="mirror" id="mirrorCenter"></div>
+  <div class="mirror" id="mirrorRight"></div>
 </div>
 
 <div id="message"></div>
@@ -375,60 +386,46 @@ button:active {
   Ⓟ QO‘L TORMOZI
 </button>
 
-<div class="gears">
-
+<div id="gears">
   <button data-gear="P">P</button>
   <button data-gear="R">R</button>
   <button data-gear="N">N</button>
   <button data-gear="D" class="active">D</button>
-
 </div>
 
-<div class="controls">
+<div id="controls">
 
   <div id="wheel">
-
     <svg viewBox="0 0 160 160">
-
-      <circle
-        cx="80" cy="80" r="68"
+      <circle cx="80" cy="80" r="68"
         fill="#14171b"
         stroke="#42464c"
         stroke-width="15"/>
 
-      <circle
-        cx="80" cy="80" r="56"
+      <circle cx="80" cy="80" r="56"
         fill="none"
-        stroke="#070809"
+        stroke="#08090a"
         stroke-width="6"/>
 
       <path
         d="M15 65 L65 70 L95 70 L145 65
-           L145 88 L96 90 L90 143
-           L70 143 L64 90 L15 88 Z"
-        fill="#33383e"
-        stroke="#17191d"
-        stroke-width="3"/>
+        L145 88 L96 90 L90 143
+        L70 143 L64 90 L15 88 Z"
+        fill="#33383e"/>
 
-      <circle
-        cx="80" cy="80" r="28"
+      <circle cx="80" cy="80" r="28"
         fill="#202329"
-        stroke="#50555c"
-        stroke-width="2"/>
+        stroke="#50555c"/>
 
       <path
         d="M61 75 H74 V69 H86 V75 H99
-           V85 H86 V91 H74 V85 H61 Z"
+        V85 H86 V91 H74 V85 H61 Z"
         fill="#d9b85b"
-        stroke="#eeeeee"
-        stroke-width="1.5"/>
-
+        stroke="#eee"/>
     </svg>
-
   </div>
 
-  <div class="pedals">
-
+  <div id="pedals">
     <button class="pedal" id="brake">
       <span class="grip"></span>
       TORMOZ
@@ -438,27 +435,57 @@ button:active {
       <span class="grip"></span>
       GAZ
     </button>
-
   </div>
 
 </div>
 
+<div id="exerciseMenu">
+  <h2>AMALIY MASHG‘ULOTLAR</h2>
+
+  <button data-exercise="free">
+    Erkin haydash
+  </button>
+
+  <button data-exercise="parallel">
+    Parallel parkovka
+  </button>
+
+  <button data-exercise="garage">
+    Garajga orqaga kirish
+  </button>
+
+  <button data-exercise="snake">
+    Ilonizi mashqi
+  </button>
+
+  <button data-exercise="hill">
+    Estakada
+  </button>
+
+  <button data-exercise="roundabout">
+    Aylanma harakat
+  </button>
+
+  <button data-exercise="traffic">
+    Svetofor va chorraha
+  </button>
+
+  <button id="closeMenu">
+    Orqaga
+  </button>
+</div>
+
 <div id="loading">
-
   <div class="loader"></div>
-
   <strong id="loadingText">
-    Avtodrom yuklanmoqda...
+    SmartPrava V3.0 yuklanmoqda...
   </strong>
-
   <small id="progress" style="margin-top:12px">
     0%
   </small>
-
   <button id="retry" onclick="location.reload()">
     Qayta urinish
   </button>
-
 </div>
 
 <script type="module">
@@ -466,12 +493,8 @@ button:active {
 const $ = id => document.getElementById(id);
 
 function showError(error) {
-
   $("loading").style.display = "flex";
-
-  $("loadingText").textContent =
-    "Yuklanishda xatolik";
-
+  $("loadingText").textContent = "Yuklanishda xatolik";
   $("progress").textContent =
     error?.message || String(error);
 
@@ -479,22 +502,14 @@ function showError(error) {
     .style.display = "none";
 
   $("retry").style.display = "block";
-
 }
 
-let loadTimeout;
+let timeout;
 
 try {
 
-$("progress").textContent =
-  "3D tizim ulanmoqda...";
-
-loadTimeout = setTimeout(() => {
-
-  showError(
-    "Yuklanish uzoq davom etmoqda. Internetni tekshiring."
-  );
-
+timeout = setTimeout(() => {
+  showError("Yuklanish uzoq davom etmoqda.");
 }, 90000);
 
 const THREE = await import("three");
@@ -507,587 +522,721 @@ const { DRACOLoader } = await import(
   "three/addons/loaders/DRACOLoader.js"
 );
 
-// ====================
+// ==========================
 // 3D SAHNA
-// ====================
+// ==========================
 
 const scene = new THREE.Scene();
 
-scene.background =
-  new THREE.Color(0xa9d9f5);
+scene.background = new THREE.Color(0xa9d9f5);
 
-scene.fog =
-  new THREE.Fog(0xa9d9f5, 100, 250);
+scene.fog = new THREE.Fog(
+  0xa9d9f5, 140, 320
+);
 
-const camera =
-  new THREE.PerspectiveCamera(
-    65,
-    innerWidth / innerHeight,
-    0.03,
-    400
-  );
+const camera = new THREE.PerspectiveCamera(
+  65, innerWidth / innerHeight, 0.025, 450
+);
 
-const renderer =
-  new THREE.WebGLRenderer({
-    antialias: true,
-    powerPreference: "high-performance"
-  });
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: "high-performance"
+});
 
 renderer.setPixelRatio(
-  Math.min(devicePixelRatio, 1.5)
+  Math.min(devicePixelRatio, 1.25)
 );
 
 renderer.setSize(innerWidth, innerHeight);
 
-renderer.shadowMap.enabled = true;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-renderer.shadowMap.type =
-  THREE.PCFSoftShadowMap;
-
-renderer.outputColorSpace =
-  THREE.SRGBColorSpace;
-
-renderer.toneMapping =
-  THREE.ACESFilmicToneMapping;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
 renderer.toneMappingExposure = 1.2;
 
-document.body.prepend(
-  renderer.domElement
-);
+renderer.shadowMap.enabled = true;
 
-// ====================
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+document.body.prepend(renderer.domElement);
+
+// ==========================
 // YORUG‘LIK
-// ====================
+// ==========================
 
 scene.add(
   new THREE.HemisphereLight(
-    0xffffff,
-    0x888888,
-    2.5
+    0xffffff, 0x888888, 2.8
   )
 );
 
-const sun =
-  new THREE.DirectionalLight(
-    0xffffff,
-    3
-  );
+const sun = new THREE.DirectionalLight(
+  0xffffff, 3
+);
 
-sun.position.set(30, 50, 25);
+sun.position.set(40, 65, 25);
 
 sun.castShadow = true;
 
 sun.shadow.mapSize.set(1024, 1024);
 
-sun.shadow.camera.left = -60;
-sun.shadow.camera.right = 60;
-sun.shadow.camera.top = 60;
-sun.shadow.camera.bottom = -60;
-sun.shadow.camera.far = 180;
+sun.shadow.camera.left = -85;
+sun.shadow.camera.right = 85;
+sun.shadow.camera.top = 85;
+sun.shadow.camera.bottom = -85;
+sun.shadow.camera.far = 200;
 
 sun.shadow.bias = -0.0003;
 
 scene.add(sun);
 
-// ====================
-// OBYEKT YARATISH
-// ====================
+// ==========================
+// OBYEKTLAR
+// ==========================
 
-function box(
-  w, h, d, color,
-  x, y, z,
-  parent = scene
-) {
+const materials = new Map();
+
+function material(color) {
+
+  if (!materials.has(color)) {
+
+    materials.set(
+      color,
+      new THREE.MeshStandardMaterial({
+        color,
+        roughness: 0.9
+      })
+    );
+
+  }
+
+  return materials.get(color);
+}
+
+function box(w,h,d,color,x,y,z,parent=scene) {
 
   const mesh = new THREE.Mesh(
-
-    new THREE.BoxGeometry(w, h, d),
-
-    new THREE.MeshStandardMaterial({
-      color
-    })
-
+    new THREE.BoxGeometry(w,h,d),
+    material(color)
   );
 
-  mesh.position.set(x, y, z);
-
+  mesh.position.set(x,y,z);
   mesh.receiveShadow = true;
 
   parent.add(mesh);
 
   return mesh;
-
 }
 
-// ====================
-// AVTODROM
-// ====================
+function line(w,d,x,z,color=0xffffff,y=0.035) {
+
+  return box(w,0.012,d,color,x,y,z);
+}
+
+// ==========================
+// YER VA ASFALT
+// ==========================
 
 box(
-  250, 0.2, 250,
-  0x668d42,
-  0, -0.12, 0
+  350,0.2,350,
+  0x648b40,
+  0,-0.12,0
 );
 
-const asphaltCanvas =
+const textureCanvas =
   document.createElement("canvas");
 
-asphaltCanvas.width = 256;
-asphaltCanvas.height = 256;
+textureCanvas.width = 256;
+textureCanvas.height = 256;
 
-const ctx =
-  asphaltCanvas.getContext("2d");
+const ctx = textureCanvas.getContext("2d");
 
 ctx.fillStyle = "#48494b";
 
-ctx.fillRect(0, 0, 256, 256);
+ctx.fillRect(0,0,256,256);
 
-for (let i = 0; i < 18000; i++) {
+for(let i=0;i<18000;i++){
 
-  const c =
-    55 + Math.floor(Math.random() * 35);
+  const c = 55 + Math.random()*30;
 
   ctx.fillStyle =
     `rgb(${c},${c},${c})`;
 
   ctx.fillRect(
-    Math.random() * 256,
-    Math.random() * 256,
-    1, 1
+    Math.random()*256,
+    Math.random()*256,
+    1,1
   );
-
 }
 
 const asphaltTexture =
-  new THREE.CanvasTexture(asphaltCanvas);
+  new THREE.CanvasTexture(textureCanvas);
 
 asphaltTexture.wrapS =
 asphaltTexture.wrapT =
-  THREE.RepeatWrapping;
+THREE.RepeatWrapping;
 
-asphaltTexture.repeat.set(65, 65);
+asphaltTexture.repeat.set(80,80);
 
 asphaltTexture.colorSpace =
-  THREE.SRGBColorSpace;
+THREE.SRGBColorSpace;
 
-const asphalt =
-  new THREE.Mesh(
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(150,150),
+  new THREE.MeshStandardMaterial({
+    map: asphaltTexture,
+    roughness: 1
+  })
+);
 
-    new THREE.PlaneGeometry(100, 100),
+ground.rotation.x = -Math.PI/2;
+ground.position.y = 0.01;
+ground.receiveShadow = true;
 
-    new THREE.MeshStandardMaterial({
-      map: asphaltTexture,
-      roughness: 1
-    })
+scene.add(ground);
 
-  );
+// ==========================
+// AVTODROM CHEGARASI
+// ==========================
 
-asphalt.rotation.x = -Math.PI / 2;
-
-asphalt.position.y = 0.01;
-
-asphalt.receiveShadow = true;
-
-scene.add(asphalt);
-
-// ====================
-// YO‘L CHIZIQLARI
-// ====================
-
-function line(
-  w, d, x, z,
-  color = 0xffffff
-) {
-
-  return box(
-    w, 0.015, d,
-    color,
-    x, 0.025, z
-  );
-
-}
-
-for (let z = -45; z <= 45; z += 6) {
-
-  line(0.13, 3, 0, z);
-
-}
-
-line(0.15, 94, -4, 0);
-line(0.15, 94, 4, 0);
-
-// ====================
-// BORDYURLAR
-// ====================
-
-for (let i = -50; i < 50; i += 2) {
+for(let i=-75;i<75;i+=3){
 
   const color =
-    Math.round(i / 2) % 2 === 0
-      ? 0xffffff
-      : 0x252525;
+    Math.round(i/3)%2===0
+      ? 0xffffff : 0x222222;
 
-  box(
-    2, 0.2, 0.3,
-    color,
-    i + 1, 0.1, -50
-  );
+  box(3,.2,.3,color,i+1.5,.1,-75);
+  box(3,.2,.3,color,i+1.5,.1,75);
 
-  box(
-    2, 0.2, 0.3,
-    color,
-    i + 1, 0.1, 50
-  );
-
-  box(
-    0.3, 0.2, 2,
-    color,
-    -50, 0.1, i + 1
-  );
-
-  box(
-    0.3, 0.2, 2,
-    color,
-    50, 0.1, i + 1
-  );
-
+  box(.3,.2,3,color,-75,.1,i+1.5);
+  box(.3,.2,3,color,75,.1,i+1.5);
 }
 
-// ====================
-// KONUSLAR
-// ====================
+// ==========================
+// YO‘L TIZIMI
+// ==========================
 
 const obstacles = [];
 
-function cone(x, z) {
+function island(w,d,x,z){
 
-  const mesh =
-    new THREE.Mesh(
+  box(w,.18,d,0xb5b5b5,x,.09,z);
 
-      new THREE.ConeGeometry(
-        0.23, 0.65, 16
-      ),
+  box(
+    w-.4,.06,d-.4,
+    0x648b40,x,.21,z
+  );
 
+  obstacles.push({
+    type:"box",
+    x,z,w,d
+  });
+}
+
+// Asosiy ikki tomonlama yo‘l
+
+line(.15,138,-4.5,0);
+line(.15,138,4.5,0);
+
+for(let z=-65;z<66;z+=6){
+
+  if(Math.abs(z)>7){
+
+    line(.13,3,0,z);
+
+  }
+}
+
+// Ko‘ndalang yo‘l
+
+line(140,.15,0,-5);
+line(140,.15,0,5);
+
+for(let x=-66;x<67;x+=6){
+
+  if(Math.abs(x)>7){
+
+    line(3,.13,x,0);
+
+  }
+}
+
+// Yashil orolchalar
+
+island(19,16,-17,-19);
+island(19,16,17,-19);
+
+island(17,15,-17,20);
+island(17,15,17,20);
+
+// ==========================
+// PIYODALAR O‘TISH JOYI
+// ==========================
+
+for(let i=0;i<11;i++){
+
+  line(.45,3,-4+i*.8,9);
+
+  line(.45,3,-4+i*.8,-9);
+
+}
+
+line(9,.3,0,12);
+line(9,.3,0,-12);
+
+// ==========================
+// SVETOFOR
+// ==========================
+
+const trafficLights = [];
+
+function trafficLight(x,z,rotation){
+
+  const group = new THREE.Group();
+
+  group.position.set(x,0,z);
+  group.rotation.y = rotation;
+
+  scene.add(group);
+
+  box(.13,3,.13,0x777777,0,1.5,0,group);
+
+  box(.45,1.2,.35,0x151515,0,3.2,0,group);
+
+  const lamps = [];
+
+  for(let i=0;i<3;i++){
+
+    const color =
+      [0xff0000,0xffcc00,0x00ff00][i];
+
+    const lamp = new THREE.Mesh(
+      new THREE.SphereGeometry(.14,12,12),
       new THREE.MeshStandardMaterial({
-        color: 0xff6600
+        color,
+        emissive:color,
+        emissiveIntensity:0
       })
-
     );
 
-  mesh.position.set(x, 0.35, z);
+    lamp.position.set(
+      0,3.58-i*.38,.19
+    );
+
+    group.add(lamp);
+
+    lamps.push(lamp);
+  }
+
+  trafficLights.push(lamps);
+}
+
+trafficLight(5.3,7,0);
+trafficLight(-5.3,-7,Math.PI);
+
+// ==========================
+// YO‘L BELGILARI
+// ==========================
+
+function sign(text,x,z,kind="blue"){
+
+  const canvas =
+    document.createElement("canvas");
+
+  canvas.width = 256;
+  canvas.height = 256;
+
+  const c = canvas.getContext("2d");
+
+  c.clearRect(0,0,256,256);
+
+  if(kind==="stop"){
+
+    c.fillStyle = "#d71920";
+
+    c.beginPath();
+
+    for(let i=0;i<8;i++){
+
+      const a = Math.PI/8+i*Math.PI/4;
+
+      const px = 128+112*Math.cos(a);
+      const py = 128+112*Math.sin(a);
+
+      if(i===0)c.moveTo(px,py);
+      else c.lineTo(px,py);
+
+    }
+
+    c.closePath();
+    c.fill();
+
+    c.strokeStyle = "white";
+    c.lineWidth = 9;
+    c.stroke();
+
+  }else{
+
+    c.fillStyle = "#0754b8";
+    c.fillRect(10,10,236,236);
+
+    c.strokeStyle = "white";
+    c.lineWidth = 8;
+    c.strokeRect(18,18,220,220);
+
+  }
+
+  c.fillStyle = "white";
+  c.font = "bold 68px Arial";
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+
+  c.fillText(text,128,128,210);
+
+  const texture =
+    new THREE.CanvasTexture(canvas);
+
+  texture.colorSpace =
+    THREE.SRGBColorSpace;
+
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(.85,.85),
+    new THREE.MeshBasicMaterial({
+      map:texture,
+      transparent:true,
+      side:THREE.DoubleSide
+    })
+  );
+
+  mesh.position.set(x,2.4,z);
+
+  scene.add(mesh);
+
+  box(.07,2.3,.07,0x888888,x,1.15,z);
+}
+
+sign("STOP",5.5,13,"stop");
+sign("P",-40,35);
+sign("20",5.5,55);
+sign("↻",40,-38);
+
+// ==========================
+// KONUSLAR
+// ==========================
+
+function cone(x,z){
+
+  const mesh = new THREE.Mesh(
+    new THREE.ConeGeometry(.23,.65,12),
+    material(0xff6600)
+  );
+
+  mesh.position.set(x,.35,z);
 
   mesh.castShadow = true;
 
   scene.add(mesh);
 
-  box(
-    0.48, 0.06, 0.48,
-    0x222222,
-    x, 0.04, z
-  );
+  box(.48,.06,.48,0x222222,x,.04,z);
 
-  obstacles.push({ x, z });
+  obstacles.push({
+    type:"cone",x,z
+  });
+}
+
+// ==========================
+// ILONIZI
+// ==========================
+
+for(let i=0;i<8;i++){
+
+  cone(37,-10+i*5);
 
 }
 
-for (let i = 0; i < 9; i++) {
+line(.12,43,33,7.5);
+line(.12,43,41,7.5);
 
-  cone(15, -25 + i * 5);
+// ==========================
+// PARALLEL PARKOVKA
+// ==========================
 
-}
+line(.15,18,-44,40);
+line(.15,18,-41,40);
 
-// ====================
-// PARKOVKA
-// ====================
+line(3,.15,-42.5,31);
+line(3,.15,-42.5,37);
+line(3,.15,-42.5,43);
+line(3,.15,-42.5,49);
 
-for (let i = 0; i < 6; i++) {
+cone(-44,37);
+cone(-41,37);
+cone(-44,43);
+cone(-41,43);
 
-  line(
-    5.5, 0.12,
-    -23, -15 + i * 3
-  );
+// ==========================
+// GARAJ
+// ==========================
 
-}
+line(.15,7,-38,-40);
+line(.15,7,-34.8,-40);
+line(3.2,.15,-36.4,-43.5);
 
-line(
-  0.12, 15,
-  -25.75, -7.5
+box(3.5,.8,.2,0xdddddd,-36.4,.4,-44);
+
+box(.2,.8,7,0xdddddd,-38.3,.4,-40);
+
+box(.2,.8,7,0xdddddd,-34.5,.4,-40);
+
+obstacles.push({
+  type:"box",
+  x:-36.4,z:-44,w:3.5,d:.2
+});
+
+obstacles.push({
+  type:"box",
+  x:-38.3,z:-40,w:.2,d:7
+});
+
+obstacles.push({
+  type:"box",
+  x:-34.5,z:-40,w:.2,d:7
+});
+
+// ==========================
+// AYLANMA HARAKAT
+// ==========================
+
+const roundX = 42;
+const roundZ = -43;
+
+const circle = new THREE.Mesh(
+  new THREE.CylinderGeometry(7,7,.2,64),
+  material(0x648b40)
 );
 
-// ====================
-// PIYODALAR YO‘LI
-// ====================
+circle.position.set(roundX,.1,roundZ);
 
-for (let i = 0; i < 10; i++) {
+scene.add(circle);
 
-  line(
-    0.45, 3,
-    -3.6 + i * 0.8,
-    -30
+const curb = new THREE.Mesh(
+  new THREE.RingGeometry(7,7.35,64),
+  material(0xffffff)
+);
+
+curb.rotation.x = -Math.PI/2;
+
+curb.position.set(roundX,.22,roundZ);
+
+scene.add(curb);
+
+obstacles.push({
+  type:"circle",
+  x:roundX,
+  z:roundZ,
+  radius:7
+});
+
+for(let i=0;i<40;i++){
+
+  const angle = i/40*Math.PI*2;
+
+  const dash = line(
+    .13,1.1,
+    roundX+10*Math.cos(angle),
+    roundZ+10*Math.sin(angle)
   );
+
+  dash.rotation.y = -angle;
 
 }
 
-// ====================
-// SVETOFOR
-// ====================
+// ==========================
+// ESTAKADA
+// ==========================
+
+const hillX = 55;
+const hillZ = 35;
+
+const hillHeight = 1.25;
+const rampLength = 6;
+const flatLength = 5;
+
+const rampAngle =
+  Math.atan2(hillHeight,rampLength);
+
+const rampRealLength =
+  Math.hypot(hillHeight,rampLength);
+
+const rampA = box(
+  4,.15,rampRealLength,
+  0x666666,
+  hillX,hillHeight/2,
+  hillZ+flatLength/2+rampLength/2
+);
+
+rampA.rotation.x = rampAngle;
 
 box(
-  0.15, 3, 0.15,
-  0x555555,
-  5, 1.5, -26
+  4,.15,flatLength,
+  0x666666,
+  hillX,hillHeight,
+  hillZ
 );
 
-box(
-  0.45, 1.15, 0.35,
-  0x151515,
-  5, 3.1, -26
+const rampB = box(
+  4,.15,rampRealLength,
+  0x666666,
+  hillX,hillHeight/2,
+  hillZ-flatLength/2-rampLength/2
 );
 
-const lights = [];
+rampB.rotation.x = -rampAngle;
 
-for (let i = 0; i < 3; i++) {
+function terrainHeight(x,z){
 
-  const color =
-    [0xff0000, 0xffcc00, 0x00ff00][i];
+  if(Math.abs(x-hillX)>2.1)return 0;
 
-  const material =
-    new THREE.MeshStandardMaterial({
+  const distance = Math.abs(z-hillZ);
 
-      color,
+  if(distance<=flatLength/2){
 
-      emissive: color,
+    return hillHeight+.075;
 
-      emissiveIntensity: 0
+  }
 
-    });
+  if(distance<=flatLength/2+rampLength){
 
-  const lamp =
-    new THREE.Mesh(
+    return (
+      hillHeight *
+      (1-(distance-flatLength/2)/rampLength)
+    )+.075;
 
-      new THREE.SphereGeometry(
-        0.14, 12, 12
-      ),
+  }
 
-      material
-
-    );
-
-  lamp.position.set(
-    5,
-    3.48 - i * 0.38,
-    -25.8
-  );
-
-  scene.add(lamp);
-
-  lights.push(lamp);
-
+  return 0;
 }
 
-// ====================
-// COBALT MODELI
-// ====================
-
-$("loadingText").textContent =
-  "Cobalt LTZ yuklanmoqda...";
-
-$("progress").textContent = "0%";
+// ==========================
+// COBALT
+// ==========================
 
 const car = new THREE.Group();
 
-car.position.set(2, 0, 35);
+car.position.set(2.2,0,58);
 
 scene.add(car);
 
-const modelHolder =
-  new THREE.Group();
+const modelHolder = new THREE.Group();
 
 car.add(modelHolder);
 
-const draco =
-  new DRACOLoader();
+const draco = new DRACOLoader();
 
 draco.setDecoderPath(
   "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/"
 );
 
-const loader =
-  new GLTFLoader();
+const loader = new GLTFLoader();
 
 loader.setDRACOLoader(draco);
 
 let model;
+let steeringModel = null;
 
 const glassParts = [];
 
-await new Promise((resolve, reject) => {
+$("loadingText").textContent =
+  "Cobalt LTZ yuklanmoqda...";
+
+await new Promise((resolve,reject)=>{
 
   loader.load(
 
     "./cobalt.glb",
 
-    gltf => {
+    gltf=>{
 
-      try {
+      try{
 
         model = gltf.scene;
 
         modelHolder.add(model);
 
-        model.rotation.y = 0;
-
         model.updateMatrixWorld(true);
 
         let bounds =
-          new THREE.Box3()
-            .setFromObject(model);
+          new THREE.Box3().setFromObject(model);
 
         const size =
-          bounds.getSize(
-            new THREE.Vector3()
-          );
+          bounds.getSize(new THREE.Vector3());
 
         const length =
-          Math.max(size.x, size.z);
+          Math.max(size.x,size.z);
 
-        if (!Number.isFinite(length) || length <= 0) {
+        if(!Number.isFinite(length)||length<=0){
 
-          throw new Error(
-            "Model o‘lchami noto‘g‘ri"
-          );
+          throw new Error("Model o‘lchami xato");
 
         }
 
         model.scale.multiplyScalar(
-          4.48 / length
+          4.48/length
         );
 
         model.updateMatrixWorld(true);
 
         bounds =
-          new THREE.Box3()
-            .setFromObject(model);
+          new THREE.Box3().setFromObject(model);
 
         const center =
-          bounds.getCenter(
-            new THREE.Vector3()
-          );
+          bounds.getCenter(new THREE.Vector3());
 
         model.position.x -= center.x;
-
         model.position.z -= center.z;
-
         model.position.y -= bounds.min.y;
 
-        // ====================
-        // OYNALARNI TUZATISH
-        // ====================
-
-        model.traverse(obj => {
-
-          if (!obj.isMesh) return;
-
-          obj.castShadow = true;
-
-          obj.receiveShadow = true;
+        model.traverse(obj=>{
 
           const name =
-            (obj.name || "").toLowerCase();
+            (obj.name||"").toLowerCase();
 
-          const parentName =
-            (obj.parent?.name || "")
-              .toLowerCase();
+          if(name==="steering_dummy"){
 
-          const materials =
-            Array.isArray(obj.material)
-              ? obj.material
-              : [obj.material];
+            steeringModel = obj;
 
-          const isGlass = materials.map(mat => {
+          }
 
-            const materialName =
-              (mat?.name || "").toLowerCase();
+          if(!obj.isMesh)return;
 
-            const fullName =
-              name + " " +
-              parentName + " " +
-              materialName;
+          obj.castShadow = true;
+          obj.receiveShadow = true;
 
-            return (
-
-              fullName.includes("glass") ||
-
-              fullName.includes("windscreen") ||
-
-              fullName.includes("windshield") ||
-
-              fullName.includes("window")
-
+          const isWindow =
+            name.includes("windscreen_ok_glass") ||
+            (
+              name.includes("door_") &&
+              name.includes("glass")
             );
 
-          });
-
-          if (isGlass.some(Boolean)) {
-
-            const originalMaterial =
-              obj.material;
-
-            const transparentMaterials =
-              materials.map((mat, index) => {
-
-                if (!isGlass[index]) return mat;
-
-                return new THREE.MeshBasicMaterial({
-
-                  color: 0xcceeff,
-
-                  transparent: true,
-
-                  opacity: 0.07,
-
-                  depthWrite: false,
-
-                  side: THREE.DoubleSide
-
-                });
-
-              });
-
-            obj.material =
-              Array.isArray(originalMaterial)
-
-                ? transparentMaterials
-
-                : transparentMaterials[0];
-
-            obj.castShadow = false;
-
-            obj.receiveShadow = false;
+          if(isWindow){
 
             glassParts.push({
-
-              mesh: obj,
-
-              originalMaterial,
-
-              transparentMaterial: obj.material
-
+              mesh:obj,
+              original:obj.material
             });
+
+            obj.castShadow = false;
+            obj.receiveShadow = false;
 
           }
 
         });
 
-        console.log(
-          "Oyna detallari:",
-          glassParts.length
-        );
-
         resolve();
 
-      } catch (error) {
+      }catch(error){
 
         reject(error);
 
@@ -1095,243 +1244,214 @@ await new Promise((resolve, reject) => {
 
     },
 
-    event => {
+    event=>{
 
-      if (event.total > 0) {
-
-        $("progress").textContent =
-
-          Math.round(
-            event.loaded / event.total * 100
-          ) + "%";
-
-      } else {
-
-        $("progress").textContent =
-
-          (event.loaded / 1048576)
-            .toFixed(1) + " MB";
-
-      }
+      $("progress").textContent =
+        event.total>0
+        ? Math.round(
+            event.loaded/event.total*100
+          )+"%"
+        : (event.loaded/1048576).toFixed(1)+" MB";
 
     },
 
-    error => reject(error)
+    reject
 
   );
 
 });
 
-// ====================
-// SALON YORUG‘LIGI
-// ====================
+const steeringBase =
+  steeringModel
+    ? steeringModel.quaternion.clone()
+    : null;
 
-const cabinLight =
-  new THREE.PointLight(
-    0xffffff,
-    1.5,
-    3
-  );
+const cabinLight = new THREE.PointLight(
+  0xffffff,2.5,3
+);
 
 cabinLight.position.set(
-  0, 1.2, 0.2
+  0,1.15,.1
 );
 
 car.add(cabinLight);
 
-// ====================
+// ==========================
+// JONLI KO‘ZGULAR
+// ==========================
+
+const mirrorSettings = [
+
+  {
+    id:"mirrorLeft",
+    offset:new THREE.Vector3(-1.05,1.15,-.45),
+    direction:new THREE.Vector3(-.18,-.04,1),
+    width:180,
+    height:100
+  },
+
+  {
+    id:"mirrorCenter",
+    offset:new THREE.Vector3(0,1.35,2.3),
+    direction:new THREE.Vector3(0,-.02,1),
+    width:220,
+    height:85
+  },
+
+  {
+    id:"mirrorRight",
+    offset:new THREE.Vector3(1.05,1.15,-.45),
+    direction:new THREE.Vector3(.18,-.04,1),
+    width:180,
+    height:100
+  }
+
+];
+
+const mirrorViews = [];
+
+for(const setting of mirrorSettings){
+
+  const mirrorCamera =
+    new THREE.PerspectiveCamera(
+      65,
+      setting.width/setting.height,
+      .08,
+      180
+    );
+
+  const canvas =
+    document.createElement("canvas");
+
+  canvas.width = setting.width;
+  canvas.height = setting.height;
+
+  $(setting.id).appendChild(canvas);
+
+  mirrorViews.push({
+    ...setting,
+    camera:mirrorCamera,
+    context:canvas.getContext("2d")
+  });
+
+}
+
+const mirrorPosition = new THREE.Vector3();
+
+const mirrorDirection = new THREE.Vector3();
+
+const mirrorTarget = new THREE.Vector3();
+
+function renderMirrors(){
+
+  const previousSize =
+    renderer.getSize(new THREE.Vector2());
+
+  const previousRatio =
+    renderer.getPixelRatio();
+
+  const previousShadow =
+    renderer.shadowMap.enabled;
+
+  renderer.shadowMap.enabled = false;
+
+  renderer.setPixelRatio(1);
+
+  try{
+
+    car.updateMatrixWorld(true);
+
+    for(const mirror of mirrorViews){
+
+      mirrorPosition.copy(mirror.offset);
+
+      car.localToWorld(mirrorPosition);
+
+      mirrorDirection.copy(mirror.direction);
+
+      mirrorDirection.applyQuaternion(
+        car.quaternion
+      );
+
+      mirrorTarget.copy(mirrorPosition)
+        .add(mirrorDirection);
+
+      mirror.camera.position.copy(
+        mirrorPosition
+      );
+
+      mirror.camera.lookAt(mirrorTarget);
+
+      renderer.setSize(
+        mirror.width,
+        mirror.height,
+        false
+      );
+
+      renderer.render(
+        scene,mirror.camera
+      );
+
+      const c = mirror.context;
+
+      c.save();
+
+      c.translate(mirror.width,0);
+
+      c.scale(-1,1);
+
+      c.drawImage(
+        renderer.domElement,
+        0,0,
+        mirror.width,
+        mirror.height
+      );
+
+      c.restore();
+
+    }
+
+  }finally{
+
+    renderer.setPixelRatio(previousRatio);
+
+    renderer.setSize(
+      previousSize.x,
+      previousSize.y
+    );
+
+    renderer.shadowMap.enabled =
+      previousShadow;
+
+  }
+
+}
+
+// ==========================
 // BOSHQARUV
-// ====================
+// ==========================
 
 let speed = 0;
-
 let heading = 0;
-
 let gear = "D";
-
+let cameraMode = 0;
 let handbrake = false;
 
-let cameraMode = 0;
-
-let steerAngle = 0;
-
-let targetSteer = 0;
-
 let gas = false;
-
 let brake = false;
 
-const wheel = $("wheel");
+let steerAngle = 0;
+let targetSteer = 0;
 
-let steeringPointer = null;
+let penalty = 0;
 
-let previousAngle = 0;
+let exercise = "free";
 
-function pointerAngle(event) {
-
-  const rect =
-    wheel.getBoundingClientRect();
-
-  return Math.atan2(
-
-    event.clientY -
-    rect.top -
-    rect.height / 2,
-
-    event.clientX -
-    rect.left -
-    rect.width / 2
-
-  );
-
-}
-
-wheel.addEventListener(
-  "pointerdown",
-  e => {
-
-    e.preventDefault();
-
-    steeringPointer = e.pointerId;
-
-    wheel.setPointerCapture(
-      e.pointerId
-    );
-
-    previousAngle =
-      pointerAngle(e);
-
-  }
-);
-
-wheel.addEventListener(
-  "pointermove",
-  e => {
-
-    if (
-      e.pointerId !== steeringPointer
-    ) return;
-
-    const angle =
-      pointerAngle(e);
-
-    let delta =
-      angle - previousAngle;
-
-    if (delta > Math.PI) {
-
-      delta -= Math.PI * 2;
-
-    }
-
-    if (delta < -Math.PI) {
-
-      delta += Math.PI * 2;
-
-    }
-
-    targetSteer =
-      THREE.MathUtils.clamp(
-
-        targetSteer +
-        delta * 180 / Math.PI,
-
-        -180,
-        180
-
-      );
-
-    previousAngle = angle;
-
-  }
-);
-
-function releaseWheel(e) {
-
-  if (
-    e.pointerId !== steeringPointer
-  ) return;
-
-  steeringPointer = null;
-
-  targetSteer = 0;
-
-}
-
-wheel.addEventListener(
-  "pointerup",
-  releaseWheel
-);
-
-wheel.addEventListener(
-  "pointercancel",
-  releaseWheel
-);
-
-wheel.addEventListener(
-  "lostpointercapture",
-  releaseWheel
-);
-
-// ====================
-// PEDALLAR
-// ====================
-
-function bindPedal(id, callback) {
-
-  const element = $(id);
-
-  element.addEventListener(
-    "pointerdown",
-    e => {
-
-      e.preventDefault();
-
-      element.setPointerCapture(
-        e.pointerId
-      );
-
-      callback(true);
-
-    }
-  );
-
-  for (const event of [
-
-    "pointerup",
-
-    "pointercancel",
-
-    "lostpointercapture"
-
-  ]) {
-
-    element.addEventListener(
-      event,
-      () => callback(false)
-    );
-
-  }
-
-}
-
-bindPedal(
-  "gas",
-  value => gas = value
-);
-
-bindPedal(
-  "brake",
-  value => brake = value
-);
-
-// ====================
-// XABARLAR
-// ====================
+let paused = false;
 
 let messageTimer;
 
-function notify(text) {
+function notify(text){
 
   $("message").textContent = text;
 
@@ -1339,460 +1459,611 @@ function notify(text) {
 
   clearTimeout(messageTimer);
 
-  messageTimer = setTimeout(() => {
+  messageTimer = setTimeout(()=>{
 
     $("message").style.display = "none";
 
-  }, 1800);
+  },2200);
+}
+
+function addPenalty(points,text){
+
+  penalty += points;
+
+  $("penalty").textContent =
+    "Jarima: "+penalty;
+
+  notify(text+" +"+points+" ball");
 
 }
 
-// ====================
-// UZATMALAR
-// ====================
+// ==========================
+// RUL
+// ==========================
 
-function updateGear() {
+const wheel = $("wheel");
 
-  $("gearDisplay").textContent = gear;
+let steeringPointer = null;
 
-  document.querySelectorAll(
-    "[data-gear]"
-  ).forEach(item => {
+let previousAngle = 0;
 
-    item.classList.toggle(
+function pointerAngle(e){
 
-      "active",
+  const rect =
+    wheel.getBoundingClientRect();
 
-      item.dataset.gear === gear
-
-    );
-
-  });
+  return Math.atan2(
+    e.clientY-rect.top-rect.height/2,
+    e.clientX-rect.left-rect.width/2
+  );
 
 }
 
-document.querySelectorAll(
-  "[data-gear]"
-).forEach(button => {
+wheel.addEventListener("pointerdown",e=>{
 
-  button.onclick = () => {
+  e.preventDefault();
 
-    if (Math.abs(speed) > 0.3) {
+  steeringPointer = e.pointerId;
 
-      notify(
-        "Avval mashinani to‘xtating"
-      );
+  wheel.setPointerCapture(e.pointerId);
 
-      return;
-
-    }
-
-    gear = button.dataset.gear;
-
-    speed = 0;
-
-    updateGear();
-
-  };
+  previousAngle = pointerAngle(e);
 
 });
 
-// ====================
-// QO‘L TORMOZI
-// ====================
+wheel.addEventListener("pointermove",e=>{
 
-$("handbrake").onclick = function() {
+  if(e.pointerId!==steeringPointer)return;
+
+  const angle = pointerAngle(e);
+
+  let delta = angle-previousAngle;
+
+  if(delta>Math.PI)delta-=Math.PI*2;
+
+  if(delta<-Math.PI)delta+=Math.PI*2;
+
+  targetSteer = THREE.MathUtils.clamp(
+    targetSteer+delta*180/Math.PI,
+    -360,360
+  );
+
+  previousAngle = angle;
+
+});
+
+function releaseWheel(e){
+
+  if(e.pointerId!==steeringPointer)return;
+
+  steeringPointer = null;
+
+  targetSteer = 0;
+
+}
+
+for(const event of [
+  "pointerup",
+  "pointercancel",
+  "lostpointercapture"
+]){
+
+  wheel.addEventListener(
+    event,releaseWheel
+  );
+
+}
+
+// ==========================
+// PEDALLAR
+// ==========================
+
+function bindPedal(id,callback){
+
+  const el = $(id);
+
+  el.addEventListener("pointerdown",e=>{
+
+    e.preventDefault();
+
+    el.setPointerCapture(e.pointerId);
+
+    callback(true);
+
+  });
+
+  for(const event of [
+    "pointerup",
+    "pointercancel",
+    "lostpointercapture"
+  ]){
+
+    el.addEventListener(
+      event,()=>callback(false)
+    );
+
+  }
+
+}
+
+bindPedal("gas",v=>gas=v);
+bindPedal("brake",v=>brake=v);
+
+// ==========================
+// UZATMALAR
+// ==========================
+
+function updateGear(){
+
+  $("gearDisplay").textContent = gear;
+
+  document.querySelectorAll("[data-gear]")
+    .forEach(button=>{
+
+      button.classList.toggle(
+        "active",
+        button.dataset.gear===gear
+      );
+
+    });
+
+}
+
+document.querySelectorAll("[data-gear]")
+  .forEach(button=>{
+
+    button.onclick = ()=>{
+
+      if(Math.abs(speed)>.3){
+
+        notify("Avval mashinani to‘xtating");
+
+        return;
+
+      }
+
+      gear = button.dataset.gear;
+
+      speed = 0;
+
+      updateGear();
+
+    };
+
+  });
+
+$("handbrake").onclick = function(){
 
   handbrake = !handbrake;
 
   this.classList.toggle(
-    "active",
-    handbrake
+    "active",handbrake
   );
 
 };
 
-// ====================
-// KAMERALAR
-// ====================
+// ==========================
+// KAMERA
+// ==========================
 
-function updateCameraGlass() {
+function updateCamera(){
 
-  for (const part of glassParts) {
+  const inside = cameraMode===1;
 
-    part.mesh.material =
+  for(const part of glassParts){
 
-      cameraMode === 1
-
-        ? part.transparentMaterial
-
-        : part.originalMaterial;
+    part.mesh.visible = !inside;
 
   }
 
-  cabinLight.visible =
-    cameraMode === 1;
+  cabinLight.visible = inside;
+
+  $("mirrors").style.display =
+    inside?"block":"none";
+
+  camera.fov = inside?72:65;
+
+  camera.updateProjectionMatrix();
 
 }
 
-updateCameraGlass();
+$("cameraBtn").onclick = ()=>{
 
-$("cameraBtn").onclick = () => {
+  cameraMode = (cameraMode+1)%3;
 
-  cameraMode =
-    (cameraMode + 1) % 3;
-
-  updateCameraGlass();
+  updateCamera();
 
   notify([
-
     "Tashqi kamera",
-
     "Haydovchi kamerasi",
-
     "Tepa kamera"
-
   ][cameraMode]);
 
 };
 
-// ====================
-// QAYTA BOSHLASH
-// ====================
+updateCamera();
 
-$("resetBtn").onclick = () => {
+// ==========================
+// MASHG‘ULOTLAR
+// ==========================
+
+const exercises = {
+
+  free:{
+    x:2.2,z:58,h:0,
+    name:"Erkin haydash"
+  },
+
+  parallel:{
+    x:-39,z:52,h:0,
+    name:"Parallel parkovka"
+  },
+
+  garage:{
+    x:-36.4,z:-30,h:Math.PI,
+    name:"Garajga orqaga kirish"
+  },
+
+  snake:{
+    x:35,z:31,h:0,
+    name:"Ilonizi"
+  },
+
+  hill:{
+    x:55,z:51,h:0,
+    name:"Estakada"
+  },
+
+  roundabout:{
+    x:52,z:-25,h:0,
+    name:"Aylanma harakat"
+  },
+
+  traffic:{
+    x:2.2,z:20,h:0,
+    name:"Svetofor va chorraha"
+  }
+
+};
+
+function reset(){
+
+  const start = exercises[exercise];
 
   speed = 0;
-
-  heading = 0;
-
-  targetSteer = 0;
-
-  steerAngle = 0;
-
-  gas = false;
-
-  brake = false;
+  heading = start.h;
 
   gear = "D";
 
-  handbrake = false;
+  gas = false;
+  brake = false;
+  handbrake = true;
 
-  $("handbrake")
-    .classList.remove("active");
+  steerAngle = 0;
+  targetSteer = 0;
+
+  penalty = 0;
+
+  $("penalty").textContent =
+    "Jarima: 0";
+
+  $("handbrake").classList.add("active");
 
   updateGear();
 
   car.position.set(
-    2, 0, 35
+    start.x,
+    terrainHeight(start.x,start.z),
+    start.z
   );
 
-  car.rotation.y = 0;
-
-};
-
-// ====================
-// KLAVIATURA
-// ====================
-
-addEventListener(
-  "keydown",
-  e => {
-
-    if (e.key === "ArrowUp") {
-
-      gas = true;
-
-    }
-
-    if (e.key === "ArrowDown") {
-
-      brake = true;
-
-    }
-
-    if (e.key === "ArrowLeft") {
-
-      targetSteer = -140;
-
-    }
-
-    if (e.key === "ArrowRight") {
-
-      targetSteer = 140;
-
-    }
-
-  }
-);
-
-addEventListener(
-  "keyup",
-  e => {
-
-    if (e.key === "ArrowUp") {
-
-      gas = false;
-
-    }
-
-    if (e.key === "ArrowDown") {
-
-      brake = false;
-
-    }
-
-    if (
-
-      e.key === "ArrowLeft" ||
-
-      e.key === "ArrowRight"
-
-    ) {
-
-      targetSteer = 0;
-
-    }
-
-  }
-);
-
-function releaseControls() {
-
-  gas = false;
-
-  brake = false;
-
-  targetSteer = 0;
-
-  steeringPointer = null;
+  car.rotation.y = heading;
 
 }
 
-addEventListener(
-  "blur",
-  releaseControls
-);
+$("resetBtn").onclick = reset;
+
+$("menuBtn").onclick = ()=>{
+
+  paused = true;
+
+  gas = false;
+  brake = false;
+  speed = 0;
+
+  $("exerciseMenu").style.display =
+    "block";
+
+};
+
+$("closeMenu").onclick = ()=>{
+
+  paused = false;
+
+  $("exerciseMenu").style.display =
+    "none";
+
+};
+
+document.querySelectorAll("[data-exercise]")
+  .forEach(button=>{
+
+    button.onclick = ()=>{
+
+      exercise = button.dataset.exercise;
+
+      reset();
+
+      paused = false;
+
+      $("exerciseMenu").style.display =
+        "none";
+
+      notify(exercises[exercise].name);
+
+    };
+
+  });
+
+// ==========================
+// KLAVIATURA
+// ==========================
+
+addEventListener("keydown",e=>{
+
+  if(e.key==="ArrowUp")gas=true;
+
+  if(e.key==="ArrowDown")brake=true;
+
+  if(e.key==="ArrowLeft")targetSteer=-240;
+
+  if(e.key==="ArrowRight")targetSteer=240;
+
+});
+
+addEventListener("keyup",e=>{
+
+  if(e.key==="ArrowUp")gas=false;
+
+  if(e.key==="ArrowDown")brake=false;
+
+  if(
+    e.key==="ArrowLeft"||
+    e.key==="ArrowRight"
+  )targetSteer=0;
+
+});
+
+function releaseControls(){
+
+  gas = false;
+  brake = false;
+  targetSteer = 0;
+
+}
+
+addEventListener("blur",releaseControls);
 
 document.addEventListener(
   "visibilitychange",
-  () => {
+  ()=>{
 
-    if (document.hidden) {
+    if(document.hidden){
 
       releaseControls();
-
-    }
-
-  }
-);
-
-// ====================
-// HARAKAT FIZIKASI
-// ====================
-
-const clock =
-  new THREE.Clock();
-
-const cameraOffset =
-  new THREE.Vector3();
-
-const cameraTarget =
-  new THREE.Vector3();
-
-const lookTarget =
-  new THREE.Vector3();
-
-const upAxis =
-  new THREE.Vector3(0, 1, 0);
-
-let elapsed = 0;
-
-let lastCollision = -10;
-
-let previousCameraMode = -1;
-
-function animate() {
-
-  requestAnimationFrame(animate);
-
-  const dt =
-    Math.min(clock.getDelta(), 0.05);
-
-  elapsed += dt;
-
-  steerAngle =
-    THREE.MathUtils.lerp(
-
-      steerAngle,
-
-      targetSteer,
-
-      Math.min(1, dt * 12)
-
-    );
-
-  wheel.style.transform =
-    `rotate(${steerAngle}deg)`;
-
-  // GAZ
-
-  if (
-
-    gear === "D" &&
-
-    !handbrake &&
-
-    !brake
-
-  ) {
-
-    if (gas) {
-
-      speed += 3.2 * dt;
-
-    } else if (speed < 0.65) {
-
-      speed += 0.5 * dt;
-
-    }
-
-  }
-
-  if (
-
-    gear === "R" &&
-
-    !handbrake &&
-
-    !brake
-
-  ) {
-
-    if (gas) {
-
-      speed -= 1.8 * dt;
-
-    } else if (speed > -0.5) {
-
-      speed -= 0.4 * dt;
-
-    }
-
-  }
-
-  if (!gas || gear === "N") {
-
-    speed *= Math.pow(0.8, dt);
-
-  }
-
-  if (brake || handbrake) {
-
-    speed *= Math.pow(0.001, dt);
-
-    if (Math.abs(speed) < 0.15) {
 
       speed = 0;
 
     }
 
   }
+);
 
-  if (gear === "P") {
+// ==========================
+// TO‘QNASHUV
+// ==========================
 
-    speed = 0;
+function collisionCheck(x,z){
+
+  if(Math.abs(x)>72||Math.abs(z)>72){
+
+    return true;
 
   }
 
-  speed =
-    THREE.MathUtils.clamp(
-      speed,
-      -3.5,
-      12
-    );
+  const cos = Math.cos(heading);
+  const sin = Math.sin(heading);
 
-  const steer =
-    -steerAngle / 180 * 0.52;
+  const points = [];
 
-  const oldHeading = heading;
+  for(const lx of [-.9,0,.9]){
 
-  heading +=
+    for(const lz of [-2.15,0,2.15]){
 
-    speed / 2.62 *
+      points.push({
 
-    Math.tan(steer) * dt;
+        x:x+lx*cos+lz*sin,
 
-  const oldX =
-    car.position.x;
+        z:z-lx*sin+lz*cos
 
-  const oldZ =
-    car.position.z;
-
-  car.position.x -=
-
-    Math.sin(heading) *
-
-    speed * dt;
-
-  car.position.z -=
-
-    Math.cos(heading) *
-
-    speed * dt;
-
-  car.rotation.y = heading;
-
-  // ====================
-  // TO‘QNASHUVLAR
-  // ====================
-
-  let collision =
-
-    Math.abs(car.position.x) > 47.5 ||
-
-    Math.abs(car.position.z) > 47.5;
-
-  for (const obstacle of obstacles) {
-
-    const dx =
-      obstacle.x - car.position.x;
-
-    const dz =
-      obstacle.z - car.position.z;
-
-    const localX =
-
-      dx * Math.cos(heading) -
-
-      dz * Math.sin(heading);
-
-    const localZ =
-
-      dx * Math.sin(heading) +
-
-      dz * Math.cos(heading);
-
-    if (
-
-      Math.abs(localX) < 1.05 &&
-
-      Math.abs(localZ) < 2.35
-
-    ) {
-
-      collision = true;
-
-      break;
+      });
 
     }
 
   }
 
-  if (collision) {
+  for(const o of obstacles){
+
+    if(o.type==="cone"){
+
+      const dx = o.x-x;
+      const dz = o.z-z;
+
+      const lx = dx*cos-dz*sin;
+      const lz = dx*sin+dz*cos;
+
+      if(
+        Math.abs(lx)<1.12 &&
+        Math.abs(lz)<2.38
+      )return true;
+
+    }
+
+    for(const p of points){
+
+      if(o.type==="box"){
+
+        if(
+          Math.abs(p.x-o.x)<o.w/2 &&
+          Math.abs(p.z-o.z)<o.d/2
+        )return true;
+
+      }
+
+      if(o.type==="circle"){
+
+        if(
+          Math.hypot(p.x-o.x,p.z-o.z)
+          <o.radius
+        )return true;
+
+      }
+
+    }
+
+  }
+
+  return false;
+
+}
+
+// ==========================
+// HARAKAT
+// ==========================
+
+const clock = new THREE.Clock();
+
+const cameraOffset = new THREE.Vector3();
+
+const cameraTarget = new THREE.Vector3();
+
+const lookTarget = new THREE.Vector3();
+
+const upAxis = new THREE.Vector3(0,1,0);
+
+const steeringAxis = new THREE.Vector3(0,0,1);
+
+const steeringRotation = new THREE.Quaternion();
+
+let elapsed = 0;
+
+let lastCollision = -10;
+
+let lastSpeedPenalty = -10;
+
+let lastMirror = -10;
+
+let previousCameraMode = -1;
+
+let activeLight = 0;
+
+function animate(){
+
+  requestAnimationFrame(animate);
+
+  const dt = Math.min(clock.getDelta(),.05);
+
+  if(paused)return;
+
+  elapsed += dt;
+
+  steerAngle = THREE.MathUtils.lerp(
+    steerAngle,targetSteer,
+    Math.min(1,dt*12)
+  );
+
+  wheel.style.transform =
+    `rotate(${steerAngle}deg)`;
+
+  if(steeringModel&&steeringBase){
+
+    steeringRotation.setFromAxisAngle(
+      steeringAxis,
+      -steerAngle*Math.PI/180
+    );
+
+    steeringModel.quaternion
+      .copy(steeringBase)
+      .multiply(steeringRotation);
+
+  }
+
+  // Avtomat uzatma
+
+  if(!handbrake&&!brake){
+
+    if(gear==="D"){
+
+      if(gas)speed+=3.2*dt;
+
+      else if(speed<.65)speed+=.5*dt;
+
+    }
+
+    if(gear==="R"){
+
+      if(gas)speed-=1.8*dt;
+
+      else if(speed>-.5)speed-=.4*dt;
+
+    }
+
+  }
+
+  if(!gas||gear==="N"){
+
+    speed*=Math.pow(.8,dt);
+
+  }
+
+  if(brake||handbrake){
+
+    speed*=Math.pow(.001,dt);
+
+    if(Math.abs(speed)<.15)speed=0;
+
+  }
+
+  if(gear==="P")speed=0;
+
+  speed = THREE.MathUtils.clamp(
+    speed,-3.5,12
+  );
+
+  const oldX = car.position.x;
+  const oldZ = car.position.z;
+  const oldHeading = heading;
+
+  const steer =
+    -steerAngle/360*.55;
+
+  heading +=
+    speed/2.62*Math.tan(steer)*dt;
+
+  car.position.x -=
+    Math.sin(heading)*speed*dt;
+
+  car.position.z -=
+    Math.cos(heading)*speed*dt;
+
+  car.rotation.y = heading;
+
+  if(collisionCheck(
+    car.position.x,
+    car.position.z
+  )){
 
     car.position.x = oldX;
-
     car.position.z = oldZ;
 
     heading = oldHeading;
@@ -1801,10 +2072,10 @@ function animate() {
 
     speed = 0;
 
-    if (elapsed - lastCollision > 2) {
+    if(elapsed-lastCollision>2){
 
-      notify(
-        "⚠️ To‘siqqa tegdingiz"
+      addPenalty(
+        5,"To‘siqqa tegdingiz"
       );
 
       lastCollision = elapsed;
@@ -1813,172 +2084,223 @@ function animate() {
 
   }
 
-  $("speed").textContent =
+  // Estakada balandligi
 
-    Math.round(
-      Math.abs(speed) * 3.6
+  const currentHeight = terrainHeight(
+    car.position.x,
+    car.position.z
+  );
+
+  car.position.y = currentHeight;
+
+  const frontHeight = terrainHeight(
+
+    car.position.x-Math.sin(heading)*1.3,
+
+    car.position.z-Math.cos(heading)*1.3
+
+  );
+
+  const rearHeight = terrainHeight(
+
+    car.position.x+Math.sin(heading)*1.3,
+
+    car.position.z+Math.cos(heading)*1.3
+
+  );
+
+  modelHolder.rotation.x = Math.atan2(
+    frontHeight-rearHeight,2.6
+  );
+
+  // Tezlik
+
+  const kmh = Math.round(
+    Math.abs(speed)*3.6
+  );
+
+  $("speed").textContent = kmh;
+
+  if(
+    kmh>20 &&
+    elapsed-lastSpeedPenalty>8
+  ){
+
+    addPenalty(
+      3,"20 km/soat chegarasidan oshdingiz"
     );
 
-  // ====================
-  // SVETOFOR
-  // ====================
+    lastSpeedPenalty = elapsed;
 
-  const cycle = elapsed % 25;
+  }
 
-  const activeLight =
+  // Svetofor
 
-    cycle < 10 ? 0 :
+  const cycle = elapsed%25;
 
-    cycle < 12 ? 1 : 2;
+  activeLight =
+    cycle<10?0:
+    cycle<12?1:2;
 
-  lights.forEach((lamp, i) => {
+  for(const lamps of trafficLights){
 
-    lamp.material.emissiveIntensity =
+    lamps.forEach((lamp,i)=>{
 
-      i === activeLight ? 3 : 0;
+      lamp.material.emissiveIntensity =
+        i===activeLight?3:0;
 
-  });
+    });
 
-  // ====================
-  // KAMERA KOORDINATALARI
-  // ====================
+  }
 
-  if (cameraMode === 0) {
+  // Qizil chiroqda stop chizig‘i
+
+  if(activeLight===0){
+
+    if(
+      oldZ>12 &&
+      car.position.z<=12 &&
+      Math.abs(car.position.x)<4.5
+    ){
+
+      addPenalty(
+        10,"Qizil chiroqda o‘tdingiz"
+      );
+
+    }
+
+    if(
+      oldZ<-12 &&
+      car.position.z>=-12 &&
+      Math.abs(car.position.x)<4.5
+    ){
+
+      addPenalty(
+        10,"Qizil chiroqda o‘tdingiz"
+      );
+
+    }
+
+  }
+
+  // Kameralar
+
+  if(cameraMode===0){
+
+    cameraOffset.set(0,3.5,7.5);
+
+  }else if(cameraMode===1){
 
     cameraOffset.set(
-      0, 3.5, 7.5
+      -.38,1.16,.12
     );
 
-  } else if (cameraMode === 1) {
+  }else{
 
-    // HAYDOVCHI O‘RINDIG‘I
-
-    cameraOffset.set(
-      -0.38, 1.30, 0.35
-    );
-
-  } else {
-
-    cameraOffset.set(
-      0, 23, 0.01
-    );
+    cameraOffset.set(0,24,.01);
 
   }
 
   cameraOffset.applyAxisAngle(
-    upAxis,
-    heading
+    upAxis,heading
   );
 
-  cameraTarget.copy(
-    car.position
-  ).add(cameraOffset);
+  cameraTarget.copy(car.position)
+    .add(cameraOffset);
 
-  if (
+  if(
+    cameraMode===1 ||
+    previousCameraMode!==cameraMode
+  ){
 
-    cameraMode === 1 ||
+    camera.position.copy(cameraTarget);
 
-    previousCameraMode !== cameraMode
-
-  ) {
-
-    camera.position.copy(
-      cameraTarget
-    );
-
-  } else {
+  }else{
 
     camera.position.lerp(
-
       cameraTarget,
-
-      Math.min(1, dt * 8)
-
+      Math.min(1,dt*8)
     );
 
   }
 
   previousCameraMode = cameraMode;
 
-  if (cameraMode === 1) {
+  if(cameraMode===1){
 
     lookTarget.set(
 
-      car.position.x -
-      Math.sin(heading) * 25,
+      camera.position.x-
+      Math.sin(heading)*25,
 
-      1.30,
+      camera.position.y-.6,
 
-      car.position.z -
-      Math.cos(heading) * 25
+      camera.position.z-
+      Math.cos(heading)*25
 
     );
 
-  } else {
+  }else{
 
     lookTarget.set(
-
       car.position.x,
-
-      0.8,
-
+      car.position.y+.8,
       car.position.z
-
     );
 
   }
 
   camera.lookAt(lookTarget);
 
-  renderer.render(
-    scene,
-    camera
-  );
+  // Ko‘zgular 10 FPS
+
+  if(
+    cameraMode===1 &&
+    elapsed-lastMirror>.1
+  ){
+
+    renderMirrors();
+
+    lastMirror = elapsed;
+
+  }
+
+  renderer.render(scene,camera);
 
 }
 
-// ====================
+// ==========================
 // EKRAN O‘LCHAMI
-// ====================
+// ==========================
 
-addEventListener(
-  "resize",
-  () => {
+addEventListener("resize",()=>{
 
-    camera.aspect =
-      innerWidth / innerHeight;
+  camera.aspect =
+    innerWidth/innerHeight;
 
-    camera.updateProjectionMatrix();
+  camera.updateProjectionMatrix();
 
-    renderer.setSize(
-      innerWidth,
-      innerHeight
-    );
+  renderer.setSize(
+    innerWidth,innerHeight
+  );
 
-  }
-);
+});
 
-// ====================
+// ==========================
 // ISHGA TUSHIRISH
-// ====================
+// ==========================
 
-clearTimeout(loadTimeout);
+reset();
+
+clearTimeout(timeout);
 
 $("loading").style.display = "none";
 
 animate();
 
-if (glassParts.length === 0) {
+}catch(error){
 
-  notify(
-    "Oyna detallari aniqlanmadi"
-  );
-
-}
-
-} catch (error) {
-
-  clearTimeout(loadTimeout);
+  clearTimeout(timeout);
 
   console.error(error);
 
@@ -1987,6 +2309,5 @@ if (glassParts.length === 0) {
 }
 
 </script>
-
 </body>
 </html>
