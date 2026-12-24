@@ -356,6 +356,62 @@ button:active {
     0%
   </small>
 </div>
+<script type="module">
+
+import { GLTFLoader } from
+"three/addons/loaders/GLTFLoader.js";
+
+const originalLoad = GLTFLoader.prototype.load;
+
+GLTFLoader.prototype.load = function(
+  url, onLoad, onProgress, onError
+) {
+
+  return originalLoad.call(
+    this,
+    url,
+    function(gltf) {
+
+      gltf.scene.traverse(obj => {
+
+        if (!obj.isMesh) return;
+
+        const name = obj.name.toLowerCase();
+
+        if (
+          name.includes("windscreen_ok_glass") ||
+          (
+            name.includes("door_") &&
+            name.includes("glass")
+          )
+        ) {
+
+          obj.material = obj.material.clone();
+
+          obj.material.color.setHex(0xcceeff);
+          obj.material.map = null;
+          obj.material.transparent = true;
+          obj.material.opacity = 0.08;
+          obj.material.depthWrite = false;
+          obj.material.metalness = 0;
+          obj.material.roughness = 0.1;
+          obj.material.needsUpdate = true;
+
+          obj.castShadow = false;
+          obj.receiveShadow = false;
+
+        }
+
+      });
+
+      onLoad(gltf);
+
+    },
+    onProgress,
+    onError
+  );
+
+};
 
 <script type="module">
 
@@ -1224,62 +1280,6 @@ animate();
     .style.display = "none";
 
 }
-<script type="module">
-
-import { GLTFLoader } from
-"three/addons/loaders/GLTFLoader.js";
-
-const originalLoad = GLTFLoader.prototype.load;
-
-GLTFLoader.prototype.load = function(
-  url, onLoad, onProgress, onError
-) {
-
-  return originalLoad.call(
-    this,
-    url,
-    function(gltf) {
-
-      gltf.scene.traverse(obj => {
-
-        if (!obj.isMesh) return;
-
-        const name = obj.name.toLowerCase();
-
-        if (
-          name.includes("windscreen_ok_glass") ||
-          (
-            name.includes("door_") &&
-            name.includes("glass")
-          )
-        ) {
-
-          obj.material = obj.material.clone();
-
-          obj.material.color.setHex(0xcceeff);
-          obj.material.map = null;
-          obj.material.transparent = true;
-          obj.material.opacity = 0.08;
-          obj.material.depthWrite = false;
-          obj.material.metalness = 0;
-          obj.material.roughness = 0.1;
-          obj.material.needsUpdate = true;
-
-          obj.castShadow = false;
-          obj.receiveShadow = false;
-
-        }
-
-      });
-
-      onLoad(gltf);
-
-    },
-    onProgress,
-    onError
-  );
-
-};
 
 </script>
 </script>
