@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>SmartPrava AI — 3D Avtodrom</title>
+<title>SmartPrava AI — Avtodrom V2</title>
 
 <style>
 * {
@@ -15,13 +15,27 @@ body {
   margin: 0;
   overflow: hidden;
   background: #101827;
-  font-family: Arial, sans-serif;
   color: white;
+  font-family: Arial, sans-serif;
   touch-action: none;
+  user-select: none;
 }
 
 canvas {
   display: block;
+}
+
+button {
+  color: white;
+  background: #182230e8;
+  border: 1px solid #ffffff40;
+  border-radius: 12px;
+  font-weight: bold;
+  touch-action: none;
+}
+
+button:active {
+  background: #0284c7;
 }
 
 .header {
@@ -31,189 +45,368 @@ canvas {
   right: 12px;
   display: flex;
   justify-content: space-between;
-  align-items: center;
-}
-
-.panel {
-  background: #101827dd;
-  padding: 12px;
-  border-radius: 14px;
-  border: 1px solid #ffffff33;
+  align-items: flex-start;
 }
 
 .brand {
+  padding: 12px;
+  background: #101827e8;
+  border-radius: 12px;
+}
+
+.brand strong {
   color: #38bdf8;
   font-size: 17px;
-  font-weight: bold;
 }
 
-button {
-  border: 1px solid #ffffff44;
-  background: #182338dd;
-  color: white;
-  border-radius: 15px;
-  padding: 12px;
-  font-size: 16px;
-  touch-action: none;
-  user-select: none;
+.brand small {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
 }
 
-button:active {
-  background: #0284c7;
+.top-buttons {
+  display: flex;
+  gap: 6px;
 }
 
-.speed {
+.top-buttons button {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+}
+
+.dashboard {
   position: absolute;
-  top: 85px;
+  top: 88px;
   left: 12px;
-  min-width: 110px;
+  padding: 12px;
+  min-width: 105px;
+  background: #101827e8;
+  border-radius: 15px;
   text-align: center;
 }
 
 #speed {
-  font-size: 36px;
+  font-size: 38px;
   font-weight: bold;
+}
+
+#gearDisplay {
+  color: #38bdf8;
+  font-size: 22px;
+  font-weight: bold;
+  margin-top: 5px;
 }
 
 .controls {
   position: absolute;
-  bottom: 25px;
-  left: 15px;
-  right: 15px;
+  bottom: 20px;
+  left: 12px;
+  right: 12px;
   display: flex;
-  align-items: flex-end;
   justify-content: space-between;
+  align-items: flex-end;
 }
 
-.steering {
-  display: flex;
-  gap: 10px;
+#wheel {
+  width: 135px;
+  height: 135px;
+  touch-action: none;
+  filter: drop-shadow(0 4px 5px #0008);
 }
 
-.steering button {
-  width: 66px;
-  height: 76px;
-  font-size: 32px;
+#wheel svg {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .pedals {
   display: flex;
-  gap: 10px;
+  gap: 12px;
+  align-items: flex-end;
 }
 
-.pedals button {
-  width: 65px;
-  height: 100px;
-  font-weight: bold;
-}
-
-#gas {
-  background: #15803ddd;
+.pedal {
+  border: 3px solid #68717c;
+  background: linear-gradient(
+    90deg,
+    #20252a,
+    #505861,
+    #20252a
+  );
+  border-radius: 10px;
+  color: white;
+  font-size: 11px;
+  letter-spacing: 1px;
 }
 
 #brake {
-  background: #b91c1cdd;
+  width: 65px;
+  height: 88px;
+}
+
+#gas {
+  width: 49px;
+  height: 115px;
+}
+
+.pedal:active {
+  transform: scale(0.94);
+  background: #777;
+}
+
+.grip {
+  display: block;
+  margin: 8px;
+  height: 40px;
+  background: repeating-linear-gradient(
+    0deg,
+    #111 0px,
+    #111 4px,
+    #747b83 5px,
+    #747b83 8px
+  );
+  border-radius: 4px;
 }
 
 .gears {
   position: absolute;
-  bottom: 145px;
-  right: 15px;
+  right: 12px;
+  bottom: 155px;
   display: flex;
   gap: 5px;
+  padding: 7px;
+  background: #101827dd;
+  border-radius: 14px;
 }
 
 .gears button {
-  width: 45px;
-  font-weight: bold;
+  width: 37px;
+  height: 42px;
+  font-size: 17px;
 }
 
 .gears .active {
   background: #0284c7;
+  border-color: #38bdf8;
+}
+
+#handbrake {
+  position: absolute;
+  right: 12px;
+  bottom: 220px;
+  padding: 10px;
+  font-size: 12px;
+}
+
+#handbrake.active {
+  background: #b91c1c;
 }
 
 #loading {
   position: absolute;
-  top: 45%;
-  width: 100%;
+  inset: 0;
+  background: #101827;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 100;
+  padding: 25px;
   text-align: center;
-  pointer-events: none;
 }
 
-#reset {
+.loader {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #ffffff22;
+  border-top-color: #38bdf8;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+#message {
   position: absolute;
-  top: 165px;
-  left: 12px;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 65px;
+  background: #101827dd;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  display: none;
+  text-align: center;
+}
+
+@media (orientation: landscape) {
+  #wheel {
+    width: 145px;
+    height: 145px;
+  }
+
+  .dashboard {
+    top: 80px;
+  }
 }
 </style>
-</head>
 
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+</head>
 <body>
 
 <div class="header">
-  <div class="panel">
-    <div class="brand">SMARTPRAVA AI</div>
-    <small>3D AVTODROM · COBALT</small>
+  <div class="brand">
+    <strong>SMARTPRAVA AI</strong>
+    <small>3D AVTODROM V2.0 · COBALT LTZ</small>
   </div>
 
-  <button id="camera">📷</button>
+  <div class="top-buttons">
+    <button id="cameraBtn">📷</button>
+    <button id="resetBtn">↻</button>
+  </div>
 </div>
 
-<div class="speed panel">
+<div class="dashboard">
   <div id="speed">0</div>
   <small>km/soat</small>
+  <div id="gearDisplay">D</div>
 </div>
 
-<button id="reset">↻</button>
+<div id="message"></div>
+
+<button id="handbrake">Ⓟ QO‘L TORMOZI</button>
 
 <div class="gears">
-  <button id="gearP">P</button>
-  <button id="gearR">R</button>
-  <button id="gearN">N</button>
-  <button id="gearD" class="active">D</button>
+  <button data-gear="P">P</button>
+  <button data-gear="R">R</button>
+  <button data-gear="N">N</button>
+  <button data-gear="D" class="active">D</button>
 </div>
 
 <div class="controls">
-  <div class="steering">
-    <button id="left">◀</button>
-    <button id="right">▶</button>
+
+  <div id="wheel">
+    <svg viewBox="0 0 160 160">
+      <circle cx="80" cy="80" r="68"
+        fill="#14171b"
+        stroke="#42464c"
+        stroke-width="15"/>
+
+      <circle cx="80" cy="80" r="56"
+        fill="#00000000"
+        stroke="#070809"
+        stroke-width="6"/>
+
+      <path d="M15 65 L65 70 L95 70 L145 65
+               L145 88 L96 90 L90 143
+               L70 143 L64 90 L15 88 Z"
+        fill="#33383e"
+        stroke="#17191d"
+        stroke-width="3"/>
+
+      <circle cx="80" cy="80" r="28"
+        fill="#202329"
+        stroke="#50555c"
+        stroke-width="2"/>
+
+      <path d="M61 75 H74 V69 H86 V75 H99
+               V85 H86 V91 H74 V85 H61 Z"
+        fill="#d9b85b"
+        stroke="#eeeeee"
+        stroke-width="1.5"/>
+    </svg>
   </div>
 
   <div class="pedals">
-    <button id="brake">TORMOZ</button>
-    <button id="gas">GAZ</button>
+    <button class="pedal" id="brake">
+      <span class="grip"></span>
+      TORMOZ
+    </button>
+
+    <button class="pedal" id="gas">
+      <span class="grip"></span>
+      GAZ
+    </button>
   </div>
+
 </div>
 
-<div id="loading">Avtodrom yuklanmoqda...</div>
+<div id="loading">
+  <div class="loader"></div>
+  <strong id="loadingText">
+    Cobalt LTZ yuklanmoqda...
+  </strong>
+  <small id="progress" style="margin-top:12px">
+    0%
+  </small>
+</div>
 
 <script type="module">
 
+import * as THREE from "three";
+
+import { GLTFLoader } from
+"three/addons/loaders/GLTFLoader.js";
+
+import { DRACOLoader } from
+"three/addons/loaders/DRACOLoader.js";
+
 try {
 
-const THREE = await import(
-  "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-);
-
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9ed5f5);
-scene.fog = new THREE.Fog(0x9ed5f5, 90, 200);
+
+scene.background = new THREE.Color(0xa9d9f5);
+
+scene.fog = new THREE.Fog(
+  0xa9d9f5, 100, 250
+);
 
 const camera = new THREE.PerspectiveCamera(
   65,
   innerWidth / innerHeight,
-  0.1,
-  300
+  0.05,
+  400
 );
 
 const renderer = new THREE.WebGLRenderer({
-  antialias: true
+  antialias: true,
+  powerPreference: "high-performance"
 });
 
-renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(
   Math.min(devicePixelRatio, 1.5)
 );
+
+renderer.setSize(innerWidth, innerHeight);
+
+renderer.shadowMap.enabled = true;
+
+renderer.shadowMap.type =
+  THREE.PCFSoftShadowMap;
+
+renderer.outputColorSpace =
+  THREE.SRGBColorSpace;
+
+renderer.toneMapping =
+  THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure = 1.15;
 
 document.body.prepend(renderer.domElement);
 
@@ -221,198 +414,418 @@ document.body.prepend(renderer.domElement);
 
 scene.add(
   new THREE.HemisphereLight(
-    0xffffff,
-    0x526341,
-    2.5
+    0xffffff, 0x65714e, 2.2
   )
 );
 
 const sun = new THREE.DirectionalLight(
-  0xffffff, 2
+  0xffffff, 3
 );
 
-sun.position.set(30, 50, 20);
+sun.position.set(30, 50, 25);
+
+sun.castShadow = true;
+
+sun.shadow.mapSize.set(1024, 1024);
+
+sun.shadow.camera.left = -60;
+sun.shadow.camera.right = 60;
+sun.shadow.camera.top = 60;
+sun.shadow.camera.bottom = -60;
+
+sun.shadow.camera.far = 180;
+
+sun.shadow.bias = -0.0003;
+
 scene.add(sun);
 
-// YER
+// OBYEKTLAR
 
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(240, 240),
-  new THREE.MeshStandardMaterial({
-    color: 0x537d38
-  })
-);
-
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
-
-// ASFALT
-
-const asphalt = new THREE.Mesh(
-  new THREE.PlaneGeometry(100, 100),
-  new THREE.MeshStandardMaterial({
-    color: 0x41454b
-  })
-);
-
-asphalt.rotation.x = -Math.PI / 2;
-asphalt.position.y = 0.02;
-scene.add(asphalt);
-
-function box(w, h, d, color, x, y, z, parent = scene) {
+function box(
+  w, h, d, color, x, y, z,
+  parent = scene
+) {
 
   const mesh = new THREE.Mesh(
     new THREE.BoxGeometry(w, h, d),
     new THREE.MeshStandardMaterial({
-      color: color
+      color
     })
   );
 
   mesh.position.set(x, y, z);
+
+  mesh.receiveShadow = true;
+
   parent.add(mesh);
 
   return mesh;
 }
 
-// YO‘L CHIZIQLARI
+// YER
 
-for (let z = -45; z <= 45; z += 6) {
-  box(0.15, 0.025, 3, 0xffffff, 0, 0.04, z);
+box(
+  250, 0.2, 250,
+  0x668d42, 0, -0.12, 0
+);
+
+// ASFALT
+
+const asphaltCanvas =
+  document.createElement("canvas");
+
+asphaltCanvas.width = 256;
+asphaltCanvas.height = 256;
+
+const ctx =
+  asphaltCanvas.getContext("2d");
+
+ctx.fillStyle = "#48494b";
+ctx.fillRect(0, 0, 256, 256);
+
+for (let i = 0; i < 18000; i++) {
+
+  const c =
+    55 + Math.floor(Math.random() * 35);
+
+  ctx.fillStyle = `rgb(${c},${c},${c})`;
+
+  ctx.fillRect(
+    Math.random() * 256,
+    Math.random() * 256,
+    1, 1
+  );
 }
 
-box(0.15, 0.025, 94, 0xffffff, -4, 0.04, 0);
-box(0.15, 0.025, 94, 0xffffff, 4, 0.04, 0);
+const asphaltTexture =
+  new THREE.CanvasTexture(asphaltCanvas);
 
-// AVTODROM CHEGARALARI
+asphaltTexture.wrapS =
+asphaltTexture.wrapT =
+  THREE.RepeatWrapping;
 
-box(100, 0.4, 0.3, 0xffffff, 0, 0.2, -50);
-box(100, 0.4, 0.3, 0xffffff, 0, 0.2, 50);
-box(0.3, 0.4, 100, 0xffffff, -50, 0.2, 0);
-box(0.3, 0.4, 100, 0xffffff, 50, 0.2, 0);
+asphaltTexture.repeat.set(65, 65);
+
+asphaltTexture.colorSpace =
+  THREE.SRGBColorSpace;
+
+const asphalt = new THREE.Mesh(
+  new THREE.PlaneGeometry(100, 100),
+  new THREE.MeshStandardMaterial({
+    map: asphaltTexture,
+    roughness: 1
+  })
+);
+
+asphalt.rotation.x = -Math.PI / 2;
+asphalt.position.y = 0.01;
+asphalt.receiveShadow = true;
+
+scene.add(asphalt);
+
+// YO‘L CHIZIQLARI
+
+function line(w, d, x, z, color = 0xffffff) {
+  return box(w, 0.015, d, color, x, 0.025, z);
+}
+
+for (let z = -45; z <= 45; z += 6) {
+  line(0.13, 3, 0, z);
+}
+
+line(0.15, 94, -4, 0);
+line(0.15, 94, 4, 0);
+
+// CHEGARALAR
+
+for (let i = -50; i < 50; i += 2) {
+
+  const color =
+    Math.round(i / 2) % 2 === 0
+      ? 0xffffff
+      : 0x252525;
+
+  box(2, 0.2, 0.3, color, i + 1, 0.1, -50);
+  box(2, 0.2, 0.3, color, i + 1, 0.1, 50);
+
+  box(0.3, 0.2, 2, color, -50, 0.1, i + 1);
+  box(0.3, 0.2, 2, color, 50, 0.1, i + 1);
+}
 
 // KONUSLAR
+
+const obstacles = [];
 
 function cone(x, z) {
 
   const mesh = new THREE.Mesh(
-    new THREE.ConeGeometry(0.25, 0.65, 12),
+    new THREE.ConeGeometry(0.23, 0.65, 16),
     new THREE.MeshStandardMaterial({
-      color: 0xff6500
+      color: 0xff6600
     })
   );
 
   mesh.position.set(x, 0.35, z);
+  mesh.castShadow = true;
+
   scene.add(mesh);
 
-  box(0.5, 0.08, 0.5, 0x222222, x, 0.06, z);
+  box(0.48, 0.06, 0.48,
+    0x222222, x, 0.04, z);
+
+  obstacles.push({x, z});
 }
 
 for (let i = 0; i < 9; i++) {
-  cone(15 + Math.sin(i * 1.4) * 1.5, -25 + i * 6);
+  cone(15, -25 + i * 5);
 }
 
 // PARKOVKA
 
-for (let i = 0; i < 5; i++) {
-  box(5, 0.025, 0.12, 0xffffff, -22, 0.04, -12 + i * 3);
+for (let i = 0; i < 6; i++) {
+  line(5.5, 0.12, -23, -15 + i * 3);
 }
 
-box(0.12, 0.025, 12, 0xffffff, -24.5, 0.04, -6);
+line(0.12, 15, -25.75, -7.5);
 
-// PIYODALAR O‘TISH JOYI
+// ZEBRA
 
-for (let i = 0; i < 8; i++) {
-  box(0.65, 0.025, 3, 0xffffff, -3.5 + i, 0.04, -30);
+for (let i = 0; i < 10; i++) {
+  line(0.45, 3, -3.6 + i * 0.8, -30);
 }
 
-// COBALT MODELI
+// SVETOFOR
+
+box(0.15, 3, 0.15,
+  0x555555, 5, 1.5, -26);
+
+box(0.45, 1.15, 0.35,
+  0x151515, 5, 3.1, -26);
+
+const lights = [];
+
+for (let i = 0; i < 3; i++) {
+
+  const color =
+    [0xff0000, 0xffcc00, 0x00ff00][i];
+
+  const material =
+    new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: 0
+    });
+
+  const lamp = new THREE.Mesh(
+    new THREE.SphereGeometry(0.14, 12, 12),
+    material
+  );
+
+  lamp.position.set(
+    5, 3.48 - i * 0.38, -25.8
+  );
+
+  scene.add(lamp);
+
+  lights.push(lamp);
+}
+
+// COBALT
 
 const car = new THREE.Group();
+
+car.position.set(2, 0, 35);
+
 scene.add(car);
 
-box(1.8, 0.65, 4.5, 0xf5f5f5, 0, 0.65, 0, car);
-box(1.65, 0.65, 2.15, 0xffffff, 0, 1.25, 0.15, car);
+const modelHolder = new THREE.Group();
 
-// OYNALAR
+car.add(modelHolder);
 
-box(1.48, 0.48, 0.06, 0x263d52, 0, 1.28, -0.95, car);
-box(1.48, 0.48, 0.06, 0x263d52, 0, 1.28, 1.25, car);
+const draco = new DRACOLoader();
 
-box(0.04, 0.42, 1.85, 0x263d52, -0.84, 1.28, 0.15, car);
-box(0.04, 0.42, 1.85, 0x263d52, 0.84, 1.28, 0.15, car);
+draco.setDecoderPath(
+  "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/"
+);
 
-// FARALAR
+const loader = new GLTFLoader();
 
-for (const x of [-0.65, 0.65]) {
+loader.setDRACOLoader(draco);
 
-  box(0.4, 0.2, 0.07, 0xfff4c4, x, 0.7, -2.27, car);
+let model;
 
-  box(0.4, 0.2, 0.07, 0xff2222, x, 0.7, 2.27, car);
-}
+const MODEL_ROTATION = 0;
 
-box(1.1, 0.2, 0.08, 0x222222, 0, 0.55, -2.27, car);
+await new Promise((resolve, reject) => {
 
-// KO‘ZGULAR
+  loader.load(
 
-box(0.23, 0.15, 0.28, 0xffffff, -1.02, 1.1, -0.65, car);
-box(0.23, 0.15, 0.28, 0xffffff, 1.02, 1.1, -0.65, car);
+    "./cobalt.glb",
 
-// G‘ILDIRAKLAR
+    gltf => {
 
-const wheels = [];
-const frontWheels = [];
+      model = gltf.scene;
 
-for (const x of [-0.94, 0.94]) {
+      modelHolder.add(model);
 
-  for (const z of [-1.4, 1.4]) {
+      model.rotation.y = MODEL_ROTATION;
 
-    const pivot = new THREE.Group();
+      model.updateMatrixWorld(true);
 
-    pivot.position.set(x, 0.35, z);
-    car.add(pivot);
+      let bounds =
+        new THREE.Box3().setFromObject(model);
 
-    const wheel = new THREE.Mesh(
-      new THREE.CylinderGeometry(
-        0.35, 0.35, 0.24, 24
-      ),
-      new THREE.MeshStandardMaterial({
-        color: 0x171717
-      })
-    );
+      const size =
+        bounds.getSize(new THREE.Vector3());
 
-    wheel.rotation.z = Math.PI / 2;
-    pivot.add(wheel);
+      const scale =
+        4.48 / Math.max(size.x, size.z);
 
-    wheels.push(wheel);
+      model.scale.multiplyScalar(scale);
 
-    if (z < 0) frontWheels.push(pivot);
-  }
-}
+      model.updateMatrixWorld(true);
 
-car.position.set(0, 0, 35);
+      bounds =
+        new THREE.Box3().setFromObject(model);
+
+      const center =
+        bounds.getCenter(new THREE.Vector3());
+
+      model.position.x -= center.x;
+      model.position.z -= center.z;
+      model.position.y -= bounds.min.y;
+
+      model.traverse(obj => {
+
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+
+      });
+
+      resolve();
+
+    },
+
+    event => {
+
+      if (event.total > 0) {
+
+        const percent = Math.round(
+          event.loaded / event.total * 100
+        );
+
+        document.getElementById("progress")
+          .textContent = percent + "%";
+
+      } else {
+
+        document.getElementById("progress")
+          .textContent =
+          (event.loaded / 1048576)
+            .toFixed(1) + " MB";
+
+      }
+    },
+
+    reject
+
+  );
+
+});
 
 // BOSHQARUV
 
 let speed = 0;
 let heading = 0;
 let gear = "D";
+let handbrake = false;
 let cameraMode = 0;
 
-const keys = {
-  left: false,
-  right: false,
-  gas: false,
-  brake: false
-};
+let steerAngle = 0;
+let targetSteer = 0;
 
-function bindButton(id, key) {
+let gas = false;
+let brake = false;
 
-  const button = document.getElementById(id);
+const wheel =
+  document.getElementById("wheel");
 
-  button.addEventListener("pointerdown", e => {
+let steeringPointer = null;
+let previousAngle = 0;
+
+function pointerAngle(event) {
+
+  const rect = wheel.getBoundingClientRect();
+
+  return Math.atan2(
+    event.clientY - rect.top - rect.height / 2,
+    event.clientX - rect.left - rect.width / 2
+  );
+}
+
+wheel.addEventListener("pointerdown", e => {
+
+  e.preventDefault();
+
+  steeringPointer = e.pointerId;
+
+  wheel.setPointerCapture(e.pointerId);
+
+  previousAngle = pointerAngle(e);
+
+});
+
+wheel.addEventListener("pointermove", e => {
+
+  if (e.pointerId !== steeringPointer) return;
+
+  const angle = pointerAngle(e);
+
+  let delta = angle - previousAngle;
+
+  if (delta > Math.PI) delta -= Math.PI * 2;
+  if (delta < -Math.PI) delta += Math.PI * 2;
+
+  targetSteer = THREE.MathUtils.clamp(
+    targetSteer + delta * 180 / Math.PI,
+    -180,
+    180
+  );
+
+  previousAngle = angle;
+
+});
+
+function releaseWheel(e) {
+
+  if (e.pointerId !== steeringPointer) return;
+
+  steeringPointer = null;
+
+  targetSteer = 0;
+}
+
+wheel.addEventListener("pointerup", releaseWheel);
+wheel.addEventListener("pointercancel", releaseWheel);
+wheel.addEventListener("lostpointercapture", releaseWheel);
+
+// PEDALLAR
+
+function bindPedal(id, callback) {
+
+  const element =
+    document.getElementById(id);
+
+  element.addEventListener("pointerdown", e => {
+
     e.preventDefault();
-    button.setPointerCapture(e.pointerId);
-    keys[key] = true;
+
+    element.setPointerCapture(e.pointerId);
+
+    callback(true);
+
   });
 
   for (const event of [
@@ -420,76 +833,168 @@ function bindButton(id, key) {
     "pointercancel",
     "lostpointercapture"
   ]) {
-    button.addEventListener(event, () => {
-      keys[key] = false;
-    });
+
+    element.addEventListener(
+      event, () => callback(false)
+    );
+
   }
 }
 
-bindButton("left", "left");
-bindButton("right", "right");
-bindButton("gas", "gas");
-bindButton("brake", "brake");
+bindPedal("gas", value => gas = value);
 
-const keyboard = {
-  ArrowUp: "gas",
-  ArrowDown: "brake",
-  ArrowLeft: "left",
-  ArrowRight: "right",
-  w: "gas",
-  s: "brake",
-  a: "left",
-  d: "right"
-};
+bindPedal("brake", value => brake = value);
 
-addEventListener("keydown", e => {
-  if (keyboard[e.key]) {
-    e.preventDefault();
-    keys[keyboard[e.key]] = true;
-  }
-});
+// XABAR
 
-addEventListener("keyup", e => {
-  if (keyboard[e.key]) {
-    keys[keyboard[e.key]] = false;
-  }
-});
+let messageTimer;
 
-addEventListener("blur", () => {
-  Object.keys(keys).forEach(k => keys[k] = false);
-});
+function notify(text) {
+
+  const element =
+    document.getElementById("message");
+
+  element.textContent = text;
+  element.style.display = "block";
+
+  clearTimeout(messageTimer);
+
+  messageTimer = setTimeout(() => {
+    element.style.display = "none";
+  }, 1800);
+}
 
 // UZATMALAR
 
-for (const g of ["P", "R", "N", "D"]) {
+document.querySelectorAll("[data-gear]")
+.forEach(button => {
 
-  document.getElementById("gear" + g).onclick = () => {
+  button.onclick = () => {
 
-    if (Math.abs(speed) > 0.5) return;
-
-    gear = g;
-
-    for (const item of ["P", "R", "N", "D"]) {
-      document.getElementById("gear" + item)
-        .classList.toggle("active", item === g);
+    if (Math.abs(speed) > 0.3) {
+      notify("Avval mashinani to‘xtating");
+      return;
     }
-  };
-}
 
-document.getElementById("camera").onclick = () => {
-  cameraMode = (cameraMode + 1) % 3;
+    gear = button.dataset.gear;
+
+    speed = 0;
+
+    document.getElementById("gearDisplay")
+      .textContent = gear;
+
+    document.querySelectorAll("[data-gear]")
+    .forEach(item => {
+
+      item.classList.toggle(
+        "active",
+        item.dataset.gear === gear
+      );
+
+    });
+
+  };
+
+});
+
+// QO‘L TORMOZI
+
+document.getElementById("handbrake")
+.onclick = function() {
+
+  handbrake = !handbrake;
+
+  this.classList.toggle(
+    "active", handbrake
+  );
+
 };
 
-document.getElementById("reset").onclick = () => {
+// KAMERA
+
+document.getElementById("cameraBtn")
+.onclick = () => {
+
+  cameraMode = (cameraMode + 1) % 3;
+
+  notify([
+    "Tashqi kamera",
+    "Haydovchi kamerasi",
+    "Tepa kamera"
+  ][cameraMode]);
+
+};
+
+// QAYTA BOSHLASH
+
+document.getElementById("resetBtn")
+.onclick = () => {
+
   speed = 0;
   heading = 0;
-  car.position.set(0, 0, 35);
+
+  targetSteer = 0;
+  steerAngle = 0;
+
+  gas = false;
+  brake = false;
+
+  car.position.set(2, 0, 35);
+
   car.rotation.y = 0;
+
 };
+
+// KLAVIATURA
+
+addEventListener("keydown", e => {
+
+  if (e.key === "ArrowUp") gas = true;
+
+  if (e.key === "ArrowDown") brake = true;
+
+  if (e.key === "ArrowLeft") targetSteer = -140;
+
+  if (e.key === "ArrowRight") targetSteer = 140;
+
+});
+
+addEventListener("keyup", e => {
+
+  if (e.key === "ArrowUp") gas = false;
+
+  if (e.key === "ArrowDown") brake = false;
+
+  if (
+    e.key === "ArrowLeft" ||
+    e.key === "ArrowRight"
+  ) targetSteer = 0;
+
+});
+
+addEventListener("blur", () => {
+
+  gas = false;
+  brake = false;
+  targetSteer = 0;
+
+});
 
 // HARAKAT
 
 const clock = new THREE.Clock();
+
+const cameraOffset = new THREE.Vector3();
+
+const cameraTarget = new THREE.Vector3();
+
+const lookTarget = new THREE.Vector3();
+
+const upAxis = new THREE.Vector3(0, 1, 0);
+
+let elapsed = 0;
+
+let lastCollision = -10;
 
 function animate() {
 
@@ -497,131 +1002,227 @@ function animate() {
 
   const dt = Math.min(clock.getDelta(), 0.05);
 
-  if (keys.gas && gear === "D") {
-    speed += 3.5 * dt;
+  elapsed += dt;
+
+  steerAngle = THREE.MathUtils.lerp(
+    steerAngle,
+    targetSteer,
+    Math.min(1, dt * 12)
+  );
+
+  wheel.style.transform =
+    `rotate(${steerAngle}deg)`;
+
+  if (gear === "D" && !handbrake) {
+
+    if (gas) speed += 3.2 * dt;
+
+    else if (!brake && speed < 0.65) {
+      speed += 0.5 * dt;
+    }
+
   }
 
-  if (keys.gas && gear === "R") {
-    speed -= 2 * dt;
+  if (gear === "R" && !handbrake) {
+
+    if (gas) speed -= 1.8 * dt;
+
+    else if (!brake && speed > -0.5) {
+      speed -= 0.4 * dt;
+    }
+
   }
 
-  if (!keys.gas) {
-    speed *= Math.pow(0.65, dt);
+  if (!gas) {
+    speed *= Math.pow(0.8, dt);
   }
 
-  if (keys.brake) {
-    speed *= Math.pow(0.015, dt);
+  if (brake || handbrake) {
+
+    speed *= Math.pow(0.001, dt);
+
+    if (Math.abs(speed) < 0.15) speed = 0;
+
   }
 
   if (gear === "P") speed = 0;
 
-  speed = THREE.MathUtils.clamp(speed, -4, 14);
+  speed = THREE.MathUtils.clamp(
+    speed, -3.5, 12
+  );
 
-  if (Math.abs(speed) < 0.025) speed = 0;
+  const steer =
+    -steerAngle / 180 * 0.52;
 
-  let steer = 0;
+  heading +=
+    speed / 2.62 *
+    Math.tan(steer) * dt;
 
-  if (keys.left) steer = 1;
-  if (keys.right) steer = -1;
+  const oldX = car.position.x;
+  const oldZ = car.position.z;
 
-  heading += steer * speed * 0.12 * dt;
+  car.position.x -=
+    Math.sin(heading) * speed * dt;
+
+  car.position.z -=
+    Math.cos(heading) * speed * dt;
 
   car.rotation.y = heading;
 
-  for (const wheel of frontWheels) {
-    wheel.rotation.y = steer * 0.4;
+  let collision =
+
+    Math.abs(car.position.x) > 47.5 ||
+
+    Math.abs(car.position.z) > 47.5;
+
+  for (const obstacle of obstacles) {
+
+    const dx =
+      obstacle.x - car.position.x;
+
+    const dz =
+      obstacle.z - car.position.z;
+
+    const localX =
+      dx * Math.cos(heading) -
+      dz * Math.sin(heading);
+
+    const localZ =
+      dx * Math.sin(heading) +
+      dz * Math.cos(heading);
+
+    if (
+      Math.abs(localX) < 1.05 &&
+      Math.abs(localZ) < 2.35
+    ) {
+
+      collision = true;
+
+      break;
+
+    }
   }
 
-  for (const wheel of wheels) {
-    wheel.rotation.x -= speed * dt / 0.35;
-  }
+  if (collision) {
 
-  car.position.x -= Math.sin(heading) * speed * dt;
-  car.position.z -= Math.cos(heading) * speed * dt;
-
-  if (
-    Math.abs(car.position.x) > 47 ||
-    Math.abs(car.position.z) > 47
-  ) {
+    car.position.x = oldX;
+    car.position.z = oldZ;
 
     speed = 0;
 
-    car.position.x = THREE.MathUtils.clamp(
-      car.position.x, -47, 47
-    );
+    if (elapsed - lastCollision > 2) {
 
-    car.position.z = THREE.MathUtils.clamp(
-      car.position.z, -47, 47
-    );
+      notify("⚠️ To‘siqqa tegdingiz");
+
+      lastCollision = elapsed;
+
+    }
   }
 
-  document.getElementById("speed").textContent =
+  document.getElementById("speed")
+    .textContent =
     Math.round(Math.abs(speed) * 3.6);
+
+  // SVETOFOR
+
+  const cycle = elapsed % 25;
+
+  const activeLight =
+    cycle < 10 ? 0 :
+    cycle < 12 ? 1 : 2;
+
+  lights.forEach((lamp, i) => {
+
+    lamp.material.emissiveIntensity =
+      i === activeLight ? 3 : 0;
+
+  });
 
   // KAMERALAR
 
-  const offset = new THREE.Vector3();
-
   if (cameraMode === 0) {
-    offset.set(0, 4.5, 8);
+
+    cameraOffset.set(0, 3.5, 7.5);
+
+  } else if (cameraMode === 1) {
+
+    cameraOffset.set(-0.38, 1.25, -0.15);
+
+  } else {
+
+    cameraOffset.set(0, 23, 0.01);
+
   }
 
-  if (cameraMode === 1) {
-    offset.set(-0.4, 1.7, -0.3);
-  }
-
-  if (cameraMode === 2) {
-    offset.set(0, 22, 0.01);
-  }
-
-  offset.applyAxisAngle(
-    new THREE.Vector3(0, 1, 0),
-    heading
+  cameraOffset.applyAxisAngle(
+    upAxis, heading
   );
 
-  const target = car.position.clone().add(offset);
+  cameraTarget.copy(car.position)
+    .add(cameraOffset);
 
   camera.position.lerp(
-    target,
-    cameraMode === 1 ? 1 : 0.15
+    cameraTarget,
+    cameraMode === 1
+      ? 1
+      : Math.min(1, dt * 8)
   );
 
   if (cameraMode === 1) {
 
-    camera.lookAt(
-      car.position.x - Math.sin(heading) * 20,
-      1.5,
-      car.position.z - Math.cos(heading) * 20
+    lookTarget.set(
+      car.position.x - Math.sin(heading) * 25,
+      1.25,
+      car.position.z - Math.cos(heading) * 25
     );
 
   } else {
 
-    camera.lookAt(
+    lookTarget.set(
       car.position.x,
       0.8,
       car.position.z
     );
+
   }
 
+  camera.lookAt(lookTarget);
+
   renderer.render(scene, camera);
+
 }
 
 addEventListener("resize", () => {
 
-  camera.aspect = innerWidth / innerHeight;
+  camera.aspect =
+    innerWidth / innerHeight;
+
   camera.updateProjectionMatrix();
 
-  renderer.setSize(innerWidth, innerHeight);
+  renderer.setSize(
+    innerWidth, innerHeight
+  );
+
 });
 
-document.getElementById("loading").style.display = "none";
+document.getElementById("loading")
+  .style.display = "none";
 
 animate();
 
 } catch (error) {
 
-  document.getElementById("loading").textContent =
-    "3D yuklanmadi: " + error.message;
+  console.error(error);
+
+  document.getElementById("loadingText")
+    .textContent = "Model yuklanmadi";
+
+  document.getElementById("progress")
+    .textContent =
+    error.message || String(error);
+
+  document.querySelector(".loader")
+    .style.display = "none";
 
 }
 
