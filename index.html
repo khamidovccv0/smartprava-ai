@@ -8104,3 +8104,62 @@ window.spExpressAnswer = async function(index){
                 ).forEach(button => {
                     button.disabled = false;
       
+
+
+                  <script>
+(function(){
+
+    function fixExpressButton(){
+
+        const grid = document.querySelector("#home .grid");
+
+        if(!grid) return;
+
+        if(document.getElementById("spExpressTile")) return;
+
+        const button = document.createElement("button");
+
+        button.id = "spExpressTile";
+        button.className = "tile";
+
+        button.style.border = "1px solid #f5b942";
+        button.style.position = "relative";
+
+        button.innerHTML = `
+            <span style="position:absolute;top:8px;right:8px">
+                👑
+            </span>
+
+            <span class="tile-icon">⚡</span>
+
+            <strong>Ekspress tayyorlov</strong>
+
+            <small>5 / 7 / 10 kun</small>
+        `;
+
+        button.onclick = function(){
+
+            if(typeof window.spExpressOpen === "function"){
+
+                window.spExpressOpen();
+
+            }else{
+
+                alert("Ekspress asosiy kodi yuklanmagan");
+
+            }
+
+        };
+
+        grid.appendChild(button);
+    }
+
+    fixExpressButton();
+
+    window.addEventListener("load",fixExpressButton);
+
+    setTimeout(fixExpressButton,1000);
+    setTimeout(fixExpressButton,3000);
+
+})();
+</script>
