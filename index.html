@@ -7140,3 +7140,967 @@ console.log("SmartPrava Premium Topics loaded");
 
 })();
 </script>
+
+
+<!-- SMARTPRAVA EXPRESS START -->
+
+<style>
+.ex-tile {
+    position: relative;
+    border: 1px solid #f5b942 !important;
+}
+
+.ex-panel {
+    padding: 14px;
+    border: 1px solid #f5b94255;
+    border-radius: 18px;
+    margin: 12px 0;
+    background: #f5b9420a;
+}
+
+.ex-course {
+    width: 100%;
+    padding: 18px;
+    margin: 8px 0;
+    border-radius: 16px;
+    border: 1px solid #f5b94266;
+    background: #f5b94210;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ex-course strong {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 7px;
+}
+
+.ex-progress {
+    height: 10px;
+    border-radius: 20px;
+    background: #88888830;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.ex-progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    background: #22c55e;
+    transition: width .3s;
+}
+
+.ex-day {
+    padding: 14px;
+    border: 1px solid #88888840;
+    border-radius: 15px;
+    margin: 10px 0;
+}
+
+.ex-locked {
+    opacity: .45;
+}
+
+.ex-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.ex-stat {
+    padding: 12px;
+    border-radius: 12px;
+    background: #88888815;
+    text-align: center;
+}
+
+.ex-stat strong {
+    display: block;
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+.ex-scroll {
+    max-height: 65vh;
+    overflow-y: auto;
+}
+
+.ex-answer {
+    width: 100%;
+    text-align: left;
+    padding: 14px;
+    margin: 7px 0;
+    border-radius: 13px;
+    border: 1px solid #88888850;
+    background: #88888810;
+    color: inherit;
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+.ex-correct {
+    background: #22c55e25 !important;
+    border-color: #22c55e !important;
+}
+
+.ex-wrong {
+    background: #ef444425 !important;
+    border-color: #ef4444 !important;
+}
+
+.ex-image {
+    width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    border-radius: 12px;
+    margin: 12px 0;
+}
+
+.ex-gold {
+    color: #f5b942;
+}
+
+.ex-explanation {
+    padding: 13px;
+    margin: 12px 0;
+    border-radius: 12px;
+    background: #22c55e12;
+    border: 1px solid #22c55e50;
+    line-height: 1.6;
+}
+</style>
+
+<script>
+(function(){
+
+"use strict";
+
+let course = null;
+let task = null;
+let questions = [];
+let position = 0;
+let busy = false;
+let answered = false;
+let batchCorrect = 0;
+let batchWrong = 0;
+let generation = 0;
+
+const dictionary = {
+
+uz: {
+    title: "Ekspress tayyorlov",
+    subtitle: "5, 7 yoki 10 kunda tayyorlaning",
+    premium: "Faqat Premium",
+    required: "Bu bo‘lim faqat Premium foydalanuvchilar uchun",
+    buy: "Premium olish",
+    choose: "Tayyorlov muddatini tanlang",
+    day: "kun",
+    daily: "Kunlik savollar",
+    total: "Jami savollar",
+    learned: "O‘zlashtirilgan",
+    remaining: "Qolgan",
+    answered: "Ishlangan",
+    progress: "Kurs bajarilishi",
+    mastery: "O‘zlashtirish",
+    start: "Boshlash",
+    resume: "Davom ettirish",
+    complete: "Bajarildi",
+    locked: "Oldingi kunni yakunlang",
+    loading: "Yuklanmoqda...",
+    next: "Keyingi savol",
+    correct: "To‘g‘ri javob",
+    wrong: "Xato javob",
+    explanation: "Tushuntirish",
+    close: "Yopish",
+    back: "Orqaga",
+    result: "Natija",
+    continue: "Davom etish",
+    finished: "Barcha o‘quv savollari yakunlandi!",
+    error: "Xatolik yuz berdi",
+    question: "Savol",
+    login: "Avval tizimga kiring"
+},
+
+cyr: {
+    title: "Экспресс тайёрлов",
+    subtitle: "5, 7 ёки 10 кунда тайёрланинг",
+    premium: "Фақат Премиум",
+    required: "Бу бўлим фақат Премиум фойдаланувчилар учун",
+    buy: "Премиум олиш",
+    choose: "Тайёрлов муддатини танланг",
+    day: "кун",
+    daily: "Кунлик саволлар",
+    total: "Жами саволлар",
+    learned: "Ўзлаштирилган",
+    remaining: "Қолган",
+    answered: "Ишланган",
+    progress: "Курс бажарилиши",
+    mastery: "Ўзлаштириш",
+    start: "Бошлаш",
+    resume: "Давом эттириш",
+    complete: "Бажарилди",
+    locked: "Олдинги кунни якунланг",
+    loading: "Юкланмоқда...",
+    next: "Кейинги савол",
+    correct: "Тўғри жавоб",
+    wrong: "Хато жавоб",
+    explanation: "Тушунтириш",
+    close: "Ёпиш",
+    back: "Орқага",
+    result: "Натижа",
+    continue: "Давом этиш",
+    finished: "Барча ўқув саволлари якунланди!",
+    error: "Хатолик юз берди",
+    question: "Савол",
+    login: "Аввал тизимга киринг"
+},
+
+ru: {
+    title: "Экспресс-подготовка",
+    subtitle: "Подготовка за 5, 7 или 10 дней",
+    premium: "Только Premium",
+    required: "Раздел доступен только Premium-пользователям",
+    buy: "Получить Premium",
+    choose: "Выберите срок подготовки",
+    day: "день",
+    daily: "Вопросов в день",
+    total: "Всего вопросов",
+    learned: "Освоено",
+    remaining: "Осталось",
+    answered: "Решено",
+    progress: "Прогресс курса",
+    mastery: "Усвоение",
+    start: "Начать",
+    resume: "Продолжить",
+    complete: "Выполнено",
+    locked: "Завершите предыдущий день",
+    loading: "Загрузка...",
+    next: "Следующий вопрос",
+    correct: "Правильный ответ",
+    wrong: "Неверный ответ",
+    explanation: "Объяснение",
+    close: "Закрыть",
+    back: "Назад",
+    result: "Результат",
+    continue: "Продолжить",
+    finished: "Все учебные вопросы пройдены!",
+    error: "Произошла ошибка",
+    question: "Вопрос",
+    login: "Войдите в аккаунт"
+}
+
+};
+
+function language(){
+
+    const value = String(lang || "uz");
+
+    if(value === "ru") return "ru";
+
+    if(
+        value === "cyr" ||
+        value === "uz_cyr" ||
+        value === "uz-cyr" ||
+        value === "kr"
+    ) return "cyr";
+
+    return "uz";
+}
+
+function t(key){
+    return dictionary[language()][key]
+        || dictionary.uz[key]
+        || key;
+}
+
+function esc(value){
+
+    return String(value ?? "")
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#39;");
+}
+
+function percent(value){
+    return Math.max(
+        0,
+        Math.min(100,Number(value)||0)
+    );
+}
+
+function progressBar(value){
+
+    return `
+        <div class="ex-progress">
+            <div class="ex-progress-fill"
+                style="width:${percent(value)}%">
+            </div>
+        </div>
+    `;
+}
+
+async function rpc(name,args={}){
+
+    if(!db){
+        throw new Error(t("error"));
+    }
+
+    const {data,error} = await db.rpc(name,args);
+
+    if(error) throw error;
+
+    return data;
+}
+
+function showLoading(){
+
+    modal(`
+        <div class="center big">⚡</div>
+        <h2>${t("title")}</h2>
+        <p class="center">${t("loading")}</p>
+    `);
+}
+
+function showError(error){
+
+    const message = String(
+        error?.message || error || t("error")
+    );
+
+    if(message.includes("PREMIUM_REQUIRED")){
+        showPremium();
+        return;
+    }
+
+    modal(`
+        <h2>⚠️ ${t("error")}</h2>
+        <p>${esc(message)}</p>
+        <button class="btn secondary"
+            onclick="spExpressOpen()">
+            ${t("back")}
+        </button>
+        <button class="btn secondary"
+            onclick="spExpressClose()">
+            ${t("close")}
+        </button>
+    `);
+}
+
+function showPremium(){
+
+    modal(`
+        <div class="center big">👑</div>
+
+        <h2>${t("title")}</h2>
+
+        <p class="center">
+            🔒 ${t("required")}
+        </p>
+
+        <button class="btn premium"
+            onclick="closeModal();openPremium()">
+            👑 ${t("buy")}
+        </button>
+
+        <button class="btn secondary"
+            onclick="spExpressClose()">
+            ${t("close")}
+        </button>
+    `);
+}
+
+function installTile(){
+
+    const grid =
+        document.querySelector("#home .grid")
+        || document.querySelector(".grid");
+
+    if(!grid) return;
+
+    let tile = document.getElementById(
+        "spExpressTile"
+    );
+
+    if(!tile){
+
+        tile = document.createElement("button");
+
+        tile.id = "spExpressTile";
+
+        const sample = grid.querySelector("button");
+
+        tile.className =
+            (sample ? sample.className : "tile")
+            + " ex-tile";
+
+        tile.onclick = function(){
+            navigate(openExpress);
+        };
+
+        grid.appendChild(tile);
+    }
+
+    tile.innerHTML = `
+        <span style="
+            position:absolute;
+            right:9px;
+            top:8px;
+        ">👑</span>
+
+        <div style="font-size:32px">⚡</div>
+
+        <strong>${t("title")}</strong>
+
+        <small>5 / 7 / 10 ${t("day")}</small>
+    `;
+}
+
+async function openExpress(){
+
+    const token = ++generation;
+
+    showLoading();
+
+    try{
+
+        if(!session){
+
+            modal(`
+                <h2>${t("title")}</h2>
+                <p>${t("login")}</p>
+                <button class="btn secondary"
+                    onclick="spExpressClose()">
+                    ${t("close")}
+                </button>
+            `);
+
+            return;
+        }
+
+        const premium = await rpc(
+            "smartprava_has_premium"
+        );
+
+        if(token !== generation) return;
+
+        if(premium !== true){
+            showPremium();
+            return;
+        }
+
+        course = await rpc(
+            "get_express_status"
+        );
+
+        if(token !== generation) return;
+
+        if(!course || !course.has_course){
+            renderPlans();
+        }else{
+            renderDashboard();
+        }
+
+    }catch(error){
+
+        if(token === generation){
+            showError(error);
+        }
+    }
+}
+
+function renderPlans(){
+
+    modal(`
+        <div class="center big">⚡</div>
+
+        <h2>${t("title")}</h2>
+
+        <p class="ex-gold">👑 ${t("premium")}</p>
+
+        <p>${t("choose")}</p>
+
+        <button class="ex-course"
+            onclick="spExpressStart(5)">
+            <strong>⚡ 5 ${t("day")}</strong>
+            ${t("daily")}: 252
+            <br>
+            ${t("total")}: 1260
+        </button>
+
+        <button class="ex-course"
+            onclick="spExpressStart(7)">
+            <strong>🔥 7 ${t("day")}</strong>
+            ${t("daily")}: 180
+            <br>
+            ${t("total")}: 1260
+        </button>
+
+        <button class="ex-course"
+            onclick="spExpressStart(10)">
+            <strong>🎯 10 ${t("day")}</strong>
+            ${t("daily")}: 126
+            <br>
+            ${t("total")}: 1260
+        </button>
+
+        <button class="btn secondary"
+            onclick="spExpressClose()">
+            ${t("close")}
+        </button>
+    `);
+}
+
+window.spExpressStart = async function(days){
+
+    if(busy) return;
+
+    busy = true;
+
+    const token = ++generation;
+
+    showLoading();
+
+    try{
+
+        await rpc("start_express_course",{
+            p_duration: Number(days)
+        });
+
+        if(token === generation){
+            await openExpress();
+        }
+
+    }catch(error){
+
+        if(token === generation){
+            showError(error);
+        }
+
+    }finally{
+        busy = false;
+    }
+};
+
+function renderDashboard(){
+
+    const days = course.days || [];
+
+    const finished =
+        Number(course.total_questions) > 0 &&
+        Number(course.remaining) === 0;
+
+    const dayCards = days.map(day => {
+
+        const target = Number(day.target)||0;
+
+        const mastered = Number(day.mastered)||0;
+
+        const rate = target
+            ? mastered / target * 100
+            : 0;
+
+        return `
+            <div class="ex-day
+                ${!day.unlocked ? "ex-locked" : ""}">
+
+                <strong>
+                    ${day.completed ? "✅" :
+                        day.unlocked ? "📚" : "🔒"}
+
+                    ${Number(day.day_number)}-${t("day")}
+                </strong>
+
+                <p>${mastered} / ${target}</p>
+
+                ${progressBar(rate)}
+
+                ${day.completed ? `
+                    <p style="color:#22c55e">
+                        ${t("complete")}
+                    </p>
+                ` : day.unlocked ? `
+                    <button class="btn"
+                        onclick="spExpressDay(
+                            '${esc(day.task_id)}'
+                        )">
+                        ${mastered > 0
+                            ? t("resume")
+                            : t("start")}
+                    </button>
+                ` : `
+                    <p>${t("locked")}</p>
+                `}
+
+            </div>
+        `;
+
+    }).join("");
+
+    modal(`
+        <h2>⚡ ${t("title")}</h2>
+
+        <p class="ex-gold">
+            👑 ${Number(course.duration_days)}
+            ${t("day")}
+        </p>
+
+        <div class="ex-scroll">
+
+            <div class="ex-panel">
+
+                <strong>
+                    ${t("progress")}:
+                    ${percent(course.progress_percent)}%
+                </strong>
+
+                ${progressBar(course.progress_percent)}
+
+                <strong>
+                    ${t("mastery")}:
+                    ${percent(course.mastery_percent)}%
+                </strong>
+
+                ${progressBar(course.mastery_percent)}
+
+                <div class="ex-stats">
+
+                    <div class="ex-stat">
+                        <strong>
+                            ${Number(course.total_questions)}
+                        </strong>
+                        ${t("total")}
+                    </div>
+
+                    <div class="ex-stat">
+                        <strong>
+                            ${Number(course.answered)}
+                        </strong>
+                        ${t("answered")}
+                    </div>
+
+                    <div class="ex-stat">
+                        <strong style="color:#22c55e">
+                            ${Number(course.mastered)}
+                        </strong>
+                        ${t("learned")}
+                    </div>
+
+                    <div class="ex-stat">
+                        <strong style="color:#ef4444">
+                            ${Number(course.remaining)}
+                        </strong>
+                        ${t("remaining")}
+                    </div>
+
+                </div>
+
+            </div>
+
+            ${finished ? `
+                <div class="ex-panel">
+                    <h2>🏆 ${t("finished")}</h2>
+                </div>
+            ` : ""}
+
+            ${dayCards}
+
+        </div>
+
+        <button class="btn secondary"
+            onclick="spExpressClose()">
+            ${t("close")}
+        </button>
+    `);
+}
+
+window.spExpressDay = async function(taskId){
+
+    if(busy) return;
+
+    busy = true;
+
+    const token = ++generation;
+
+    task = taskId;
+
+    showLoading();
+
+    try{
+
+        const data = await rpc(
+            "get_express_questions",
+            {
+                p_task_id: taskId,
+                p_limit: 20
+            }
+        );
+
+        if(token !== generation) return;
+
+        questions = Array.isArray(data)
+            ? data : [];
+
+        position = 0;
+        answered = false;
+        batchCorrect = 0;
+        batchWrong = 0;
+
+        if(!questions.length){
+            await openExpress();
+            return;
+        }
+
+        renderQuestion();
+
+    }catch(error){
+
+        if(token === generation){
+            showError(error);
+        }
+
+    }finally{
+        busy = false;
+    }
+};
+
+function getOptions(q){
+
+    let options =
+        q["options_" + language()]
+        || q.options_uz
+        || [];
+
+    if(typeof options === "string"){
+
+        try{
+            options = JSON.parse(options);
+        }catch(error){
+            options = [];
+        }
+    }
+
+    return Array.isArray(options)
+        ? options : [];
+}
+
+function renderQuestion(){
+
+    const q = questions[position];
+
+    if(!q){
+        renderBatchResult();
+        return;
+    }
+
+    answered = false;
+
+    const text =
+        q["question_" + language()]
+        || q.question_uz;
+
+    const options = getOptions(q);
+
+    const answers = options.map((option,index) => `
+
+        <button
+            id="exAnswer${index}"
+            class="ex-answer"
+            onclick="spExpressAnswer(${index})">
+
+            <strong>
+                ${String.fromCharCode(65+index)}.
+            </strong>
+
+            ${esc(option)}
+
+        </button>
+
+    `).join("");
+
+    modal(`
+        <h2>⚡ ${t("title")}</h2>
+
+        <p>
+            ${t("question")}
+            ${position+1} / ${questions.length}
+        </p>
+
+        ${progressBar(
+            position / questions.length * 100
+        )}
+
+        <div class="ex-stats">
+
+            <div class="ex-stat">
+                🟢 ${batchCorrect}
+            </div>
+
+            <div class="ex-stat">
+                🔴 ${batchWrong}
+            </div>
+
+        </div>
+
+        <div class="ex-scroll">
+
+            <h3>${esc(text)}</h3>
+
+            ${q.image_url ? `
+                <img class="ex-image"
+                    src="${esc(q.image_url)}">
+            ` : ""}
+
+            ${answers}
+
+            <div id="exFeedback"></div>
+
+            <button id="exNext"
+                class="btn"
+                style="display:none"
+                onclick="spExpressNext()">
+                ${t("next")} →
+            </button>
+
+        </div>
+
+        <button class="btn secondary"
+            onclick="spExpressOpen()">
+            ${t("back")}
+        </button>
+    `);
+}
+
+window.spExpressAnswer = async function(index){
+
+    if(busy || answered) return;
+
+    const q = questions[position];
+
+    if(!q) return;
+
+    const token = generation;
+
+    busy = true;
+
+    document.querySelectorAll(".ex-answer")
+        .forEach(button => {
+            button.disabled = true;
+        });
+
+    try{
+
+        const result = await rpc(
+            "submit_express_answer",
+            {
+                p_task_id: task,
+                p_question_id: q.id,
+                p_answer_index: Number(index)
+            }
+        );
+
+        if(token !== generation) return;
+
+        answered = true;
+
+        const correctIndex = Number(
+            result.correct_index
+        );
+
+        if(result.correct){
+            batchCorrect++;
+        }else{
+            batchWrong++;
+        }
+
+        const correctButton =
+            document.getElementById(
+                "exAnswer" + correctIndex
+            );
+
+        if(correctButton){
+            correctButton.classList.add(
+                "ex-correct"
+            );
+        }
+
+        if(!result.correct){
+
+            const wrongButton =
+                document.getElementById(
+                    "exAnswer" + index
+                );
+
+            if(wrongButton){
+                wrongButton.classList.add(
+                    "ex-wrong"
+                );
+            }
+        }
+
+        const options = getOptions(q);
+
+        const explanation =
+            result["explanation_" + language()]
+            || result.explanation_uz
+            || "";
+
+        const feedback =
+            document.getElementById("exFeedback");
+
+        if(feedback){
+
+            feedback.innerHTML = `
+                <div class="ex-explanation">
+
+                    <strong>
+                        ${result.correct
+                            ? "✅ " + t("correct")
+                            : "❌ " + t("wrong")}
+                    </strong>
+
+                    <p style="color:#22c55e">
+                        ${String.fromCharCode(
+                            65+correctIndex
+                        )}.
+                        ${esc(options[correctIndex])}
+                    </p>
+
+                    <strong>${t("explanation")}</strong>
+
+                    <p>${esc(explanation)}</p>
+
+                    <small>
+                        ${t("remaining")}:
+                        ${Number(result.remaining)}
+                    </small>
+
+                </div>
+            `;
+        }
+
+        const next =
+            document.getElementById("exNext");
+
+        if(next){
+            next.style.display = "";
+        }
+
+    }catch(error){
+
+        if(token === generation){
+
+            if(
+                String(error.message)
+                    .includes("ALREADY_MASTERED")
+            ){
+                await openExpress();
+            }else{
+
+                document.querySelectorAll(
+                    ".ex-answer"
+                ).forEach(button => {
+                    button.disabled = false;
+      
