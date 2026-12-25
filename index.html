@@ -7087,3 +7087,56 @@ console.log("SmartPrava Premium Topics loaded");
 </script>
 
 <!-- SMARTPRAVA PREMIUM TOPICS END -->
+
+
+<script>
+(function(){
+
+    const originalBeginPractice = beginPractice;
+
+    beginPractice = function(questions, title){
+
+        const fixedQuestions = questions.map(item => {
+
+            const value =
+                item.c ??
+                item.correct_index ??
+                item.correct ??
+                item.ci;
+
+            const correctIndex = Number(value);
+
+            if (
+                value == null ||
+                !Number.isInteger(correctIndex) ||
+                correctIndex < 0 ||
+                correctIndex >= (item.a || []).length
+            ){
+                throw new Error(
+                    "Savolning to‘g‘ri javobi aniqlanmadi: "
+                    + item.id
+                );
+            }
+
+            return {
+                ...item,
+                c: correctIndex,
+                ci: correctIndex,
+                correct: correctIndex,
+                correct_index: correctIndex
+            };
+
+        });
+
+        return originalBeginPractice.call(
+            this,
+            fixedQuestions,
+            title
+        );
+
+    };
+
+    console.log("SmartPrava answer fix loaded");
+
+})();
+</script>
