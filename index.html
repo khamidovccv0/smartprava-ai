@@ -8106,60 +8106,37 @@ window.spExpressAnswer = async function(index){
       
 
 
-                  <script>
-(function(){
 
-    function fixExpressButton(){
-
-        const grid = document.querySelector("#home .grid");
-
-        if(!grid) return;
-
-        if(document.getElementById("spExpressTile")) return;
-
-        const button = document.createElement("button");
-
-        button.id = "spExpressTile";
-        button.className = "tile";
-
-        button.style.border = "1px solid #f5b942";
-        button.style.position = "relative";
-
-        button.innerHTML = `
-            <span style="position:absolute;top:8px;right:8px">
-                👑
-            </span>
-
-            <span class="tile-icon">⚡</span>
-
-            <strong>Ekspress tayyorlov</strong>
-
-            <small>5 / 7 / 10 kun</small>
-        `;
-
-        button.onclick = function(){
-
-            if(typeof window.spExpressOpen === "function"){
-
-                window.spExpressOpen();
-
-            }else{
-
-                alert("Ekspress asosiy kodi yuklanmagan");
-
+                });
+                toast(error.message || t("error"));
             }
-
-        };
-
-        grid.appendChild(button);
-    }
-
-    fixExpressButton();
-
-    window.addEventListener("load",fixExpressButton);
-
-    setTimeout(fixExpressButton,1000);
-    setTimeout(fixExpressButton,3000);
-
+        }
+    }finally{ busy=false; }
+};
+window.spExpressNext=function(){
+    if(busy || !answered) return;
+    position++;
+    if(position>=questions.length) renderBatchResult();
+    else renderQuestion();
+};
+function renderBatchResult(){
+    const total=batchCorrect+batchWrong;
+    const rate=total?Math.round(batchCorrect/total*100):0;
+    modal(`<h2>🏆 ${t("result")}</h2>
+    <div class="ex-panel"><h1>${rate}%</h1>${progressBar(rate)}
+    <p>🟢 ${t("correct")}: ${batchCorrect}</p>
+    <p>🔴 ${t("wrong")}: ${batchWrong}</p></div>
+    <button class="btn" onclick="spExpressOpen()">${t("continue")} →</button>
+    <button class="btn secondary" onclick="spExpressClose()">${t("close")}</button>`);
+}
+window.spExpressOpen=openExpress;
+window.spExpressClose=function(){generation++;closeModal();};
+installTile();
+window.addEventListener("load",installTile);
+if(typeof setLang==="function"){
+    const previousSetLang=setLang;
+    setLang=function(...args){const result=previousSetLang.apply(this,args);installTile();return result;};
+}
 })();
 </script>
+<!-- SMARTPRAVA EXPRESS END -->
