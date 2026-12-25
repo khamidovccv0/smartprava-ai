@@ -6492,3 +6492,598 @@ refreshV4();
 })();
 </script>
 <!-- SMARTPRAVA AI WELCOME VOICE END -->
+<!-- SMARTPRAVA PREMIUM TOPICS START -->
+
+<style>
+.sp-topic-tile {
+    position: relative;
+    border: 1px solid #d4af37 !important;
+}
+
+.sp-topic-lock {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    font-size: 14px;
+}
+
+.sp-topic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.sp-topic-card {
+    background: rgba(128,128,128,.08);
+    border: 1px solid rgba(128,128,128,.25);
+    border-radius: 18px;
+    padding: 16px 10px;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    min-height: 125px;
+}
+
+.sp-topic-card:active {
+    transform: scale(.97);
+}
+
+.sp-topic-icon {
+    font-size: 29px;
+    margin-bottom: 10px;
+}
+
+.sp-topic-name {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.sp-topic-count {
+    font-size: 12px;
+    opacity: .65;
+    margin-top: 7px;
+}
+
+.sp-topic-badge {
+    display: inline-block;
+    background: #d4af3720;
+    color: #d4af37;
+    border: 1px solid #d4af3750;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.sp-topic-option {
+    width: 100%;
+    padding: 15px;
+    border-radius: 13px;
+    margin-top: 10px;
+    border: 1px solid #d4af3750;
+    background: #d4af3710;
+    color: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sp-topic-scroll {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 3px;
+}
+</style>
+
+<script>
+(function(){
+
+"use strict";
+
+let topicList = [];
+let selectedTopic = null;
+let topicPremium = false;
+let topicRequest = 0;
+
+const translations = {
+    uz: {
+        title: "Mavzular bo‘yicha test",
+        subtitle: "Mavzularni alohida o‘rganing",
+        premium: "Premium",
+        questions: "ta savol",
+        loading: "Yuklanmoqda...",
+        choose: "Savollar sonini tanlang",
+        all: "Barcha savollar",
+        back: "Orqaga",
+        close: "Yopish",
+        required: "Bu bo‘lim faqat Premium foydalanuvchilar uchun.",
+        login: "Avval tizimga kiring",
+        buy: "Premium olish",
+        empty: "Savollar mavjud emas",
+        error: "Yuklashda xatolik",
+        active: "Premium faol"
+    },
+
+    cyr: {
+        title: "Мавзулар бўйича тест",
+        subtitle: "Мавзуларни алоҳида ўрганинг",
+        premium: "Премиум",
+        questions: "та савол",
+        loading: "Юкланмоқда...",
+        choose: "Саволлар сонини танланг",
+        all: "Барча саволлар",
+        back: "Орқага",
+        close: "Ёпиш",
+        required: "Бу бўлим фақат Премиум фойдаланувчилар учун.",
+        login: "Аввал тизимга киринг",
+        buy: "Премиум олиш",
+        empty: "Саволлар мавжуд эмас",
+        error: "Юклашда хатолик",
+        active: "Премиум фаол"
+    },
+
+    ru: {
+        title: "Тесты по темам",
+        subtitle: "Изучайте каждую тему отдельно",
+        premium: "Премиум",
+        questions: "вопросов",
+        loading: "Загрузка...",
+        choose: "Выберите количество вопросов",
+        all: "Все вопросы",
+        back: "Назад",
+        close: "Закрыть",
+        required: "Раздел доступен только Premium-пользователям.",
+        login: "Войдите в аккаунт",
+        buy: "Получить Premium",
+        empty: "Нет вопросов",
+        error: "Ошибка загрузки",
+        active: "Premium активен"
+    }
+};
+
+function getLanguage(){
+
+    const value = String(
+        typeof lang !== "undefined" ? lang : "uz"
+    ).toLowerCase();
+
+    if(value === "ru") return "ru";
+
+    if(
+        value === "cyr" ||
+        value === "uz_cyr" ||
+        value === "uz-cyr" ||
+        value === "kr"
+    ) return "cyr";
+
+    return "uz";
+}
+
+function tr(key){
+    return translations[getLanguage()][key]
+        || translations.uz[key]
+        || key;
+}
+
+function escapeHTML(value){
+    return String(value ?? "")
+        .replace(/&/g,"&amp;")
+        .replace(/</g,"&lt;")
+        .replace(/>/g,"&gt;")
+        .replace(/"/g,"&quot;")
+        .replace(/'/g,"&#39;");
+}
+
+function topicName(topic){
+
+    const language = getLanguage();
+
+    return topic["name_" + language]
+        || topic.name_uz
+        || "";
+}
+
+async function checkTopicPremium(){
+
+    if(!db || !session){
+        topicPremium = false;
+        return false;
+    }
+
+    const {data,error} = await db.rpc(
+        "smartprava_has_premium"
+    );
+
+    if(error){
+        throw error;
+    }
+
+    topicPremium = data === true;
+
+    return topicPremium;
+}
+
+function installTopicTile(){
+
+    const grid = document.querySelector("#home .grid")
+        || document.querySelector(".grid");
+
+    if(!grid) return;
+
+    let button = document.getElementById("spTopicTile");
+
+    if(!button){
+
+        button = document.createElement("button");
+
+        button.id = "spTopicTile";
+
+        const sample = grid.querySelector("button");
+
+        button.className =
+            (sample ? sample.className : "tile")
+            + " sp-topic-tile";
+
+        button.onclick = function(){
+            navigate(openTopicList);
+        };
+
+        const premiumButton = grid.querySelector(
+            'button[onclick="openPremium()"]'
+        );
+
+        if(premiumButton){
+            grid.insertBefore(button,premiumButton);
+        }else{
+            grid.appendChild(button);
+        }
+    }
+
+    button.innerHTML = `
+        <span class="sp-topic-lock">🔒</span>
+        <div style="font-size:30px">📚</div>
+        <strong>${tr("title")}</strong>
+        <small>👑 ${tr("premium")}</small>
+    `;
+}
+
+async function openTopicList(){
+
+    const request = ++topicRequest;
+
+    modal(`
+        <div class="center big">📚</div>
+        <h2>${tr("title")}</h2>
+        <p class="center">${tr("loading")}</p>
+        <button class="btn secondary"
+            onclick="closeModal()">
+            ${tr("close")}
+        </button>
+    `);
+
+    try{
+
+        if(!db){
+            throw new Error(tr("error"));
+        }
+
+        const {data,error} = await db.rpc(
+            "get_topic_list"
+        );
+
+        if(error) throw error;
+
+        topicList = data || [];
+
+        await checkTopicPremium();
+
+        if(request !== topicRequest) return;
+
+        renderTopicList();
+
+    }catch(error){
+
+        if(request !== topicRequest) return;
+
+        modal(`
+            <h2>${tr("error")}</h2>
+            <p>${escapeHTML(error.message)}</p>
+            <button class="btn secondary"
+                onclick="closeModal()">
+                ${tr("close")}
+            </button>
+        `);
+    }
+}
+
+function renderTopicList(){
+
+    const cards = topicList
+        .filter(topic => Number(topic.question_count) > 0)
+        .map(topic => `
+
+        <button class="sp-topic-card"
+            onclick="spSelectTopic(${Number(topic.id)})">
+
+            <div class="sp-topic-icon">
+                ${escapeHTML(topic.icon || "📚")}
+                ${topicPremium ? "" : "🔒"}
+            </div>
+
+            <div class="sp-topic-name">
+                ${escapeHTML(topicName(topic))}
+            </div>
+
+            <div class="sp-topic-count">
+                ${Number(topic.question_count)}
+                ${tr("questions")}
+            </div>
+
+        </button>
+
+    `).join("");
+
+    modal(`
+        <h2>📚 ${tr("title")}</h2>
+
+        <div class="sp-topic-badge">
+            👑 ${topicPremium
+                ? tr("active")
+                : tr("premium")}
+        </div>
+
+        <p class="muted">
+            ${tr("subtitle")}
+        </p>
+
+        ${!topicPremium ? `
+            <p class="muted">🔒 ${tr("required")}</p>
+        ` : ""}
+
+        <div class="sp-topic-scroll">
+            <div class="sp-topic-grid">
+                ${cards || tr("empty")}
+            </div>
+        </div>
+
+        <button class="btn secondary"
+            onclick="closeModal()">
+            ${tr("close")}
+        </button>
+    `);
+}
+
+window.spSelectTopic = async function(topicId){
+
+    selectedTopic = topicList.find(
+        topic => Number(topic.id) === Number(topicId)
+    );
+
+    if(!selectedTopic) return;
+
+    try{
+
+        const allowed = await checkTopicPremium();
+
+        if(!allowed){
+
+            modal(`
+                <div class="center big">🔒</div>
+
+                <h2>${escapeHTML(
+                    topicName(selectedTopic)
+                )}</h2>
+
+                <p class="center">
+                    ${tr("required")}
+                </p>
+
+                ${!session ? `
+                    <p class="center">${tr("login")}</p>
+                ` : ""}
+
+                <button class="btn premium"
+                    onclick="closeModal();openPremium()">
+                    👑 ${tr("buy")}
+                </button>
+
+                <button class="btn secondary"
+                    onclick="spRenderTopics()">
+                    ${tr("back")}
+                </button>
+            `);
+
+            return;
+        }
+
+        const count = Number(
+            selectedTopic.question_count
+        );
+
+        modal(`
+            <div class="center big">
+                ${escapeHTML(selectedTopic.icon)}
+            </div>
+
+            <h2>${escapeHTML(
+                topicName(selectedTopic)
+            )}</h2>
+
+            <p class="center">
+                ${count} ${tr("questions")}
+            </p>
+
+            <p>${tr("choose")}</p>
+
+            ${count >= 10 ? `
+                <button class="sp-topic-option"
+                    onclick="spStartTopic(10)">
+                    10 ${tr("questions")}
+                </button>
+            ` : ""}
+
+            ${count >= 20 ? `
+                <button class="sp-topic-option"
+                    onclick="spStartTopic(20)">
+                    20 ${tr("questions")}
+                </button>
+            ` : ""}
+
+            <button class="sp-topic-option"
+                onclick="spStartTopic(${count})">
+                📚 ${tr("all")} (${count})
+            </button>
+
+            <button class="btn secondary"
+                onclick="spRenderTopics()">
+                ${tr("back")}
+            </button>
+        `);
+
+    }catch(error){
+        toast(error.message);
+    }
+};
+
+window.spRenderTopics = renderTopicList;
+
+function convertQuestion(row){
+
+    const language = getLanguage();
+
+    let answers =
+        row["options_" + language]
+        || row.options_uz
+        || [];
+
+    if(typeof answers === "string"){
+        try{
+            answers = JSON.parse(answers);
+        }catch(error){
+            answers = [];
+        }
+    }
+
+    const question =
+        row["question_" + language]
+        || row.question_uz
+        || "";
+
+    const explanation =
+        row["explanation_" + language]
+        || row.explanation_uz
+        || "";
+
+    return {
+        id: row.id,
+
+        q: question,
+
+        a: answers,
+
+        correct: Number(row.correct_index),
+
+        correct_index: Number(row.correct_index),
+
+        ci: Number(row.correct_index),
+
+        pic: row.image_url || null,
+
+        explanation: explanation,
+
+        exp: explanation,
+
+        ticket_number: row.ticket_number,
+
+        question_number: row.question_number
+    };
+}
+
+window.spStartTopic = async function(count){
+
+    if(!selectedTopic) return;
+
+    const topic = selectedTopic;
+
+    const request = ++requestId;
+
+    closeModal();
+
+    stopTimers();
+
+    loading();
+
+    try{
+
+        const {data,error} = await db.rpc(
+            "get_topic_questions",
+            {
+                p_topic_id: Number(topic.id),
+                p_limit: Number(count)
+            }
+        );
+
+        if(error) throw error;
+
+        if(request !== requestId) return;
+
+        if(!data || !data.length){
+            throw new Error(tr("empty"));
+        }
+
+        const questions = data.map(convertQuestion);
+
+        currentTicket = "topic_" + topic.id;
+
+        mode = "practice";
+
+        beginPractice(
+            questions,
+            topicName(topic)
+        );
+
+    }catch(error){
+
+        if(request !== requestId) return;
+
+        screen("home");
+
+        if(
+            String(error.message).includes("PREMIUM_REQUIRED")
+            ||
+            String(error.message).includes("LOGIN_REQUIRED")
+        ){
+            openPremium();
+        }else{
+            toast(error.message || tr("error"));
+        }
+    }
+};
+
+window.spOpenTopics = openTopicList;
+
+installTopicTile();
+
+if(typeof setLang === "function"){
+
+    const originalSetLang = setLang;
+
+    setLang = function(...args){
+
+        const result = originalSetLang.apply(
+            this,args
+        );
+
+        installTopicTile();
+
+        return result;
+    };
+}
+
+console.log("SmartPrava Premium Topics loaded");
+
+})();
+</script>
+
+<!-- SMARTPRAVA PREMIUM TOPICS END -->
