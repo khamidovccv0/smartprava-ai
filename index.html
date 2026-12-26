@@ -8318,3 +8318,837 @@ if(typeof setLang==="function"){
 })();
 </script>
 <!-- SMARTPRAVA PREMIUM SETTINGS END -->
+
+
+<!-- SMARTPRAVA PAYMENT V1 START -->
+
+<style>
+.sp-payment-price {
+    font-size: 32px;
+    font-weight: 900;
+    color: #fbbf24;
+    text-align: center;
+    margin: 15px 0;
+}
+
+.sp-payment-card {
+    padding: 16px;
+    border: 1px solid #475569;
+    border-radius: 16px;
+    margin: 12px 0;
+    background: rgba(100,116,139,.12);
+}
+
+.sp-payment-card.selected {
+    border: 2px solid #22c55e;
+    background: rgba(34,197,94,.08);
+}
+
+.sp-payment-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.sp-payment-brand {
+    font-size: 21px;
+    font-weight: 900;
+}
+
+.sp-payment-number {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.sp-payment-copy {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sp-payment-info {
+    font-size: 13px;
+    opacity: .8;
+    line-height: 1.6;
+}
+
+.sp-payment-timer {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 900;
+    color: #fbbf24;
+    padding: 12px;
+}
+
+.sp-payment-notice {
+    border-radius: 12px;
+    padding: 14px;
+    background: rgba(234,179,8,.12);
+    margin: 12px 0;
+    line-height: 1.5;
+}
+
+.sp-payment-icon {
+    text-align: center;
+    font-size: 58px;
+    padding: 15px;
+}
+
+.sp-payment-success {
+    color: #22c55e;
+    text-align: center;
+    font-weight: 900;
+    font-size: 24px;
+}
+</style>
+
+<script>
+(function () {
+
+    const previousPremium = window.openPremium;
+
+    let cards = [];
+    let settings = null;
+    let payment = null;
+    let timer = null;
+    let polling = null;
+    let busy = false;
+    let generation = 0;
+
+    const dictionary = {
+        uz: {
+            tariff: "Tarifni tanlang",
+            days: "kun",
+            currency: "so‘m",
+            pay: "💳 To‘lov qilish",
+            methods: "To‘lov usulini tanlang",
+            copy: "📋 Nusxalash",
+            copied: "Karta raqami nusxalandi",
+            holder: "Karta egasi",
+            amount: "Aniq to‘lov summasi",
+            time: "To‘lov uchun qolgan vaqt",
+            paid: "✅ To‘lov qildim",
+            close: "Yopish",
+            waiting: "To‘lovingiz tekshirilmoqda",
+            waitInfo: "Administrator tasdiqlagandan so‘ng Premium avtomatik faollashadi.",
+            success: "Premium faollashtirildi!",
+            rejected: "To‘lov tasdiqlanmadi",
+            expired: "To‘lov muddati tugadi",
+            noCards: "Hozircha faol kartalar mavjud emas.",
+            exact: "Iltimos, aynan ko‘rsatilgan summani o‘tkazing.",
+            confirm: "Ko‘rsatilgan summani haqiqatan ham o‘tkazdingizmi?",
+            loading: "Yuklanmoqda...",
+            active: "Premium obunangiz faol",
+            error: "Xatolik yuz berdi",
+            selected: "Tanlangan karta",
+            base: "Tarif narxi",
+            extra: "To‘lovni aniqlash uchun qo‘shimcha summa"
+        },
+
+        cyr: {
+            tariff: "Тарифни танланг",
+            days: "кун",
+            currency: "сўм",
+            pay: "💳 Тўлов қилиш",
+            methods: "Тўлов усулини танланг",
+            copy: "📋 Нусхалаш",
+            copied: "Карта рақами нусхаланди",
+            holder: "Карта эгаси",
+            amount: "Аниқ тўлов суммаси",
+            time: "Тўлов учун қолган вақт",
+            paid: "✅ Тўлов қилдим",
+            close: "Ёпиш",
+            waiting: "Тўловингиз текширилмоқда",
+            waitInfo: "Администратор тасдиқлагандан сўнг Premium автоматик фаоллашади.",
+            success: "Premium фаоллаштирилди!",
+            rejected: "Тўлов тасдиқланмади",
+            expired: "Тўлов муддати тугади",
+            noCards: "Ҳозирча фаол карталар мавжуд эмас.",
+            exact: "Илтимос, айнан кўрсатилган суммани ўтказинг.",
+            confirm: "Кўрсатилган суммани ҳақиқатан ҳам ўтказдингизми?",
+            loading: "Юкланмоқда...",
+            active: "Premium обунангиз фаол",
+            error: "Хатолик юз берди",
+            selected: "Танланган карта",
+            base: "Тариф нархи",
+            extra: "Тўловни аниқлаш учун қўшимча сумма"
+        },
+
+        ru: {
+            tariff: "Выберите тариф",
+            days: "дней",
+            currency: "сум",
+            pay: "💳 Оплатить",
+            methods: "Выберите способ оплаты",
+            copy: "📋 Копировать",
+            copied: "Номер карты скопирован",
+            holder: "Владелец карты",
+            amount: "Точная сумма оплаты",
+            time: "Оставшееся время",
+            paid: "✅ Я оплатил",
+            close: "Закрыть",
+            waiting: "Платёж проверяется",
+            waitInfo: "После подтверждения администратором Premium активируется автоматически.",
+            success: "Premium активирован!",
+            rejected: "Платёж отклонён",
+            expired: "Время оплаты истекло",
+            noCards: "Нет активных карт.",
+            exact: "Переведите точно указанную сумму.",
+            confirm: "Вы действительно перевели указанную сумму?",
+            loading: "Загрузка...",
+            active: "Подписка Premium активна",
+            error: "Произошла ошибка",
+            selected: "Выбранная карта",
+            base: "Стоимость тарифа",
+            extra: "Доплата для идентификации платежа"
+        }
+    };
+
+    function tr(key) {
+        return (dictionary[lang] || dictionary.uz)[key] || key;
+    }
+
+    function esc(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function money(value) {
+        return Number(value || 0)
+            .toLocaleString("ru-RU") + " " + tr("currency");
+    }
+
+    function formatCard(value) {
+        return String(value || "")
+            .replace(/\D/g, "")
+            .replace(/(.{4})/g, "$1 ")
+            .trim();
+    }
+
+    function isTelegram() {
+        return Boolean(
+            window.Telegram?.WebApp?.initData ||
+            /tgWebAppData|tgWebAppPlatform/i.test(
+                location.hash + location.search
+            ) ||
+            /Telegram/i.test(navigator.userAgent)
+        );
+    }
+
+    function storageKey() {
+        return "smartprava_payment_" + session?.user?.id;
+    }
+
+    function stopTimers() {
+        clearInterval(timer);
+        clearInterval(polling);
+        timer = null;
+        polling = null;
+    }
+
+    function show(html) {
+        modal(html);
+    }
+
+    function closeButton() {
+        return `
+            <button class="btn secondary"
+                onclick="spPaymentClose()">
+                ${tr("close")}
+            </button>
+        `;
+    }
+
+    async function rpc(name, args = {}) {
+        const { data, error } = await db.rpc(name, args);
+
+        if (error) {
+            throw new Error(error.message);
+        }
+
+        if (data?.success === false) {
+            throw new Error(
+                data.message || data.error || tr("error")
+            );
+        }
+
+        return data;
+    }
+
+    function showError(error) {
+        toast(error?.message || tr("error"));
+    }
+
+    async function copyNumber(number) {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(number);
+            toast(tr("copied"));
+            return;
+        }
+
+        const input = document.createElement("textarea");
+        input.value = number;
+        document.body.appendChild(input);
+        input.select();
+
+        const copied = document.execCommand("copy");
+        input.remove();
+
+        if (copied) {
+            toast(tr("copied"));
+        } else {
+            throw new Error(tr("error"));
+        }
+    }
+
+    async function updatePrice() {
+        if (!db) return;
+
+        try {
+            settings = await rpc("get_premium_settings");
+
+            const tile = document.querySelector(
+                '.premium-tile small'
+            );
+
+            if (tile && settings?.price) {
+                tile.removeAttribute("data-t");
+                tile.textContent = money(settings.price);
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    window.spPaymentClose = function () {
+        generation++;
+        stopTimers();
+        closeModal();
+    };
+
+    window.openPremium = async function () {
+
+        // Kartali to‘lov faqat mustaqil veb-saytda.
+        if (isTelegram()) {
+            return previousPremium();
+        }
+
+        if (!requireLogin(window.openPremium)) {
+            return;
+        }
+
+        stopTimers();
+        const current = ++generation;
+
+        try {
+            show(`
+                <div class="sp-payment-icon">👑</div>
+                <h2>${tr("loading")}</h2>
+                ${closeButton()}
+            `);
+
+            const saved = localStorage.getItem(storageKey());
+
+            if (saved) {
+                const status = await rpc(
+                    "get_my_payment_status",
+                    { p_payment_id: saved }
+                );
+
+                if (current !== generation) return;
+
+                if (status?.status === "submitted") {
+                    payment = status;
+                    showWaiting();
+                    return;
+                }
+
+                if (status?.status !== "pending") {
+                    localStorage.removeItem(storageKey());
+                }
+            }
+
+            const { data: subscription, error } = await db
+                .from("subscriptions")
+                .select("id,expires_at")
+                .eq("user_id", session.user.id)
+                .eq("plan", "premium")
+                .eq("status", "active")
+                .lte("starts_at", new Date().toISOString())
+                .gt("expires_at", new Date().toISOString())
+                .limit(1);
+
+            if (error) throw error;
+            if (current !== generation) return;
+
+            if (subscription?.length) {
+                return previousPremium();
+            }
+
+            settings = await rpc("get_premium_settings");
+
+            if (current !== generation) return;
+
+            if (!settings?.price || !settings?.duration_days) {
+                throw new Error(tr("error"));
+            }
+
+            show(`
+                <div class="sp-payment-icon">👑</div>
+
+                <h2>SmartPrava Premium</h2>
+
+                <h3 class="center">
+                    ${tr("tariff")}
+                </h3>
+
+                <div class="sp-payment-card selected">
+                    <div class="sp-payment-card-top">
+                        <strong>Premium</strong>
+                        <input type="radio" checked>
+                    </div>
+
+                    <div class="sp-payment-price">
+                        ${money(settings.price)}
+                    </div>
+
+                    <div class="center">
+                        ${settings.duration_days} ${tr("days")}
+                    </div>
+                </div>
+
+                <button class="btn"
+                    onclick="spPaymentCards()">
+                    ${tr("pay")}
+                </button>
+
+                ${closeButton()}
+            `);
+
+        } catch (error) {
+            if (current === generation) {
+                showError(error);
+            }
+        }
+    };
+
+    window.spPaymentCards = async function () {
+
+        if (isTelegram() || !session || !db) return;
+
+        try {
+            cards = await rpc("get_payment_cards");
+
+            if (!Array.isArray(cards)) {
+                cards = [];
+            }
+
+            renderCards();
+
+        } catch (error) {
+            showError(error);
+        }
+    };
+
+    function renderCards() {
+
+        let html = `
+            <h2>💳 ${tr("methods")}</h2>
+        `;
+
+        if (!cards.length) {
+            html += `
+                <div class="sp-payment-notice">
+                    ${tr("noCards")}
+                </div>
+            `;
+        }
+
+        cards.forEach((card, index) => {
+
+            const selected = payment?.card_id === card.id;
+
+            const brand = String(
+                card.card_type
+            ).toUpperCase();
+
+            const color = {
+                HUMO: "#22c55e",
+                UZCARD: "#3b82f6",
+                VISA: "#818cf8"
+            }[brand] || "#ffffff";
+
+            html += `
+                <div class="sp-payment-card
+                    ${selected ? "selected" : ""}">
+
+                    <div class="sp-payment-card-top">
+
+                        <span class="sp-payment-brand"
+                            style="color:${color}">
+                            ${esc(brand)}
+                        </span>
+
+                        <button class="sp-payment-copy"
+                            onclick="spSelectCard(${index})">
+                            ${tr("copy")}
+                        </button>
+
+                    </div>
+
+                    <div class="sp-payment-number">
+                        ${selected
+                            ? esc(formatCard(payment.card_number))
+                            : "•••• •••• •••• " + esc(card.last_four)
+                        }
+                    </div>
+
+                    <div class="sp-payment-info">
+                        ${esc(card.bank_name)}
+                    </div>
+
+                    ${selected ? `
+                        <div class="sp-payment-info">
+                            ${tr("holder")}:
+                            ${esc(payment.card_holder)}
+                        </div>
+
+                        <div style="color:#22c55e;margin-top:8px">
+                            ✓ ${tr("selected")}
+                        </div>
+                    ` : ""}
+
+                </div>
+            `;
+        });
+
+        if (payment?.card_number) {
+
+            const base = Number(settings?.price || 0);
+            const extra = Number(payment.amount) - base;
+
+            html += `
+                <div class="sp-payment-notice">
+
+                    <div>${tr("amount")}</div>
+
+                    <div class="sp-payment-price">
+                        ${money(payment.amount)}
+                    </div>
+
+                    <div class="sp-payment-info">
+                        ${tr("base")}: ${money(base)}
+                    </div>
+
+                    <div class="sp-payment-info">
+                        ${tr("extra")}: ${money(extra)}
+                    </div>
+
+                    <br>
+
+                    ${tr("exact")}
+
+                </div>
+
+                <div class="center">
+                    ${tr("time")}
+                </div>
+
+                <div id="spPaymentTimer"
+                    class="sp-payment-timer">
+                    15:00
+                </div>
+
+                <button class="btn"
+                    id="spPaidButton"
+                    onclick="spSubmitPayment()">
+                    ${tr("paid")}
+                </button>
+            `;
+        }
+
+        html += closeButton();
+
+        show(html);
+
+        if (payment?.expires_at) {
+            startTimer();
+        }
+    }
+
+    window.spSelectCard = async function (index) {
+
+        if (busy || isTelegram() || !session) return;
+
+        const card = cards[index];
+
+        if (!card) return;
+
+        busy = true;
+
+        try {
+            const result = await rpc(
+                "create_manual_payment",
+                { p_card_id: card.id }
+            );
+
+            payment = {
+                ...result,
+                card_id: card.id
+            };
+
+            localStorage.setItem(
+                storageKey(),
+                payment.payment_id
+            );
+
+            renderCards();
+
+            try {
+                await copyNumber(payment.card_number);
+            } catch {
+                // Nusxalash ishlamasa ham karta raqami
+                // ekranda ko‘rinadi.
+            }
+
+        } catch (error) {
+            showError(error);
+        } finally {
+            busy = false;
+        }
+    };
+
+    function startTimer() {
+
+        clearInterval(timer);
+
+        function tick() {
+
+            const element = document.getElementById(
+                "spPaymentTimer"
+            );
+
+            if (!element) {
+                clearInterval(timer);
+                return;
+            }
+
+            const remaining = Math.max(
+                0,
+                Math.ceil(
+                    (
+                        new Date(payment.expires_at).getTime()
+                        - Date.now()
+                    ) / 1000
+                )
+            );
+
+            const minutes = String(
+                Math.floor(remaining / 60)
+            ).padStart(2, "0");
+
+            const seconds = String(
+                remaining % 60
+            ).padStart(2, "0");
+
+            element.textContent = minutes + ":" + seconds;
+
+            if (remaining <= 0) {
+
+                clearInterval(timer);
+
+                const button = document.getElementById(
+                    "spPaidButton"
+                );
+
+                if (button) {
+                    button.disabled = true;
+                    button.textContent = tr("expired");
+                }
+
+                payment = null;
+            }
+        }
+
+        timer = setInterval(tick, 1000);
+        tick();
+    }
+
+    window.spSubmitPayment = async function () {
+
+        if (busy || !payment?.payment_id || isTelegram()) {
+            return;
+        }
+
+        if (!confirm(tr("confirm"))) return;
+
+        busy = true;
+
+        try {
+            const result = await rpc(
+                "submit_manual_payment",
+                {
+                    p_payment_id: payment.payment_id
+                }
+            );
+
+            if (result?.status === "expired") {
+                throw new Error(tr("expired"));
+            }
+
+            payment = {
+                ...payment,
+                ...result
+            };
+
+            showWaiting();
+
+        } catch (error) {
+            showError(error);
+        } finally {
+            busy = false;
+        }
+    };
+
+    function showWaiting() {
+
+        stopTimers();
+
+        show(`
+            <div class="sp-payment-icon">⏳</div>
+
+            <h2>${tr("waiting")}</h2>
+
+            <div class="sp-payment-price">
+                ${money(payment.amount)}
+            </div>
+
+            <div class="sp-payment-notice">
+                ${tr("waitInfo")}
+            </div>
+
+            ${closeButton()}
+        `);
+
+        const current = ++generation;
+        const paymentId = payment.payment_id;
+
+        let checking = false;
+
+        async function check() {
+
+            if (checking || current !== generation) return;
+
+            checking = true;
+
+            try {
+                const result = await rpc(
+                    "get_my_payment_status",
+                    {
+                        p_payment_id: paymentId
+                    }
+                );
+
+                if (current !== generation) return;
+
+                if (result.status === "paid") {
+
+                    stopTimers();
+
+                    localStorage.removeItem(storageKey());
+
+                    payment = null;
+
+                    show(`
+                        <div class="sp-payment-icon">👑</div>
+
+                        <div class="sp-payment-success">
+                            ${tr("success")}
+                        </div>
+
+                        <br>
+
+                        <button class="btn"
+                            onclick="spPaymentClose()">
+                            OK
+                        </button>
+                    `);
+
+                    if (typeof refreshProfile === "function") {
+                        await refreshProfile();
+                    }
+
+                    return;
+                }
+
+                if ([
+                    "rejected",
+                    "expired",
+                    "cancelled",
+                    "failed"
+                ].includes(result.status)) {
+
+                    stopTimers();
+
+                    localStorage.removeItem(storageKey());
+
+                    payment = null;
+
+                    show(`
+                        <div class="sp-payment-icon">❌</div>
+
+                        <h2>
+                            ${result.status === "expired"
+                                ? tr("expired")
+                                : tr("rejected")
+                            }
+                        </h2>
+
+                        <div class="sp-payment-notice">
+                            ${esc(result.rejection_reason || "")}
+                        </div>
+
+                        ${closeButton()}
+                    `);
+                }
+
+            } catch (error) {
+                console.error(error);
+            } finally {
+                checking = false;
+            }
+        }
+
+        polling = setInterval(check, 5000);
+        check();
+    }
+
+    const oldSetLang = window.setLang;
+
+    if (typeof oldSetLang === "function") {
+        window.setLang = function (...args) {
+            const result = oldSetLang.apply(this, args);
+            updatePrice();
+            return result;
+        };
+    }
+
+    setTimeout(updatePrice, 1500);
+    setInterval(updatePrice, 60000);
+
+})();
+</script>
+
+<!-- SMARTPRAVA PAYMENT V1 END -->
