@@ -8140,3 +8140,181 @@ if(typeof setLang==="function"){
 })();
 </script>
 <!-- SMARTPRAVA EXPRESS END -->
+
+<script>
+(function(){
+
+    let settings = null;
+
+    function formatPrice(value){
+        return Number(value)
+            .toLocaleString("ru-RU") + " UZS";
+    }
+
+    function durationText(days){
+        if(lang === "ru"){
+            return "Срок подписки: " + days + " дней";
+        }
+
+        if(lang === "cyr"){
+            return "Обуна муддати: " + days + " кун";
+        }
+
+        return "Obuna muddati: " + days + " kun";
+    }
+
+    async function refreshPremiumSettings(){
+
+        if(!db) return false;
+
+        try{
+
+            const {data,error} = await db.rpc(
+                "get_premium_settings"
+            );
+
+            if(error) throw error;
+
+            if(!data || !Number.isFinite(Number(data.price))){
+                return false;
+            }
+
+            settings = data;
+
+            updatePrice();
+
+            return true;
+
+        }catch(error){
+
+            console.error(
+                "Premium settings:", error
+            );
+
+            return false;
+        }
+    }
+
+    function updatePrice(){
+
+        if(!settings) return;
+
+        document.querySelectorAll(
+            ".premium-tile small"
+        ).forEach(el => {
+
+            el.textContent =
+                formatPrice(settings.price);
+
+        });
+
+        const box = document.getElementById(
+            "modalContent"
+        );
+
+        if(!box) return;
+
+        const title = box.querySelector("h2");
+
+        if(
+            !title ||
+            title.textContent.trim() !==
+                "SmartPrava Premium"
+        ){
+            return;
+        }
+
+        const price = box.querySelector(".price");
+
+        if(price){
+
+            price.textContent =
+                formatPrice(settings.price);
+
+            const info = box.querySelector(".muted");
+
+            if(info){
+
+                let paymentText =
+                    "To‘lov tizimi hali ishga tushmagan.";
+
+                if(lang === "ru"){
+                    paymentText =
+                        "Система оплаты пока недоступна.";
+                }
+
+                if(lang === "cyr"){
+                    paymentText =
+                        "Тўлов тизими ҳали ишга тушмаган.";
+                }
+
+                info.textContent =
+                    durationText(settings.duration_days)
+                    + ". " + paymentText;
+            }
+        }
+    }
+
+    const originalPremium = window.openPremium;
+
+    window.openPremium = async function(...args){
+
+        await refreshPremiumSettings();
+
+        const result = await originalPremium.apply(
+            this,args
+        );
+
+        updatePrice();
+
+        if(!settings){
+
+            const box = document.getElementById(
+                "modalContent"
+            );
+
+            const price = box?.querySelector(".price");
+
+            if(price){
+                price.textContent = "—";
+            }
+        }
+
+        return result;
+    };
+
+    async function initialize(){
+
+        if(!db){
+
+            setTimeout(initialize,500);
+
+            return;
+        }
+
+        await refreshPremiumSettings();
+    }
+
+    initialize();
+
+    setInterval(
+        refreshPremiumSettings,
+        15000
+    );
+
+    window.addEventListener("focus",()=>{
+        refreshPremiumSettings();
+    });
+
+    document.addEventListener(
+        "visibilitychange",
+        ()=>{
+            if(!document.hidden){
+                refreshPremiumSettings();
+            }
+        }
+    );
+
+})();
+</script>
+<!-- SMARTPRAVA PREMIUM SETTINGS END -->
