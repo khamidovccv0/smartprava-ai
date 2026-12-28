@@ -8640,11 +8640,6 @@ if(typeof setLang==="function"){
 
     window.openPremium = async function () {
 
-        // Kartali to‘lov faqat mustaqil veb-saytda.
-        if (isTelegram()) {
-            return previousPremium();
-        }
-
         if (!requireLogin(window.openPremium)) {
             return;
         }
@@ -8746,7 +8741,7 @@ if(typeof setLang==="function"){
 
     window.spPaymentCards = async function () {
 
-        if (isTelegram() || !session || !db) return;
+        if (!session || !db) return;
 
         try {
             cards = await rpc("get_payment_cards");
@@ -8890,7 +8885,7 @@ if(typeof setLang==="function"){
 
     window.spSelectCard = async function (index) {
 
-        if (busy || isTelegram() || !session) return;
+        if (busy || !session) return;
 
         const card = cards[index];
 
@@ -8988,7 +8983,7 @@ if(typeof setLang==="function"){
 
     window.spSubmitPayment = async function () {
 
-        if (busy || !payment?.payment_id || isTelegram()) {
+        if (busy || !payment?.payment_id) {
             return;
         }
 
