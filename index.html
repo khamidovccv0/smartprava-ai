@@ -8671,7 +8671,9 @@ if(typeof setLang==="function"){
                 if (current !== generation) return;
 
                 if (status?.provider === "click" && status.status === "pending") {
-                    payment = status;
+                    const reference = await clickOrderReference(status.payment_id);
+                    if (current !== generation) return;
+                    payment = {...status, click_reference: reference};
                     showClickPayment();
                     return;
                 }
@@ -8900,6 +8902,17 @@ if(typeof setLang==="function"){
 
     const clickText = (uz, cyr, ru) => ({uz,cyr,ru}[lang] || uz);
 
+    async function clickOrderReference(paymentId) {
+        const {data, error} = await db.from("payment_transactions")
+            .select("id,order_number")
+            .eq("id", paymentId).eq("provider", "click")
+            .eq("user_id", session.user.id).single();
+        if (error || !data) throw new Error(error?.message || tr("error"));
+        if (data.order_number == null) return data.id;
+        if (!/^SP-[1-9]\d{6}$/.test(data.order_number)) throw new Error(tr("error"));
+        return data.order_number;
+    }
+
     window.spCreateClickPayment = async function () {
         if (busy || !session || !db) return;
         busy = true;
@@ -8911,7 +8924,9 @@ if(typeof setLang==="function"){
             if (!result?.payment_id) throw new Error(tr("error"));
             localStorage.setItem(storageKey(), result.payment_id);
             if (current !== generation) return;
-            payment = {...result, provider: "click"};
+            const reference = await clickOrderReference(result.payment_id);
+            if (current !== generation) return;
+            payment = {...result, provider: "click", click_reference: reference};
             showClickPayment();
         } catch (error) { showError(error); }
         finally { busy = false; }
@@ -8923,6 +8938,7 @@ if(typeof setLang==="function"){
         show(`<div class="sp-payment-icon">⚡</div><h2>CLICK</h2>
             <div class="sp-payment-price">${money(payment.amount)}</div>
             <div class="center">${Number(payment.duration_days)} ${tr("days")}</div>
+            <div class="center">${clickText("Buyurtma raqami","Буюртма рақами","Номер заказа")}: ${payment.click_reference}</div>
             <button class="btn" onclick="spOpenClick()">${tr("pay")} — CLICK</button>
             <button class="btn secondary" onclick="spCheckClick()">${clickText("Tekshirish","Текшириш","Проверить")}</button>
             <button class="btn secondary" onclick="spCancelClick()">${clickText("Bekor qilish","Бекор қилиш","Отменить")}</button>${closeButton()}`);
@@ -8937,7 +8953,7 @@ if(typeof setLang==="function"){
             const config = await rpc("get_premium_settings");
             if (!clickAllowed(config)) throw new Error(tr("error"));
             if (current !== generation) return;
-            const params = new URLSearchParams({service_id:"118722",merchant_id:"68488",amount:String(payment.amount),transaction_param:payment.payment_id,return_url:location.origin+location.pathname});
+            const params = new URLSearchParams({service_id:"118722",merchant_id:"68488",amount:String(payment.amount),transaction_param:payment.click_reference,return_url:location.origin+location.pathname});
             const url = "https://my.click.uz/services/pay?" + params.toString();
             if (isTelegram() && typeof window.Telegram?.WebApp?.openLink === "function") {
                 window.Telegram.WebApp.openLink(url);
