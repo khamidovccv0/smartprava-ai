@@ -8664,6 +8664,11 @@ if(typeof setLang==="function"){
 
                 if (current !== generation) return;
 
+                if (status?.provider === "click" && status.status === "pending" && !isTelegram()) {
+                    payment = status;
+                    showClickPayment();
+                    return;
+                }
                 if (status?.status === "submitted") {
                     payment = status;
                     showWaiting();
@@ -8763,7 +8768,11 @@ if(typeof setLang==="function"){
             <h2>💳 ${tr("methods")}</h2>
         `;
 
-        if (!cards.length) {
+        const clickAvailable = settings?.click_enabled === true && !isTelegram();
+        if (clickAvailable) {
+            html += `<div class="sp-payment-card"><div class="sp-payment-card-top"><strong>⚡ CLICK</strong></div><div class="sp-payment-price">${money(settings.price)}</div><button class="btn" onclick="spCreateClickPayment()">${tr("pay")} — CLICK</button></div>`;
+        }
+        if (!cards.length && !clickAvailable) {
             html += `
                 <div class="sp-payment-notice">
                     ${tr("noCards")}
@@ -8882,6 +8891,85 @@ if(typeof setLang==="function"){
             startTimer();
         }
     }
+
+    const clickText = (uz, cyr, ru) => ({uz,cyr,ru}[lang] || uz);
+
+    window.spCreateClickPayment = async function () {
+        if (busy || !session || !db || isTelegram()) return;
+        busy = true;
+        const current = generation;
+        try {
+            settings = await rpc("get_premium_settings");
+            if (!settings?.click_enabled) throw new Error(tr("error"));
+            const result = await rpc("create_click_payment");
+            if (!result?.payment_id) throw new Error(tr("error"));
+            localStorage.setItem(storageKey(), result.payment_id);
+            if (current !== generation) return;
+            payment = {...result, provider: "click"};
+            showClickPayment();
+        } catch (error) { showError(error); }
+        finally { busy = false; }
+    };
+
+    function showClickPayment() {
+        stopTimers();
+        const current = ++generation;
+        show(`<div class="sp-payment-icon">⚡</div><h2>CLICK</h2>
+            <div class="sp-payment-price">${money(payment.amount)}</div>
+            <div class="center">${Number(payment.duration_days)} ${tr("days")}</div>
+            <button class="btn" onclick="spOpenClick()">${tr("pay")} — CLICK</button>
+            <button class="btn secondary" onclick="spCheckClick()">${clickText("Tekshirish","Текшириш","Проверить")}</button>
+            <button class="btn secondary" onclick="spCancelClick()">${clickText("Bekor qilish","Бекор қилиш","Отменить")}</button>${closeButton()}`);
+        polling = setInterval(() => { if (current === generation) window.spCheckClick(true); }, 5000);
+    }
+
+    window.spOpenClick = async function () {
+        if (busy || isTelegram() || payment?.provider !== "click") return;
+        busy = true;
+        const current = generation;
+        try {
+            const config = await rpc("get_premium_settings");
+            if (!config?.click_enabled) throw new Error(tr("error"));
+            if (current !== generation) return;
+            const params = new URLSearchParams({service_id:"118722",merchant_id:"68488",amount:String(payment.amount),transaction_param:payment.payment_id,return_url:location.origin+location.pathname});
+            location.assign("https://my.click.uz/services/pay?" + params.toString());
+        } catch (error) { showError(error); }
+        finally { busy = false; }
+    };
+
+    window.spCheckClick = async function (silent = false) {
+        if (busy || payment?.provider !== "click") return;
+        busy = true;
+        const current = generation;
+        try {
+            const result = await rpc("get_my_payment_status", {p_payment_id:payment.payment_id});
+            if (current !== generation) return;
+            if (result.status === "paid") {
+                stopTimers(); localStorage.removeItem(storageKey()); payment = null;
+                show(`<div class="sp-payment-icon">👑</div><h2>${tr("success")}</h2>${closeButton()}`);
+                if (typeof refreshProfile === "function") await refreshProfile();
+            } else if (["cancelled","failed","expired","rejected","refunded"].includes(result.status)) {
+                stopTimers(); localStorage.removeItem(storageKey()); payment = null;
+                show(`<h2>${tr("rejected")}</h2>${closeButton()}`);
+            } else if (!silent) toast(tr("waiting"));
+        } catch (error) { if (!silent) showError(error); }
+        finally { busy = false; }
+    };
+
+    window.spCancelClick = async function () {
+        if (busy || payment?.provider !== "click") return;
+        if (!confirm(clickText("Bekor qilasizmi?","Бекор қиласизми?","Отменить платёж?"))) return;
+        busy = true;
+        const current = generation;
+        try {
+            const result = await rpc("cancel_click_payment", {p_payment_id:payment.payment_id});
+            if (!result?.success) throw new Error(tr("error"));
+            localStorage.removeItem(storageKey());
+            if (current !== generation) return;
+            stopTimers(); payment = null; renderCards();
+        } catch (error) { showError(error); }
+        finally { busy = false; }
+    };
 
     window.spSelectCard = async function (index) {
 
