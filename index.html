@@ -8547,6 +8547,12 @@ if(typeof setLang==="function"){
         );
     }
 
+    function clickAllowed(config) {
+        return isTelegram()
+            ? config?.telegram_payment_enabled === true
+            : config?.click_enabled === true;
+    }
+
     function storageKey() {
         return "smartprava_payment_" + session?.user?.id;
     }
@@ -8664,7 +8670,7 @@ if(typeof setLang==="function"){
 
                 if (current !== generation) return;
 
-                if (status?.provider === "click" && status.status === "pending" && !isTelegram()) {
+                if (status?.provider === "click" && status.status === "pending") {
                     payment = status;
                     showClickPayment();
                     return;
@@ -8768,7 +8774,7 @@ if(typeof setLang==="function"){
             <h2>💳 ${tr("methods")}</h2>
         `;
 
-        const clickAvailable = settings?.click_enabled === true && !isTelegram();
+        const clickAvailable = clickAllowed(settings);
         if (clickAvailable) {
             html += `<div class="sp-payment-card"><div class="sp-payment-card-top"><strong>⚡ CLICK</strong></div><div class="sp-payment-price">${money(settings.price)}</div><button class="btn" onclick="spCreateClickPayment()">${tr("pay")} — CLICK</button></div>`;
         }
@@ -8895,12 +8901,12 @@ if(typeof setLang==="function"){
     const clickText = (uz, cyr, ru) => ({uz,cyr,ru}[lang] || uz);
 
     window.spCreateClickPayment = async function () {
-        if (busy || !session || !db || isTelegram()) return;
+        if (busy || !session || !db) return;
         busy = true;
         const current = generation;
         try {
             settings = await rpc("get_premium_settings");
-            if (!settings?.click_enabled) throw new Error(tr("error"));
+            if (!clickAllowed(settings)) throw new Error(tr("error"));
             const result = await rpc("create_click_payment");
             if (!result?.payment_id) throw new Error(tr("error"));
             localStorage.setItem(storageKey(), result.payment_id);
@@ -8924,15 +8930,20 @@ if(typeof setLang==="function"){
     }
 
     window.spOpenClick = async function () {
-        if (busy || isTelegram() || payment?.provider !== "click") return;
+        if (busy || payment?.provider !== "click") return;
         busy = true;
         const current = generation;
         try {
             const config = await rpc("get_premium_settings");
-            if (!config?.click_enabled) throw new Error(tr("error"));
+            if (!clickAllowed(config)) throw new Error(tr("error"));
             if (current !== generation) return;
             const params = new URLSearchParams({service_id:"118722",merchant_id:"68488",amount:String(payment.amount),transaction_param:payment.payment_id,return_url:location.origin+location.pathname});
-            location.assign("https://my.click.uz/services/pay?" + params.toString());
+            const url = "https://my.click.uz/services/pay?" + params.toString();
+            if (isTelegram() && typeof window.Telegram?.WebApp?.openLink === "function") {
+                window.Telegram.WebApp.openLink(url);
+            } else {
+                location.assign(url);
+            }
         } catch (error) { showError(error); }
         finally { busy = false; }
     };
